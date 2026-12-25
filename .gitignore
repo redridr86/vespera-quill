@@ -16,3 +16,9 @@ library/images/*
 !library/characters/.gitkeep
 !library/personas/.gitkeep
 !library/images/.gitkeep
+compendium-art/*
+!compendium-art/.gitkeep
+!compendium-art/README.md
+compendium-art-pack.zip
+public/compendium-art/*
+!public/compendium-art/.gitkeep

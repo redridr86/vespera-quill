@@ -8,6 +8,7 @@ import { handleProxyRequest } from './proxy.mjs'
 import { handleLogErrorRequest } from './log-error.mjs'
 import { handleWebSearchRequest } from './web-search.mjs'
 import { handleCompendiumPromptRequest } from './compendium-prompt.mjs'
+import { ensureArtDir, handleCompendiumArtRequest } from './compendium-art-fs.mjs'
 import { printErrorBlock } from './error-log.mjs'
 import { seedDemoLibrary } from './seed-library.mjs'
 
@@ -27,6 +28,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 }
@@ -75,6 +77,7 @@ async function serveStatic(req, res) {
 }
 
 await ensureLibraryDirs(appRoot)
+await ensureArtDir(appRoot)
 await seedDemoLibrary(appRoot)
 
 const server = createServer(async (req, res) => {
@@ -82,6 +85,7 @@ const server = createServer(async (req, res) => {
     if (await handleLogErrorRequest(req, res)) return
     if (await handleWebSearchRequest(req, res)) return
     if (await handleCompendiumPromptRequest(req, res)) return
+    if (await handleCompendiumArtRequest(req, res, appRoot)) return
     if (await handleProxyRequest(req, res)) return
     if (await handleLibraryRequest(req, res, appRoot)) return
     await serveStatic(req, res)
@@ -107,7 +111,7 @@ server.on('error', (error) => {
 })
 
 server.listen(port, host, () => {
-  console.log(`Vespera Quill v0.0.2 running at http://${host}:${port}`)
+  console.log(`Vespera Quill v0.0.3 running at http://${host}:${port}`)
   console.log(`Library folders: ${path.join(appRoot, 'library')}`)
   console.log('Errors are printed in this window. Copy the Vespera Quill error blocks when reporting issues.')
 })

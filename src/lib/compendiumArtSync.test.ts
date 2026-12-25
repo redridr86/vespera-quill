@@ -16,5 +16,6 @@ describe('compendium cover and thumbnail sync', () => {
     expect(record.thumbnailId).toBe('img-2')
     expect(coverImageFor(record)?.url).toBe('cover-b')
     expect(thumbnailUrlFor(record)).toBe('cover-b')
+    expect(record.preferPreinstalled).toBe(false)
   })
 })

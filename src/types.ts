@@ -212,6 +212,7 @@ export interface CompendiumArtRecord {
   coverId?: string
   thumbnailId?: string
   images: CompendiumArtImage[]
+  preferPreinstalled?: boolean
 }
 
 export type SearchEngineId = 'google' | 'duckduckgo' | 'bing' | 'brave' | 'kagi' | 'custom'

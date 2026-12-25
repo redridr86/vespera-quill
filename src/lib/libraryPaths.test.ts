@@ -13,7 +13,7 @@ describe('library paths', () => {
 })
 
 describe('app version', () => {
-  it('keeps version 0.0.2', () => {
-    expect(APP_VERSION).toBe('0.0.2')
+  it('keeps version 0.0.3', () => {
+    expect(APP_VERSION).toBe('0.0.3')
   })
 })
