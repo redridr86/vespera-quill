@@ -1,0 +1,11 @@
+{
+  "format": "vespera-quill-world-pack",
+  "version": 1,
+  "id": "pack_broken_north_file",
+  "name": "The Broken North",
+  "description": "Sample pack file for import tests.",
+  "ruleset": "dnd-5.2.1",
+  "characters": [],
+  "bible": [],
+  "homebrew": []
+}

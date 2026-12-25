@@ -1,0 +1,37 @@
+{
+  "license": {
+    "title": "System Reference Document 5.2.1",
+    "srd": "5.2.1",
+    "license": "CC-BY-4.0",
+    "attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "source": "Structured fields adapted from the Open5e API document srd-2024 (SRD 5.2)."
+  },
+  "rulesets": [
+    {
+      "id": "story-light",
+      "name": "Story-Light",
+      "desc": "Narrative-first play with optional checks and light HP tracking."
+    },
+    {
+      "id": "dnd-5.2.1",
+      "name": "D&D 5.2.1",
+      "desc": "SRD 5.2.1 species, classes, spells, equipment, and honest dice."
+    },
+    {
+      "id": "custom",
+      "name": "Custom",
+      "desc": "Homebrew races, classes, spells, items, and monsters for this world."
+    }
+  ],
+  "counts": {
+    "species": 9,
+    "classes": 12,
+    "subclasses": 12,
+    "backgrounds": 4,
+    "feats": 17,
+    "spells": 339,
+    "equipment": 203,
+    "monsters": 331,
+    "conditions": 15
+  }
+}

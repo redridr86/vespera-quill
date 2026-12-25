@@ -1,0 +1,86 @@
+{
+  "license": {
+    "title": "System Reference Document 5.2.1",
+    "srd": "5.2.1",
+    "license": "CC-BY-4.0",
+    "attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "source": "Structured fields adapted from the Open5e API document srd-2024 (SRD 5.2)."
+  },
+  "conditions": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "desc": "You can't see and automatically fail ability checks that require sight. Attack rolls against you have Advantage, and your attack rolls have Disadvantage."
+    },
+    {
+      "id": "charmed",
+      "name": "Charmed",
+      "desc": "You can't attack the charmer or target them with damaging abilities or magical effects. The charmer has Advantage on social checks against you."
+    },
+    {
+      "id": "deafened",
+      "name": "Deafened",
+      "desc": "You can't hear and automatically fail ability checks that require hearing."
+    },
+    {
+      "id": "exhaustion",
+      "name": "Exhaustion",
+      "desc": "Exhaustion is measured in levels. Each level gives a cumulative penalty to D20 Tests and Speed, and level 6 is death."
+    },
+    {
+      "id": "frightened",
+      "name": "Frightened",
+      "desc": "You have Disadvantage on ability checks and attack rolls while the source of fear is in line of sight, and you can't willingly move closer to it."
+    },
+    {
+      "id": "grappled",
+      "name": "Grappled",
+      "desc": "Your Speed is 0. Attack rolls against you have Advantage if the attacker isn't the grappler, and your attacks against anyone other than the grappler have Disadvantage."
+    },
+    {
+      "id": "incapacitated",
+      "name": "Incapacitated",
+      "desc": "You can't take actions, Bonus Actions, or Reactions, and you can't speak. Concentration is broken."
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "desc": "You aren't affected by effects that require seeing you, and you have Advantage on Initiative. Attack rolls against you have Disadvantage, and your attack rolls have Advantage, unless a creature can somehow see you."
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "desc": "You are Incapacitated and can't move or speak. Attack rolls against you have Advantage, and hits from attackers within 5 feet are Critical Hits."
+    },
+    {
+      "id": "petrified",
+      "name": "Petrified",
+      "desc": "You are transformed into a solid inanimate substance. You are Incapacitated, have Resistance to all damage, and are Immune to Poison and Disease."
+    },
+    {
+      "id": "poisoned",
+      "name": "Poisoned",
+      "desc": "You have Disadvantage on attack rolls and ability checks."
+    },
+    {
+      "id": "prone",
+      "name": "Prone",
+      "desc": "Your only movement option is to crawl unless you stand. Attack rolls against you have Advantage if the attacker is within 5 feet; otherwise they have Disadvantage. Your attack rolls have Disadvantage."
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "desc": "Your Speed is 0. Attack rolls against you have Advantage, and your attack rolls have Disadvantage. You have Disadvantage on Dexterity saving throws."
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "desc": "You are Incapacitated, can't move, and can speak only falteringly. Attack rolls against you have Advantage, and you automatically fail Strength and Dexterity saving throws."
+    },
+    {
+      "id": "unconscious",
+      "name": "Unconscious",
+      "desc": "You are Incapacitated, drop what you are holding, fall Prone, and can't move or speak. Attack rolls against you have Advantage, and hits from attackers within 5 feet are Critical Hits."
+    }
+  ]
+}
