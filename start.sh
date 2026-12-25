@@ -10,7 +10,7 @@ fi
 mkdir -p library/characters library/personas library/images
 
 if [ ! -d node_modules ] || [ ! -f dist/index.html ]; then
-  echo "Installing dependencies and building Vespera Quill v0.0.1..."
+  echo "Installing dependencies and building Vespera Quill v0.0.2..."
   npm install
   npm run build
 fi

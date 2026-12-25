@@ -9,7 +9,9 @@ import {
   saveLibraryItem,
   type LibraryRecord,
 } from '../lib/libraryApi'
-import type { Character, LibraryTab } from '../types'
+import type { Character, LibraryTab, Persona } from '../types'
+import { emptyGameStats } from '../lib/gameStats'
+import { defaultPersona } from '../lib/migrate'
 
 const TABS: { id: LibraryTab; label: string }[] = [
   { id: 'characters', label: 'Characters' },
@@ -88,6 +90,49 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: 
   async function createBlank() {
     const name = tab === 'images' ? 'New image' : tab === 'personas' ? 'New persona' : 'New character'
     const saved = await saveLibraryItem(tab, { name, meta: { name, description: '' } })
+    const state = useAppStore.getState()
+    if (tab === 'characters') {
+      const character: Character = {
+        id: saved.id,
+        name,
+        title: 'New character',
+        role: 'ally',
+        species: '',
+        className: '',
+        level: 1,
+        hp: 8,
+        maxHp: 8,
+        tempHp: 0,
+        ac: 10,
+        initiativeBonus: 0,
+        speed: 30,
+        proficiency: 2,
+        abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        spellSlots: [],
+        conditions: [],
+        inventory: [],
+        abilitiesNotes: [],
+        personality: '',
+        description: '',
+        backstory: '',
+        appearance: '',
+        scenario: '',
+        greeting: '',
+        exampleDialogue: '',
+        systemPrompt: '',
+        tags: [],
+        avatarHue: 40,
+        inScene: false,
+        gameStats: emptyGameStats(),
+      }
+      useAppStore.setState({ characters: [character, ...state.characters] })
+      state.openCardEditor('character', character.id)
+    }
+    if (tab === 'personas') {
+      const persona: Persona = { ...defaultPersona(saved.id, name), description: '' }
+      state.upsertPersona(persona)
+      state.openCardEditor('persona', persona.id)
+    }
     onChanged(saved.id)
   }
 
@@ -195,6 +240,27 @@ function LibraryEditor({ item, tab, onChanged }: { item: LibraryRecord; tab: Lib
       </label>
       <div className="toolbar">
         <button className="gold-btn" onClick={() => void save()}>Save</button>
+        {tab === 'characters' && <button className="chip" onClick={() => {
+          const state = useAppStore.getState()
+          if (!state.characters.some((character) => character.id === item.id)) {
+            useAppStore.setState({ characters: [metaToCharacter(item), ...state.characters] })
+          }
+          state.openCardEditor('character', item.id)
+        }}>Edit card</button>}
+        {tab === 'personas' && <button className="chip" onClick={() => {
+          const state = useAppStore.getState()
+          if (!state.personas.some((persona) => persona.id === item.id)) {
+            state.upsertPersona({
+              ...defaultPersona(item.id, item.name),
+              description: String(item.meta.description ?? ''),
+              personality: String(item.meta.personality ?? ''),
+              appearance: String(item.meta.appearance ?? ''),
+              greeting: String(item.meta.greeting ?? ''),
+              portrait: item.imageUrl,
+            })
+          }
+          state.openCardEditor('persona', item.id)
+        }}>Edit card</button>}
         {tab === 'characters' && <button className="chip" onClick={() => void addToCast()}>Add to cast</button>}
         {tab === 'personas' && <button className="chip" onClick={() => setActivePersona(item.id, name)}>Use persona</button>}
         <button className="chip" onClick={() => void deleteLibraryItem(tab, item.id).then(onChanged)}><Trash2 size={14} /> Delete</button>

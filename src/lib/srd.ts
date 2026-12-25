@@ -86,6 +86,7 @@ export function searchSrd(query: string, limit = 20): Array<SrdNamed & { collect
 
 export const RULESET_PRESETS: { id: RulesetId; name: string; blurb: string }[] = [
   { id: 'story-light', name: 'Story-Light', blurb: 'Narrative first. Dice appear when the table wants them.' },
-  { id: 'dnd-5.2.1', name: 'D&D 5.2.1', blurb: 'SRD 5.2.1 species, classes, spells, and honest d20 math.' },
+  { id: 'dnd-5.2.1', name: 'D&D 5e (SRD 5.2.1)', blurb: 'SRD 5.2.1 species, classes, spells, and honest d20 math.' },
+  { id: 'dnd-5.1', name: 'D&D 5e (SRD 5.1)', blurb: 'Classic 5e sheets using SRD 5.1 starting builds.' },
   { id: 'custom', name: 'Custom', blurb: 'Homebrew races, classes, and table rules for this world.' },
 ]

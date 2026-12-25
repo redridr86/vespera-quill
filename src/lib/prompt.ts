@@ -1,5 +1,6 @@
-import type { AiDials, Character, ChatMessage, CombatState, GmStyleId, PowerUserSettings, StoryCard, World } from '../types'
+import type { AiDials, Character, ChatMessage, ChatSession, CombatState, GmStyleId, Persona, PowerUserSettings, StoryCard, World } from '../types'
 import { buildWhoKnowsWhatBlock } from './memory'
+import { gameStatsPromptBlock } from './gameStats'
 
 const GM_STYLES: Record<GmStyleId, string> = {
   cinematic: 'GM Style: Cinematic Storyteller. Paint vivid scenes, strong sensory detail, and dramatic turns.',
@@ -18,24 +19,31 @@ export function assemblePrompt(options: {
   powerUser: PowerUserSettings
   combat: CombatState
   personaName: string
+  persona?: Persona | null
+  chat?: ChatSession | null
   userText: string
 }): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[] } {
-  const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, userText } = options
+  const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, persona, chat, userText } = options
   const sceneCast = cast.filter((c) => c.inScene).map((c) => `${c.name} (${c.title})`).join(', ')
   const memory = buildWhoKnowsWhatBlock(cards, speaker, `${userText}\n${messages.slice(-8).map((m) => m.content).join('\n')}`)
   const combatBlock = combat.active
     ? `Combat is active, round ${combat.round}. Turn order: ${combat.order.map((c) => `${c.name} ${c.hp}/${c.maxHp} HP`).join('; ')}.`
     : 'The scene is not in tactical combat.'
+  const statsBlocks = [
+    persona ? gameStatsPromptBlock(persona, chat?.trackerByOwner[persona.id]) : '',
+    ...cast.filter((c) => c.inScene).map((character) => gameStatsPromptBlock(character, chat?.trackerByOwner[character.id])),
+  ].filter(Boolean)
 
   const system = [
     powerUser.systemOverride.trim() || 'You are the Vespera Quill story engine. Stay in the active scene and never invent dice totals.',
     GM_STYLES[world.gmStyle],
-    `World: ${world.name}. Ruleset: ${world.ruleset}. Content boundary: ${dials.contentBoundary}.`,
+    `World: ${world.name}. Ruleset: ${chat?.ruleset ?? world.ruleset}. Content boundary: ${dials.contentBoundary}.`,
     `Pacing ${dials.pacing}/100, prose richness ${dials.prose}/100, GM strictness ${dials.gmStrictness}/100, drama ${dials.drama}/100.`,
     `Reply length ${dials.replyLength}/100, narration vs dialogue ${dials.narrationVsDialogue}/100.`,
     `Player persona: ${personaName}. Active speaker cue: ${speaker?.name ?? 'Auto-Director'}.`,
     `Cast in scene: ${sceneCast || 'none'}.`,
     combatBlock,
+    statsBlocks.join('\n'),
     memory,
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',
   ].join('\n\n')

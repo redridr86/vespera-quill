@@ -1,7 +1,7 @@
 {
   "name": "vespera-quill",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Vespera Quill — The Open, Modular AI Roleplay Studio",
   "type": "module",
   "scripts": {

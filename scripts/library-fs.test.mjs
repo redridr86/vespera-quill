@@ -8,6 +8,7 @@ import {
   listLibraryItems,
   readLibraryItem,
   writeLibraryItem,
+  mimeTypeFor,
 } from './library-fs.mjs'
 
 const temps = []
@@ -35,5 +36,10 @@ describe('library filesystem bridge', () => {
     expect(meta.description).toContain('elf mage')
     await deleteLibraryItem(root, 'characters', 'lyria-ashenwood-allylyri')
     expect(await listLibraryItems(root, 'characters')).toHaveLength(0)
+  })
+
+  it('serves generated svg and png files with image content types', () => {
+    expect(mimeTypeFor('image.svg')).toBe('image/svg+xml')
+    expect(mimeTypeFor('image.png')).toBe('image/png')
   })
 })

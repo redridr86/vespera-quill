@@ -1,4 +1,5 @@
 import type { ConnectorConfig } from '../types'
+import { defaultImageSettings, defaultModelForProvider } from './imageSettings'
 
 export const TEXT_PROVIDERS = [
   { id: 'demo', label: 'Demo / Mock Responder', local: true, defaultUrl: '', defaultModel: 'vespera-demo' },
@@ -62,12 +63,14 @@ export function defaultConnectors(): ConnectorConfig[] {
     {
       id: 'image-primary',
       kind: 'image',
-      provider: 'comfyui',
+      provider: 'novelai-image',
       label: 'Image generator',
-      baseUrl: 'http://127.0.0.1:8188',
+      name: 'NovelAI',
+      baseUrl: 'https://image.novelai.net',
       apiKey: '',
-      model: 'flux',
-      enabled: false,
+      model: defaultModelForProvider('novelai-image'),
+      enabled: true,
+      image: defaultImageSettings('novelai-image'),
     },
     {
       id: 'video-primary',

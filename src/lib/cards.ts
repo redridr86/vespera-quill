@@ -203,6 +203,18 @@ export function cardToCharacter(card: ParsedCard, overrides?: Partial<Character>
     avatarHue: Math.floor(Math.random() * 360),
     portrait: card.avatar,
     inScene: true,
+    alternateGreetings: card.greetings.slice(1),
+    loreIds: [],
+    outfits: [],
+    gameStats: {
+      enabled: false,
+      iconMode: 'avatar',
+      trackerFields: [],
+      tree: 'auto',
+      strongIn: [],
+      weakIn: [],
+      startingSheets: {},
+    },
     ...overrides,
   }
 }

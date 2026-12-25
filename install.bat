@@ -16,7 +16,7 @@ if not exist library\characters mkdir library\characters
 if not exist library\personas mkdir library\personas
 if not exist library\images mkdir library\images
 
-echo Building Vespera Quill v0.0.1...
+echo Building Vespera Quill v0.0.2...
 call npm run build
 if errorlevel 1 exit /b 1
 
