@@ -1,0 +1,139 @@
+{
+  "license": {
+    "title": "System Reference Document 5.2.1",
+    "srd": "5.2.1",
+    "license": "CC-BY-4.0",
+    "attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+    "source": "Structured fields adapted from the Open5e API document srd-2024 (SRD 5.2)."
+  },
+  "backgrounds": [
+    {
+      "id": "srd-2024_acolyte",
+      "name": "Acolyte",
+      "desc": "",
+      "benefits": [
+        {
+          "name": "Ability Scores",
+          "desc": "Intelligence, Wisdom, Charisma",
+          "type": "ability_score"
+        },
+        {
+          "name": "Equipment",
+          "desc": "Choose A or B: (A) Calligrapher's Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP",
+          "type": "equipment"
+        },
+        {
+          "name": "Feat",
+          "desc": "Magic Initiate (Cleric)",
+          "type": "feat"
+        },
+        {
+          "name": "Skill Proficiencies",
+          "desc": "Insight and Religion",
+          "type": "skill_proficiency"
+        },
+        {
+          "name": "Tool Proficiency",
+          "desc": "Calligrapher's Supplies",
+          "type": "tool_proficiency"
+        }
+      ]
+    },
+    {
+      "id": "srd-2024_criminal",
+      "name": "Criminal",
+      "desc": "",
+      "benefits": [
+        {
+          "name": "Ability Scores",
+          "desc": "Dexterity, Constitution, Intelligence",
+          "type": "ability_score"
+        },
+        {
+          "name": "Equipment",
+          "desc": "Choose A or B: (A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP; or (B) 50 GP",
+          "type": "equipment"
+        },
+        {
+          "name": "Feat",
+          "desc": "Alert",
+          "type": "feat"
+        },
+        {
+          "name": "Skill Proficiencies",
+          "desc": "Sleight of Hand and Stealth",
+          "type": "skill_proficiency"
+        },
+        {
+          "name": "Tool Proficiency",
+          "desc": "Thieves' Tools",
+          "type": "tool_proficiency"
+        }
+      ]
+    },
+    {
+      "id": "srd-2024_sage",
+      "name": "Sage",
+      "desc": "",
+      "benefits": [
+        {
+          "name": "Ability Scores",
+          "desc": "Constitution, Intelligence, Wisdom",
+          "type": "ability_score"
+        },
+        {
+          "name": "Equipment",
+          "desc": "Choose A or B: (A) Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP",
+          "type": "equipment"
+        },
+        {
+          "name": "Feat",
+          "desc": "Magic Initiate (Wizard)",
+          "type": "feat"
+        },
+        {
+          "name": "Skill Proficiencies",
+          "desc": "Arcana and History",
+          "type": "skill_proficiency"
+        },
+        {
+          "name": "Tool Proficiency",
+          "desc": "Calligrapher's Supplies",
+          "type": "tool_proficiency"
+        }
+      ]
+    },
+    {
+      "id": "srd-2024_soldier",
+      "name": "Soldier",
+      "desc": "",
+      "benefits": [
+        {
+          "name": "Ability Scores",
+          "desc": "Strength, Dexterity, Constitution",
+          "type": "ability_score"
+        },
+        {
+          "name": "Equipment",
+          "desc": "Choose A or B: (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP",
+          "type": "equipment"
+        },
+        {
+          "name": "Feat",
+          "desc": "Savage Attacker",
+          "type": "feat"
+        },
+        {
+          "name": "Skill Proficiencies",
+          "desc": "Athletics and Intimidation",
+          "type": "skill_proficiency"
+        },
+        {
+          "name": "Tool Proficiency",
+          "desc": "Choose one kind of Gaming Set",
+          "type": "tool_proficiency"
+        }
+      ]
+    }
+  ]
+}
