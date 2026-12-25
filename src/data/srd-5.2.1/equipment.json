@@ -1,0 +1,1818 @@
+[
+  {
+    "id": "acid",
+    "name": "Acid",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "airship",
+    "name": "Airship",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "40,000 GP",
+    "description": ""
+  },
+  {
+    "id": "alchemists-fire",
+    "name": "Alchemist’s Fire",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "alchemists-supplies",
+    "name": "Alchemist's Supplies",
+    "type": "tool",
+    "weight": "8 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "ale-mug",
+    "name": "Ale (mug)",
+    "type": "service",
+    "weight": null,
+    "cost": "4 CP",
+    "description": ""
+  },
+  {
+    "id": "ammunition",
+    "name": "Ammunition",
+    "type": "gear",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "amulet-worn-or-held",
+    "name": "Amulet (worn or held)",
+    "type": "focus",
+    "weight": "1 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "antitoxin",
+    "name": "Antitoxin",
+    "type": "gear",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "arcane-focus",
+    "name": "Arcane Focus",
+    "type": "gear",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "aristocratic",
+    "name": "Aristocratic",
+    "type": "service",
+    "weight": null,
+    "cost": "4 GP",
+    "description": ""
+  },
+  {
+    "id": "aristocratic-2",
+    "name": "Aristocratic",
+    "type": "service",
+    "weight": null,
+    "cost": "6 SP",
+    "description": ""
+  },
+  {
+    "id": "arrows",
+    "name": "Arrows",
+    "type": "ammunition",
+    "weight": "1 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "backpack",
+    "name": "Backpack",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "ball-bearings",
+    "name": "Ball Bearings",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "barrel",
+    "name": "Barrel",
+    "type": "gear",
+    "weight": "70 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "basket",
+    "name": "Basket",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "4 SP",
+    "description": ""
+  },
+  {
+    "id": "battleaxe",
+    "name": "Battleaxe",
+    "type": "weapon",
+    "weight": "4 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "bedroll",
+    "name": "Bedroll",
+    "type": "gear",
+    "weight": "7 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "bell",
+    "name": "Bell",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "blanket",
+    "name": "Blanket",
+    "type": "gear",
+    "weight": "3 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "block-and-tackle",
+    "name": "Block and Tackle",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "blowgun",
+    "name": "Blowgun",
+    "type": "weapon",
+    "weight": "1 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "bolts",
+    "name": "Bolts",
+    "type": "ammunition",
+    "weight": "1 1/2 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "book",
+    "name": "Book",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "bottle-glass",
+    "name": "Bottle, Glass",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "bread-loaf",
+    "name": "Bread (loaf)",
+    "type": "service",
+    "weight": null,
+    "cost": "2 CP",
+    "description": ""
+  },
+  {
+    "id": "breastplate",
+    "name": "Breastplate",
+    "type": "armor",
+    "weight": "20 lb.",
+    "cost": "400 GP",
+    "description": ""
+  },
+  {
+    "id": "brewers-supplies",
+    "name": "Brewer's Supplies",
+    "type": "tool",
+    "weight": "9 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "bucket",
+    "name": "Bucket",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "5 CP",
+    "description": ""
+  },
+  {
+    "id": "bullets-firearm",
+    "name": "Bullets, Firearm",
+    "type": "ammunition",
+    "weight": "2 lb.",
+    "cost": "3 GP",
+    "description": ""
+  },
+  {
+    "id": "bullets-sling",
+    "name": "Bullets, Sling",
+    "type": "ammunition",
+    "weight": "1 1/2 lb.",
+    "cost": "4 CP",
+    "description": ""
+  },
+  {
+    "id": "burglars-pack",
+    "name": "Burglar’s Pack",
+    "type": "gear",
+    "weight": "42 lb.",
+    "cost": "16 GP",
+    "description": ""
+  },
+  {
+    "id": "calligraphers-supplies",
+    "name": "Calligrapher's Supplies",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "caltrops",
+    "name": "Caltrops",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "camel",
+    "name": "Camel",
+    "type": "mount",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "candle",
+    "name": "Candle",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 CP",
+    "description": ""
+  },
+  {
+    "id": "carpenters-tools",
+    "name": "Carpenter's Tools",
+    "type": "tool",
+    "weight": "6 lb.",
+    "cost": "8 GP",
+    "description": ""
+  },
+  {
+    "id": "carriage",
+    "name": "Carriage",
+    "type": "gear",
+    "weight": "600 lb.",
+    "cost": "100 GP",
+    "description": ""
+  },
+  {
+    "id": "cart",
+    "name": "Cart",
+    "type": "gear",
+    "weight": "200 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "cartographers-tools",
+    "name": "Cartographer's Tools",
+    "type": "tool",
+    "weight": "6 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "case-crossbow-bolt",
+    "name": "Case, Crossbow Bolt",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "case-map-or-scroll",
+    "name": "Case, Map or Scroll",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "chain",
+    "name": "Chain",
+    "type": "gear",
+    "weight": "10 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "chain-mail",
+    "name": "Chain Mail",
+    "type": "armor",
+    "weight": "55 lb.",
+    "cost": "75 GP",
+    "description": ""
+  },
+  {
+    "id": "chain-shirt",
+    "name": "Chain Shirt",
+    "type": "armor",
+    "weight": "20 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "chariot",
+    "name": "Chariot",
+    "type": "gear",
+    "weight": "100 lb.",
+    "cost": "250 GP",
+    "description": ""
+  },
+  {
+    "id": "cheese-wedge",
+    "name": "Cheese (wedge)",
+    "type": "service",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "chest",
+    "name": "Chest",
+    "type": "gear",
+    "weight": "25 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "climbers-kit",
+    "name": "Climber’s Kit",
+    "type": "gear",
+    "weight": "12 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "clothes-fine",
+    "name": "Clothes, Fine",
+    "type": "gear",
+    "weight": "6 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "clothes-travelers",
+    "name": "Clothes, Traveler’s",
+    "type": "gear",
+    "weight": "4 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "club",
+    "name": "Club",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "cobblers-tools",
+    "name": "Cobbler's Tools",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "comfortable",
+    "name": "Comfortable",
+    "type": "service",
+    "weight": null,
+    "cost": "8 SP",
+    "description": ""
+  },
+  {
+    "id": "comfortable-2",
+    "name": "Comfortable",
+    "type": "service",
+    "weight": null,
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "common",
+    "name": "Common",
+    "type": "service",
+    "weight": null,
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "component-pouch",
+    "name": "Component Pouch",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "cooks-utensils",
+    "name": "Cook's Utensils",
+    "type": "tool",
+    "weight": "8 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "costume",
+    "name": "Costume",
+    "type": "gear",
+    "weight": "4 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "crowbar",
+    "name": "Crowbar",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "crystal",
+    "name": "Crystal",
+    "type": "focus",
+    "weight": "1 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "dagger",
+    "name": "Dagger",
+    "type": "weapon",
+    "weight": "1 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "dart",
+    "name": "Dart",
+    "type": "weapon",
+    "weight": "1/4 lb.",
+    "cost": "5 CP",
+    "description": ""
+  },
+  {
+    "id": "diplomats-pack",
+    "name": "Diplomat’s Pack",
+    "type": "gear",
+    "weight": "39 lb.",
+    "cost": "39 GP",
+    "description": ""
+  },
+  {
+    "id": "disguise-kit",
+    "name": "Disguise Kit",
+    "type": "tool",
+    "weight": "3 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "druidic-focus",
+    "name": "Druidic Focus",
+    "type": "gear",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "dungeoneers-pack",
+    "name": "Dungeoneer’s Pack",
+    "type": "gear",
+    "weight": "55 lb.",
+    "cost": "12 GP",
+    "description": ""
+  },
+  {
+    "id": "elephant",
+    "name": "Elephant",
+    "type": "mount",
+    "weight": null,
+    "cost": "200 GP",
+    "description": ""
+  },
+  {
+    "id": "emblem-borne-on-fabric-or-a-shield",
+    "name": "Emblem (borne on fabric or a Shield)",
+    "type": "focus",
+    "weight": null,
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "entertainers-pack",
+    "name": "Entertainer’s Pack",
+    "type": "gear",
+    "weight": "58 1/2 lb.",
+    "cost": "40 GP",
+    "description": ""
+  },
+  {
+    "id": "exotic",
+    "name": "Exotic",
+    "type": "gear",
+    "weight": "40 lb.",
+    "cost": "60 GP",
+    "description": ""
+  },
+  {
+    "id": "explorers-pack",
+    "name": "Explorer’s Pack",
+    "type": "gear",
+    "weight": "55 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "feed-per-day",
+    "name": "Feed per day",
+    "type": "gear",
+    "weight": "10 lb.",
+    "cost": "5 CP",
+    "description": ""
+  },
+  {
+    "id": "fine",
+    "name": "Fine",
+    "type": "service",
+    "weight": null,
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "flail",
+    "name": "Flail",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "flask",
+    "name": "Flask",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "2 CP",
+    "description": ""
+  },
+  {
+    "id": "forgery-kit",
+    "name": "Forgery Kit",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "galley",
+    "name": "Galley",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "30,000 GP",
+    "description": ""
+  },
+  {
+    "id": "gaming-set",
+    "name": "Gaming Set",
+    "type": "tool",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "glaive",
+    "name": "Glaive",
+    "type": "weapon",
+    "weight": "6 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "glassblowers-tools",
+    "name": "Glassblower's Tools",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "grappling-hook",
+    "name": "Grappling Hook",
+    "type": "gear",
+    "weight": "4 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "greataxe",
+    "name": "Greataxe",
+    "type": "weapon",
+    "weight": "7 lb.",
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "greatclub",
+    "name": "Greatclub",
+    "type": "weapon",
+    "weight": "10 lb.",
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "greatsword",
+    "name": "Greatsword",
+    "type": "weapon",
+    "weight": "6 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "halberd",
+    "name": "Halberd",
+    "type": "weapon",
+    "weight": "6 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "half-plate-armor",
+    "name": "Half Plate Armor",
+    "type": "armor",
+    "weight": "40 lb.",
+    "cost": "750 GP",
+    "description": ""
+  },
+  {
+    "id": "hand-crossbow",
+    "name": "Hand Crossbow",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "75 GP",
+    "description": ""
+  },
+  {
+    "id": "handaxe",
+    "name": "Handaxe",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "healers-kit",
+    "name": "Healer’s Kit",
+    "type": "gear",
+    "weight": "3 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "heavy-crossbow",
+    "name": "Heavy Crossbow",
+    "type": "weapon",
+    "weight": "18 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "herbalism-kit",
+    "name": "Herbalism Kit",
+    "type": "tool",
+    "weight": "3 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "hide-armor",
+    "name": "Hide Armor",
+    "type": "armor",
+    "weight": "12 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "holy-symbol",
+    "name": "Holy Symbol",
+    "type": "gear",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "holy-water",
+    "name": "Holy Water",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "horse-draft",
+    "name": "Horse, Draft",
+    "type": "mount",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "horse-riding",
+    "name": "Horse, Riding",
+    "type": "mount",
+    "weight": null,
+    "cost": "75 GP",
+    "description": ""
+  },
+  {
+    "id": "hunting-trap",
+    "name": "Hunting Trap",
+    "type": "gear",
+    "weight": "25 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "ink",
+    "name": "Ink",
+    "type": "gear",
+    "weight": null,
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "ink-pen",
+    "name": "Ink Pen",
+    "type": "gear",
+    "weight": null,
+    "cost": "2 CP",
+    "description": ""
+  },
+  {
+    "id": "javelin",
+    "name": "Javelin",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "jewelers-tools",
+    "name": "Jeweler's Tools",
+    "type": "tool",
+    "weight": "2 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "jug",
+    "name": "Jug",
+    "type": "gear",
+    "weight": "4 lb.",
+    "cost": "2 CP",
+    "description": ""
+  },
+  {
+    "id": "keelboat",
+    "name": "Keelboat",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "3,000 GP",
+    "description": ""
+  },
+  {
+    "id": "ladder",
+    "name": "Ladder",
+    "type": "gear",
+    "weight": "25 lb.",
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "lamp",
+    "name": "Lamp",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "lance",
+    "name": "Lance",
+    "type": "weapon",
+    "weight": "6 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "lantern-bullseye",
+    "name": "Lantern, Bullseye",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "lantern-hooded",
+    "name": "Lantern, Hooded",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "leather-armor",
+    "name": "Leather Armor",
+    "type": "armor",
+    "weight": "10 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "leatherworkers-tools",
+    "name": "Leatherworker's Tools",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "light-crossbow",
+    "name": "Light Crossbow",
+    "type": "weapon",
+    "weight": "5 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "light-hammer",
+    "name": "Light Hammer",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "lock",
+    "name": "Lock",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "longbow",
+    "name": "Longbow",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "longship",
+    "name": "Longship",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "10,000 GP",
+    "description": ""
+  },
+  {
+    "id": "longsword",
+    "name": "Longsword",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "mace",
+    "name": "Mace",
+    "type": "weapon",
+    "weight": "4 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "magnifying-glass",
+    "name": "Magnifying Glass",
+    "type": "gear",
+    "weight": null,
+    "cost": "100 GP",
+    "description": ""
+  },
+  {
+    "id": "manacles",
+    "name": "Manacles",
+    "type": "gear",
+    "weight": "6 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "map",
+    "name": "Map",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "masons-tools",
+    "name": "Mason's Tools",
+    "type": "tool",
+    "weight": "8 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "mastiff",
+    "name": "Mastiff",
+    "type": "mount",
+    "weight": null,
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "maul",
+    "name": "Maul",
+    "type": "weapon",
+    "weight": "10 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "messenger",
+    "name": "Messenger",
+    "type": "service",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "military",
+    "name": "Military",
+    "type": "gear",
+    "weight": "30 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "mirror",
+    "name": "Mirror",
+    "type": "gear",
+    "weight": "1/2 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "modest",
+    "name": "Modest",
+    "type": "service",
+    "weight": null,
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "modest-2",
+    "name": "Modest",
+    "type": "service",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "morningstar",
+    "name": "Morningstar",
+    "type": "weapon",
+    "weight": "4 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "mule",
+    "name": "Mule",
+    "type": "mount",
+    "weight": null,
+    "cost": "8 GP",
+    "description": ""
+  },
+  {
+    "id": "musical-instrument",
+    "name": "Musical Instrument",
+    "type": "tool",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "musket",
+    "name": "Musket",
+    "type": "weapon",
+    "weight": "10 lb.",
+    "cost": "500 GP",
+    "description": ""
+  },
+  {
+    "id": "navigators-tools",
+    "name": "Navigator's Tools",
+    "type": "tool",
+    "weight": "2 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "needles",
+    "name": "Needles",
+    "type": "ammunition",
+    "weight": "1 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "net",
+    "name": "Net",
+    "type": "gear",
+    "weight": "3 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "oil",
+    "name": "Oil",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "orb",
+    "name": "Orb",
+    "type": "focus",
+    "weight": "3 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "padded-armor",
+    "name": "Padded Armor",
+    "type": "armor",
+    "weight": "8 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "painters-supplies",
+    "name": "Painter's Supplies",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "paper",
+    "name": "Paper",
+    "type": "gear",
+    "weight": null,
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "parchment",
+    "name": "Parchment",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "perfume",
+    "name": "Perfume",
+    "type": "gear",
+    "weight": null,
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "pike",
+    "name": "Pike",
+    "type": "weapon",
+    "weight": "18 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "pistol",
+    "name": "Pistol",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "250 GP",
+    "description": ""
+  },
+  {
+    "id": "plate-armor",
+    "name": "Plate Armor",
+    "type": "armor",
+    "weight": "65 lb.",
+    "cost": "1,500 GP",
+    "description": ""
+  },
+  {
+    "id": "poison-basic",
+    "name": "Poison, Basic",
+    "type": "gear",
+    "weight": null,
+    "cost": "100 GP",
+    "description": ""
+  },
+  {
+    "id": "poisoners-kit",
+    "name": "Poisoner's Kit",
+    "type": "tool",
+    "weight": "2 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "pole",
+    "name": "Pole",
+    "type": "gear",
+    "weight": "7 lb.",
+    "cost": "5 CP",
+    "description": ""
+  },
+  {
+    "id": "pony",
+    "name": "Pony",
+    "type": "mount",
+    "weight": null,
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "poor",
+    "name": "Poor",
+    "type": "service",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "poor-2",
+    "name": "Poor",
+    "type": "service",
+    "weight": null,
+    "cost": "2 CP",
+    "description": ""
+  },
+  {
+    "id": "pot-iron",
+    "name": "Pot, Iron",
+    "type": "gear",
+    "weight": "10 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "potion-of-healing",
+    "name": "Potion of Healing",
+    "type": "gear",
+    "weight": "1/2 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "potters-tools",
+    "name": "Potter's Tools",
+    "type": "tool",
+    "weight": "3 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "pouch",
+    "name": "Pouch",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "priests-pack",
+    "name": "Priest’s Pack",
+    "type": "gear",
+    "weight": "29 lb.",
+    "cost": "33 GP",
+    "description": ""
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Quarterstaff",
+    "type": "weapon",
+    "weight": "4 lb.",
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "quiver",
+    "name": "Quiver",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "ram-portable",
+    "name": "Ram, Portable",
+    "type": "gear",
+    "weight": "35 lb.",
+    "cost": "4 GP",
+    "description": ""
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "rations",
+    "name": "Rations",
+    "type": "gear",
+    "weight": "2 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "reliquary-held",
+    "name": "Reliquary (held)",
+    "type": "focus",
+    "weight": "2 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "riding",
+    "name": "Riding",
+    "type": "gear",
+    "weight": "25 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "ring-mail",
+    "name": "Ring Mail",
+    "type": "armor",
+    "weight": "40 lb.",
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "robe",
+    "name": "Robe",
+    "type": "gear",
+    "weight": "4 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "rod",
+    "name": "Rod",
+    "type": "focus",
+    "weight": "2 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "rope",
+    "name": "Rope",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "rowboat",
+    "name": "Rowboat",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "sack",
+    "name": "Sack",
+    "type": "gear",
+    "weight": "1/2 lb.",
+    "cost": "1 CP",
+    "description": ""
+  },
+  {
+    "id": "saddle",
+    "name": "Saddle",
+    "type": "gear",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "sailing-ship",
+    "name": "Sailing Ship",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "10,000 GP",
+    "description": ""
+  },
+  {
+    "id": "scale-mail",
+    "name": "Scale Mail",
+    "type": "armor",
+    "weight": "45 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "scholars-pack",
+    "name": "Scholar’s Pack",
+    "type": "gear",
+    "weight": "22 lb.",
+    "cost": "40 GP",
+    "description": ""
+  },
+  {
+    "id": "scimitar",
+    "name": "Scimitar",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "type": "armor",
+    "weight": "6 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "shortbow",
+    "name": "Shortbow",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "shortsword",
+    "name": "Shortsword",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "shovel",
+    "name": "Shovel",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "sickle",
+    "name": "Sickle",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "signal-whistle",
+    "name": "Signal Whistle",
+    "type": "gear",
+    "weight": null,
+    "cost": "5 CP",
+    "description": ""
+  },
+  {
+    "id": "skilled-hireling",
+    "name": "Skilled hireling",
+    "type": "service",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "sled",
+    "name": "Sled",
+    "type": "gear",
+    "weight": "300 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "sling",
+    "name": "Sling",
+    "type": "weapon",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "smiths-tools",
+    "name": "Smith's Tools",
+    "type": "tool",
+    "weight": "8 lb.",
+    "cost": "20 GP",
+    "description": ""
+  },
+  {
+    "id": "spear",
+    "name": "Spear",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "spell-scroll-cantrip",
+    "name": "Spell Scroll (Cantrip)",
+    "type": "gear",
+    "weight": null,
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "spell-scroll-level-1",
+    "name": "Spell Scroll (Level 1)",
+    "type": "gear",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-1",
+    "name": "Spellcasting Service: 1",
+    "type": "service",
+    "weight": null,
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-2",
+    "name": "Spellcasting Service: 2",
+    "type": "service",
+    "weight": null,
+    "cost": "200 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-3",
+    "name": "Spellcasting Service: 3",
+    "type": "service",
+    "weight": null,
+    "cost": "300 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-4-5",
+    "name": "Spellcasting Service: 4–5",
+    "type": "service",
+    "weight": null,
+    "cost": "2,000 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-6-8",
+    "name": "Spellcasting Service: 6–8",
+    "type": "service",
+    "weight": null,
+    "cost": "20,000 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-9",
+    "name": "Spellcasting Service: 9",
+    "type": "service",
+    "weight": null,
+    "cost": "100,000 GP",
+    "description": ""
+  },
+  {
+    "id": "spellcasting-service-cantrip",
+    "name": "Spellcasting Service: Cantrip",
+    "type": "service",
+    "weight": null,
+    "cost": "30 GP",
+    "description": ""
+  },
+  {
+    "id": "spikes-iron",
+    "name": "Spikes, Iron",
+    "type": "gear",
+    "weight": "5 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "splint-armor",
+    "name": "Splint Armor",
+    "type": "armor",
+    "weight": "60 lb.",
+    "cost": "200 GP",
+    "description": ""
+  },
+  {
+    "id": "sprig-of-mistletoe",
+    "name": "Sprig of mistletoe",
+    "type": "focus",
+    "weight": null,
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "spyglass",
+    "name": "Spyglass",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1,000 GP",
+    "description": ""
+  },
+  {
+    "id": "squalid",
+    "name": "Squalid",
+    "type": "service",
+    "weight": null,
+    "cost": "7 CP",
+    "description": ""
+  },
+  {
+    "id": "squalid-2",
+    "name": "Squalid",
+    "type": "service",
+    "weight": null,
+    "cost": "1 CP",
+    "description": ""
+  },
+  {
+    "id": "stabling-per-day",
+    "name": "Stabling per day",
+    "type": "gear",
+    "weight": null,
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "staff-also-a-quarterstaff",
+    "name": "Staff (also a Quarterstaff)",
+    "type": "focus",
+    "weight": "4 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "string",
+    "name": "String",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 SP",
+    "description": ""
+  },
+  {
+    "id": "studded-leather-armor",
+    "name": "Studded Leather Armor",
+    "type": "armor",
+    "weight": "13 lb.",
+    "cost": "45 GP",
+    "description": ""
+  },
+  {
+    "id": "tent",
+    "name": "Tent",
+    "type": "gear",
+    "weight": "20 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "thieves-tools",
+    "name": "Thieves' Tools",
+    "type": "tool",
+    "weight": "1 lb.",
+    "cost": "25 GP",
+    "description": ""
+  },
+  {
+    "id": "tinderbox",
+    "name": "Tinderbox",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "5 SP",
+    "description": ""
+  },
+  {
+    "id": "tinkers-tools",
+    "name": "Tinker's Tools",
+    "type": "tool",
+    "weight": "10 lb.",
+    "cost": "50 GP",
+    "description": ""
+  },
+  {
+    "id": "torch",
+    "name": "Torch",
+    "type": "gear",
+    "weight": "1 lb.",
+    "cost": "1 CP",
+    "description": ""
+  },
+  {
+    "id": "trident",
+    "name": "Trident",
+    "type": "weapon",
+    "weight": "4 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "untrained-hireling",
+    "name": "Untrained hireling",
+    "type": "service",
+    "weight": null,
+    "cost": null,
+    "description": ""
+  },
+  {
+    "id": "vial",
+    "name": "Vial",
+    "type": "gear",
+    "weight": null,
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "wagon",
+    "name": "Wagon",
+    "type": "gear",
+    "weight": "400 lb.",
+    "cost": "35 GP",
+    "description": ""
+  },
+  {
+    "id": "wand",
+    "name": "Wand",
+    "type": "focus",
+    "weight": "1 lb.",
+    "cost": "10 GP",
+    "description": ""
+  },
+  {
+    "id": "war-pick",
+    "name": "War Pick",
+    "type": "weapon",
+    "weight": "2 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "warhammer",
+    "name": "Warhammer",
+    "type": "weapon",
+    "weight": "5 lb.",
+    "cost": "15 GP",
+    "description": ""
+  },
+  {
+    "id": "warhorse",
+    "name": "Warhorse",
+    "type": "mount",
+    "weight": null,
+    "cost": "400 GP",
+    "description": ""
+  },
+  {
+    "id": "warship",
+    "name": "Warship",
+    "type": "vehicle",
+    "weight": null,
+    "cost": "25,000 GP",
+    "description": ""
+  },
+  {
+    "id": "waterskin",
+    "name": "Waterskin",
+    "type": "gear",
+    "weight": "5 lb. (full)",
+    "cost": "2 SP",
+    "description": ""
+  },
+  {
+    "id": "wealthy",
+    "name": "Wealthy",
+    "type": "service",
+    "weight": null,
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "wealthy-2",
+    "name": "Wealthy",
+    "type": "service",
+    "weight": null,
+    "cost": "3 SP",
+    "description": ""
+  },
+  {
+    "id": "weavers-tools",
+    "name": "Weaver's Tools",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "whip",
+    "name": "Whip",
+    "type": "weapon",
+    "weight": "3 lb.",
+    "cost": "2 GP",
+    "description": ""
+  },
+  {
+    "id": "woodcarvers-tools",
+    "name": "Woodcarver's Tools",
+    "type": "tool",
+    "weight": "5 lb.",
+    "cost": "1 GP",
+    "description": ""
+  },
+  {
+    "id": "wooden-staff-also-a-quarterstaff",
+    "name": "Wooden staff (also a Quarterstaff)",
+    "type": "focus",
+    "weight": "4 lb.",
+    "cost": "5 GP",
+    "description": ""
+  },
+  {
+    "id": "yew-wand",
+    "name": "Yew wand",
+    "type": "focus",
+    "weight": "1 lb.",
+    "cost": "10 GP",
+    "description": ""
+  }
+]

@@ -1,0 +1,41 @@
+import { defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { handleLibraryRequest } from './scripts/library-fs.mjs'
+
+const root = path.dirname(fileURLToPath(import.meta.url))
+
+function libraryBridgePlugin(): Plugin {
+  const attach = (server: { middlewares: { use: (fn: (req: unknown, res: unknown, next: () => void) => void) => void } }) => {
+    server.middlewares.use((req, res, next) => {
+      const request = req as { url?: string }
+      if (!request.url?.startsWith('/api/library')) {
+        next()
+        return
+      }
+      void handleLibraryRequest(req, res, root)
+    })
+  }
+  return {
+    name: 'vespera-library-bridge',
+    configureServer: attach,
+    configurePreviewServer: attach,
+  }
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [react(), tailwindcss(), libraryBridgePlugin()],
+  clearScreen: false,
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+  envPrefix: ['VITE_', 'TAURI_'],
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+  },
+})
