@@ -1,0 +1,3272 @@
+[
+  {
+    "id": "aboleth",
+    "name": "Aboleth",
+    "size": "Large",
+    "type": "Aberration",
+    "alignment": "Lawful Evil",
+    "ac": 17,
+    "hp": 150,
+    "hpRoll": "20d10+40",
+    "speed": "10 ft., Swim 40 ft.",
+    "cr": "10",
+    "xp": 5900,
+    "abilities": {
+      "str": {
+        "score": 21,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "dex": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 6
+      },
+      "int": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 8
+      },
+      "wis": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 6
+      },
+      "cha": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      }
+    },
+    "attacks": [
+      {
+        "name": "Tentacle",
+        "bonus": 9,
+        "text": "Tentacle. Melee Attack Roll: +9, reach 15 ft. Hit: 12 (2d6 + 5) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of four tentacles."
+      }
+    ],
+    "description": "Large Aberration, Lawful Evil\n\nAC 17\nInitiative +7 (17)\nHP 150 (20d10 + 40)\nSpeed 10 ft., Swim 40 ft.\n\nSkills History +12, Perception +10\nSenses Darkvision 120 ft.; Passive Perception 20\nLanguages Deep Speech; telepathy 120 ft.\nCR 10 (XP 5,900, or 7,200 in lair; PB +4)\n\nTraits\n\nAmphibious. The aboleth can breathe air and water.\n\nEldritch Restoration. If destroyed, the aboleth gains a new body in 5d10 days, reviving with all its Hit Points in the Far Realm or another location chosen by the GM.\n\nLegendary Resistance (3/Day, or 4/Day in Lair). If the aboleth fails a saving throw, it can choose to succeed instead.\n\nMucus Cloud. While underwater, the aboleth is surrounded by mucus. Constitution Saving Throw: DC 14, each creature in a 5-foot Emanation originating from the aboleth at the end of the aboleth's turn. Failure: The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater.\n\nWhile the cursed creature is outside a body of water, the creature takes 6 (1d12) Acid damage at the end of every 10 minutes unless moisture is applied to its skin before those minutes have passed.\n\nProbing Telepathy. If a creature the aboleth can see communicates telepathically with the aboleth, the aboleth learns the creature's greatest desires.\n\nActions\n\nMultiattack. The aboleth makes two Tentacle attacks and uses either Consume Memories or Dominate Mind if available.\n\nTentacle. Melee Attack Roll: +9, reach 15 ft. Hit: 12 (2d6 + 5) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of four tentacles.\n\nConsume Memories. Intelligence Saving Throw: DC 16, one creature within 30 feet that is Charmed or Grappled by the aboleth. Failure: 10 (3d6) Psychic damage.\n\nSuccess: Half damage. Failure or Success: The aboleth gains the target's memories if the target is a Humanoid and is reduced to 0 Hit Points by this action.\n\nDominate Mind (2/Day). Wisdom Saving Throw: DC 16, one creature the aboleth can see within 30 feet. Failure: The target has the Charmed condition until the aboleth dies or is on a different plane of existence from the target. While Charmed, the target acts as an ally to the aboleth and is under its control while within 60 feet of it. In addition, the aboleth and the target can communicate telepathically with each other over any distance.\n\nThe target repeats the save whenever it takes damage as well as after every 24 hours it spends at least 1 mile away from the aboleth, ending the effect on itself on a success.\n\nLegendary Actions\n\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the aboleth can expend a use to take one of the following actions. The aboleth regains all expended uses at the start of each of its turns.\n\nLash. The aboleth makes one Tentacle attack.\n\nPsychic Drain. If the aboleth has at least one creature Charmed or Grappled, it uses Consume Memories and regains 5 (1d10) Hit Points."
+  },
+  {
+    "id": "adult-red-dragon",
+    "name": "Adult Red Dragon",
+    "size": "Huge",
+    "type": "Dragon",
+    "alignment": "Chaotic Evil",
+    "ac": 19,
+    "hp": 256,
+    "hpRoll": "19d12+133",
+    "speed": "40 ft., Climb 40 ft., Fly 80 ft.",
+    "cr": "17",
+    "xp": 18000,
+    "abilities": {
+      "str": {
+        "score": 27,
+        "modifier": 8,
+        "savingThrow": 8
+      },
+      "dex": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 6
+      },
+      "con": {
+        "score": 25,
+        "modifier": 7,
+        "savingThrow": 7
+      },
+      "int": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 7
+      },
+      "cha": {
+        "score": 23,
+        "modifier": 6,
+        "savingThrow": 6
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 14,
+        "text": "Rend. Melee Attack Roll: +14, reach 10 ft. Hit: 13 (1d10 + 8) Slashing damage plus 5 (2d4) Fire damage."
+      }
+    ],
+    "description": "Huge Dragon (Chromatic), Chaotic Evil\n\nAC 19\nInitiative +12 (22)\nHP 256 (19d12 + 133)\nSpeed 40 ft., Climb 40 ft., Fly 80 ft.\n\nSkills Perception +13, Stealth +6\nImmunities Fire\nSenses Blindsight 60 ft., Darkvision 120 ft.; Passive Perception 23\nLanguages Common, Draconic\nCR 17 (XP 18,000, or 20,000 in lair; PB +6)\n\nTraits\n\nLegendary Resistance (3/Day, or 4/Day in Lair). If the dragon fails a saving throw, it can choose to succeed instead.\n\nActions\n\nMultiattack. The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Scorching Ray.\n\nRend. Melee Attack Roll: +14, reach 10 ft. Hit: 13 (1d10 + 8) Slashing damage plus 5 (2d4) Fire damage.\n\nFire Breath (Recharge 5–6). Dexterity Saving Throw: DC 21, each creature in a 60-foot Cone. Failure: 59 (17d6) Fire damage. Success: Half damage.\n\nSpellcasting. The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks):\n\nAt Will: Command (level 2 version), Detect Magic, Scorching Ray\n\n1/Day: Fireball\n\nLegendary Actions\n\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns.\n\nCommanding Presence. The dragon uses Spellcasting to cast Command (level 2 version). The dragon can't take this action again until the start of its next turn.\n\nFiery Rays. The dragon uses Spellcasting to cast Scorching Ray. The dragon can't take this action again until the start of its next turn.\n\nPounce. The dragon moves up to half its Speed, and it makes one Rend attack."
+  },
+  {
+    "id": "air-elemental",
+    "name": "Air Elemental",
+    "size": "Large",
+    "type": "Elemental",
+    "alignment": "Neutral",
+    "ac": 15,
+    "hp": 90,
+    "hpRoll": "12d10+24",
+    "speed": "10 ft., Fly 90 ft. (hover)",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "con": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Thunderous Slam",
+        "bonus": 8,
+        "text": "Thunderous Slam. Melee Attack Roll: +8, reach 10 ft.\nHit: 14 (2d8 + 5) Thunder damage."
+      }
+    ],
+    "description": "Large Elemental, Neutral\n\nAC 15\nInitiative +5 (15)\nHP 90 (12d10 + 24)\nSpeed 10 ft., Fly 90 ft. (hover)\n\nResistances Bludgeoning, Lightning, Piercing, Slashing\nImmunities Poison, Thunder; Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Primordial (Auran)\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nAir Form. The elemental can enter a creature's space and stop there. It can move through a space as narrow as 1 inch without expending extra movement to do so.\n\nActions\n\nMultiattack. The elemental makes two Thunderous Slam attacks.\n\nThunderous Slam. Melee Attack Roll: +8, reach 10 ft.\nHit: 14 (2d8 + 5) Thunder damage.\n\nWhirlwind (Recharge 4–6). Strength Saving Throw: DC 13, one Medium or smaller creature in the elemental's space. Failure: 24 (4d10 + 2) Thunder damage, and the target is pushed up to 20 feet straight away from the elemental and has the Prone condition. Success: Half damage only."
+  },
+  {
+    "id": "ancient-red-dragon",
+    "name": "Ancient Red Dragon",
+    "size": "Gargantuan",
+    "type": "Dragon",
+    "alignment": "Chaotic Evil",
+    "ac": 22,
+    "hp": 507,
+    "hpRoll": "26d20+234",
+    "speed": "40 ft., Climb 40 ft., Fly 80 ft.",
+    "cr": "24",
+    "xp": 62000,
+    "abilities": {
+      "str": {
+        "score": 30,
+        "modifier": 10,
+        "savingThrow": 10
+      },
+      "dex": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 7
+      },
+      "con": {
+        "score": 29,
+        "modifier": 9,
+        "savingThrow": 9
+      },
+      "int": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "wis": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 9
+      },
+      "cha": {
+        "score": 27,
+        "modifier": 8,
+        "savingThrow": 8
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 17,
+        "text": "Rend. Melee Attack Roll: +17, reach 15 ft. Hit: 19 (2d8 + 10) Slashing damage plus 10 (3d6) Fire damage."
+      }
+    ],
+    "description": "Gargantuan Dragon (Chromatic), Chaotic Evil\n\nAC 22\nInitiative +14 (24)\nHP 507 (26d20 + 234)\nSpeed 40 ft., Climb 40 ft., Fly 80 ft.\n\nSkills Perception +16, Stealth +7\nImmunities Fire\nSenses Blindsight 60 ft., Darkvision 120 ft.; Passive Perception 26\nLanguages Common, Draconic\nCR 24 (XP 62,000, or 75,000 in lair; PB +7)\n\nTraits\n\nLegendary Resistance (4/Day, or 5/Day in Lair). If the dragon fails a saving throw, it can choose to succeed instead.\n\nActions\n\nMultiattack. The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast Scorching Ray (level 3 version).\n\nRend. Melee Attack Roll: +17, reach 15 ft. Hit: 19 (2d8 + 10) Slashing damage plus 10 (3d6) Fire damage.\n\nFire Breath (Recharge 5–6). Dexterity Saving Throw: DC 24, each creature in a 90-foot Cone. Failure: 91 (26d6) Fire damage. Success: Half damage.\n\nSpellcasting. The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):\n\nAt Will: Command (level 2 version), Detect Magic, Scorching Ray (level 3 version)\n\n1/Day Each: Fireball (level 6 version), Scrying\n\nLegendary Actions\n\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns.\n\nCommanding Presence. The dragon uses Spellcasting to cast Command (level 2 version). The dragon can't take this action again until the start of its next turn.\n\nFiery Rays. The dragon uses Spellcasting to cast Scorching Ray (level 3 version). The dragon can't take this action again until the start of its next turn.\n\nPounce. The dragon moves up to half its Speed, and it makes one Rend attack."
+  },
+  {
+    "id": "animated-armor",
+    "name": "Animated Armor",
+    "size": "Medium",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 18,
+    "hp": 33,
+    "hpRoll": "6d8+6",
+    "speed": "25 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "wis": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 4,
+        "text": "Slam. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Bludgeoning damage."
+      }
+    ],
+    "description": "Medium Construct, Unaligned\n\nAC 18\nInitiative +2 (12)\nHP 33 (6d8 + 6)\nSpeed 25 ft.\n\nImmunities Poison, Psychic; Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Blindsight 60 ft.; Passive Perception 6\nLanguages None\nCR 1 (XP 200; PB +2)\n\nActions\n\nMultiattack. The armor makes two Slam attacks.\n\nSlam. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Bludgeoning damage."
+  },
+  {
+    "id": "bandit",
+    "name": "Bandit",
+    "size": "Medium or Small",
+    "type": "Humanoid",
+    "alignment": "Neutral",
+    "ac": 12,
+    "hp": 11,
+    "hpRoll": "2d8+2",
+    "speed": "30 ft.",
+    "cr": "1/8",
+    "xp": 25,
+    "abilities": {
+      "str": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Scimitar",
+        "bonus": 3,
+        "text": "Scimitar. Melee Attack Roll: +3, reach 5 ft. Hit: 4 (1d6 + 1) Slashing damage."
+      },
+      {
+        "name": "Light Crossbow",
+        "bonus": 3,
+        "text": "Light Crossbow. Ranged Attack Roll: +3, range 80/320 ft. Hit: 5 (1d8 + 1) Piercing damage."
+      }
+    ],
+    "description": "Medium or Small Humanoid, Neutral\n\nAC 12\nInitiative +1 (11)\nHP 11 (2d8 + 2)\nSpeed 30 ft.\n\nGear Leather Armor, Light Crossbow, Scimitar\nSenses Passive Perception 10\nLanguages Common, Thieves' Cant\nCR 1/8 (XP 25; PB +2)\n\nActions\n\nScimitar. Melee Attack Roll: +3, reach 5 ft. Hit: 4 (1d6 + 1) Slashing damage.\n\nLight Crossbow. Ranged Attack Roll: +3, range 80/320 ft. Hit: 5 (1d8 + 1) Piercing damage."
+  },
+  {
+    "id": "brown-bear",
+    "name": "Brown Bear",
+    "size": "Large",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 11,
+    "hp": 22,
+    "hpRoll": "3d10+6",
+    "speed": "40 ft., Climb 30 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
+      },
+      {
+        "name": "Claw",
+        "bonus": 5,
+        "text": "Claw. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage. If the target is a Large or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Large Beast, Unaligned\n\nAC 11\nInitiative +1 (11)\nHP 22 (3d10 + 6)\nSpeed 40 ft., Climb 30 ft.\n\nSkills Perception +3\nSenses Darkvision 60 ft.; Passive Perception 13\nLanguages None\nCR 1 (XP 200; PB +2)\n\nActions\n\nMultiattack. The bear makes one Bite attack and one Claw attack.\n\nBite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage.\n\nClaw. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage. If the target is a Large or smaller creature, it has the Prone condition."
+  },
+  {
+    "id": "chimera",
+    "name": "Chimera",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Chaotic Evil",
+    "ac": 14,
+    "hp": 114,
+    "hpRoll": "12d10+48",
+    "speed": "30 ft., Fly 60 ft.",
+    "cr": "6",
+    "xp": 2300,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 7,
+        "text": "Bite. Melee Attack Roll: +7, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage, or 18 (4d6 + 4) Piercing damage if the chimera had Advantage on the attack roll."
+      },
+      {
+        "name": "Claw",
+        "bonus": 7,
+        "text": "Claw. Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Slashing damage."
+      },
+      {
+        "name": "Ram",
+        "bonus": 7,
+        "text": "Ram. Melee Attack Roll: +7, reach 5 ft. Hit: 10 (1d12 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Large Monstrosity, Chaotic Evil\n\nAC 14\nInitiative +0 (10)\nHP 114 (12d10 + 48)\nSpeed 30 ft., Fly 60 ft.\n\nSkills Perception +8\nSenses Darkvision 60 ft.; Passive Perception 18\nLanguages Understands Draconic but can't speak\nCR 6 (XP 2,300; PB +3)\n\nActions\n\nMultiattack. The chimera makes one Ram attack, one Bite attack, and one Claw attack. It can replace the Claw attack with a use of Fire Breath if available.\n\nBite. Melee Attack Roll: +7, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage, or 18 (4d6 + 4) Piercing damage if the chimera had Advantage on the attack roll.\n\nClaw. Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Slashing damage.\n\nRam. Melee Attack Roll: +7, reach 5 ft. Hit: 10 (1d12 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition.\n\nFire Breath (Recharge 5–6). Dexterity Saving Throw: DC 15, each creature in a 15-foot Cone. Failure: 31(7d8) Fire damage. Success: Half damage."
+  },
+  {
+    "id": "clay-golem",
+    "name": "Clay Golem",
+    "size": "Large",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 14,
+    "hp": 123,
+    "hpRoll": "13d10+52",
+    "speed": "30 ft.",
+    "cr": "9",
+    "xp": 5000,
+    "abilities": {
+      "str": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "dex": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 9,
+        "text": "Slam. Melee Attack Roll: +9, reach 5 ft. Hit: 10 (1d10 + 5) Bludgeoning damage plus 6 (1d12) Acid damage, and the target's Hit Point maximum decreases by an amount equal to the Acid damage taken."
+      }
+    ],
+    "description": "Large Construct, Unaligned\n\nAC 14\nInitiative +3 (13)\nHP 123 (13d10 + 52)\nSpeed 30 ft.\n\nResistances Bludgeoning, Piercing, Slashing\nImmunities Acid, Poison, Psychic; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Darkvision 60 ft.; Passive Perception 9\nLanguages Common plus one other language\nCR 9 (XP 5,000; PB +4)\n\nTraits\n\nAcid Absorption. Whenever the golem is subjected to Acid damage, it takes no damage and instead regains a number of Hit Points equal to the Acid damage dealt.\n\nBerserk. Whenever the golem starts its turn Bloodied, roll 1d6. On a 6, the golem goes berserk. On each of its turns while berserk, the golem attacks the nearest creature it can see. If no creature is near enough to move to and attack, the golem attacks an object. Once the golem goes berserk, it continues to be berserk until it is destroyed or it is no longer Bloodied.\n\nImmutable Form. The golem can't shape-shift.\n\nMagic Resistance. The golem has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nMultiattack. The golem makes two Slam attacks, or it makes three Slam attacks if it used Hasten this turn.\n\nSlam. Melee Attack Roll: +9, reach 5 ft. Hit: 10 (1d10 + 5) Bludgeoning damage plus 6 (1d12) Acid damage, and the target's Hit Point maximum decreases by an amount equal to the Acid damage taken.\n\nBonus Actions\n\nHasten (Recharge 5–6). The golem takes the Dash and Disengage actions."
+  },
+  {
+    "id": "cultist",
+    "name": "Cultist",
+    "size": "Medium or Small",
+    "type": "Humanoid",
+    "alignment": "Neutral",
+    "ac": 12,
+    "hp": 9,
+    "hpRoll": "2d8",
+    "speed": "30 ft.",
+    "cr": "1/8",
+    "xp": 25,
+    "abilities": {
+      "str": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 2
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Ritual Sickle",
+        "bonus": 3,
+        "text": "Ritual Sickle. Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Slashing damage plus 1 Necrotic damage."
+      }
+    ],
+    "description": "Medium or Small Humanoid, Neutral\n\nAC 12\nInitiative +1 (11)\nHP 9 (2d8)\nSpeed 30 ft.\n\nSkills Deception +2, Religion +2\nGear Leather Armor, Sickle\nSenses Passive Perception 10\nLanguages Common\nCR 1/8 (XP 25; PB +2)\n\nActions\n\nRitual Sickle. Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Slashing damage plus 1 Necrotic damage."
+  },
+  {
+    "id": "dire-wolf",
+    "name": "Dire Wolf",
+    "size": "Large",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 14,
+    "hp": 22,
+    "hpRoll": "3d10+6",
+    "speed": "50 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 8 (1d10 + 3) Piercing damage. If the target is a Large or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Large Beast, Unaligned\n\nAC 14\nInitiative +2 (12)\nHP 22 (3d10 + 6)\nSpeed 50 ft.\n\nSkills Perception +5, Stealth +4\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages None\nCR 1 (XP 200; PB +2)\n\nTraits\n\nPack Tactics. The wolf has Advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.\n\nActions\n\nBite. Melee Attack Roll: +5, reach 5 ft. Hit: 8 (1d10 + 3) Piercing damage. If the target is a Large or smaller creature, it has the Prone condition."
+  },
+  {
+    "id": "dragon-turtle",
+    "name": "Dragon Turtle",
+    "size": "Gargantuan",
+    "type": "Dragon",
+    "alignment": "Neutral",
+    "ac": 20,
+    "hp": 356,
+    "hpRoll": "23d20+115",
+    "speed": "20 ft., Swim 50 ft.",
+    "cr": "17",
+    "xp": 18000,
+    "abilities": {
+      "str": {
+        "score": 25,
+        "modifier": 7,
+        "savingThrow": 7
+      },
+      "dex": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 11
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 7
+      },
+      "cha": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 13,
+        "text": "Bite. Melee Attack Roll: +13, reach 15 ft. Hit: 23 (3d10 + 7) Piercing damage plus 7 (2d6) Fire damage. Being underwater doesn't grant Resistance to this Fire damage."
+      },
+      {
+        "name": "Tail",
+        "bonus": 13,
+        "text": "Tail. Melee Attack Roll: +13, reach 15 ft. Hit: 18 (2d10 + 7) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Gargantuan Dragon, Neutral\n\nAC 20\nInitiative +6 (16)\nHP 356 (23d20 + 115)\nSpeed 20 ft., Swim 50 ft.\n\nResistances Fire\nSenses Darkvision 120 ft.; Passive Perception 11\nLanguages Draconic, Primordial (Aquan)\nCR 17 (XP 18,000; PB +6)\n\nTraits\n\nAmphibious. The dragon can breathe air and water.\n\nActions\n\nMultiattack. The dragon makes three Bite attacks. It can replace one attack with a Tail attack.\n\nBite. Melee Attack Roll: +13, reach 15 ft. Hit: 23 (3d10 + 7) Piercing damage plus 7 (2d6) Fire damage. Being underwater doesn't grant Resistance to this Fire damage.\n\nTail. Melee Attack Roll: +13, reach 15 ft. Hit: 18 (2d10 + 7) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition.\n\nSteam Breath (Recharge 5–6). Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 56 (16d6) Fire damage. Success: Half damage. Failure or Success: Being underwater doesn't grant Resistance to this Fire damage."
+  },
+  {
+    "id": "earth-elemental",
+    "name": "Earth Elemental",
+    "size": "Large",
+    "type": "Elemental",
+    "alignment": "Neutral",
+    "ac": 17,
+    "hp": 147,
+    "hpRoll": "14d10+70",
+    "speed": "30 ft., Burrow 30 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "dex": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 8,
+        "text": "Slam. Melee Attack Roll: +8, reach 10 ft. Hit: 14 (2d8 + 5) Bludgeoning damage."
+      },
+      {
+        "name": "Rock Launch",
+        "bonus": 8,
+        "text": "Rock Launch. Ranged Attack Roll: +8, range 60 ft. Hit: 8 (1d6 + 5) Bludgeoning damage. If the target is a Large or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Large Elemental, Neutral\n\nAC 17\nInitiative -1 (9)\nHP 147 (14d10 + 70)\nSpeed 30 ft., Burrow 30 ft.\n\nVulnerabilities Thunder\nImmunities Poison; Exhaustion, Paralyzed, Petrified, Poisoned, Unconscious\nSenses Darkvision 60 ft., Tremorsense 60 ft.; Passive Perception 10\nLanguages Primordial (Terran)\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nEarth Glide. The elemental can burrow through nonmagical, unworked earth and stone. While doing so, the elemental doesn't disturb the material it moves through.\n\nSiege Monster. The elemental deals double damage to objects and structures.\n\nActions\n\nMultiattack. The elemental makes two attacks, using Slam or Rock Launch in any combination.\n\nSlam. Melee Attack Roll: +8, reach 10 ft. Hit: 14 (2d8 + 5) Bludgeoning damage.\n\nRock Launch. Ranged Attack Roll: +8, range 60 ft. Hit: 8 (1d6 + 5) Bludgeoning damage. If the target is a Large or smaller creature, it has the Prone condition."
+  },
+  {
+    "id": "fire-elemental",
+    "name": "Fire Elemental",
+    "size": "Large",
+    "type": "Elemental",
+    "alignment": "Neutral",
+    "ac": 13,
+    "hp": 93,
+    "hpRoll": "11d10+33",
+    "speed": "50 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "dex": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Burn",
+        "bonus": 6,
+        "text": "Burn. Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Fire damage. If the target is a creature or a flammable object, it starts burning."
+      }
+    ],
+    "description": "Large Elemental, Neutral\n\nAC 13\nInitiative +3 (13)\nHP 93 (11d10 + 33)\nSpeed 50 ft.\n\nResistances Bludgeoning, Piercing, Slashing\nImmunities Fire, Poison; Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Primordial (Ignan)\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nFire Aura. At the end of each of the elemental's turns, each creature in a 10-foot Emanation originating from the elemental takes 5 (1d10) Fire damage. Creatures and flammable objects in the Emanation start burning.\n\nFire Form. The elemental can move through a space as narrow as 1 inch without expending extra movement to do so, and it can enter a creature's space and stop there. The first time it enters a creature's space on a turn, that creature takes 5 (1d10) Fire damage.\n\nIllumination. The elemental sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet.\n\nWater Susceptibility. The elemental takes 3 (1d6) Cold damage for every 5 feet the elemental moves in water or for every gallon of water splashed on it.\n\nActions\n\nMultiattack. The elemental makes two Burn attacks.\n\nBurn. Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Fire damage. If the target is a creature or a flammable object, it starts burning."
+  },
+  {
+    "id": "flesh-golem",
+    "name": "Flesh Golem",
+    "size": "Medium",
+    "type": "Construct",
+    "alignment": "Neutral",
+    "ac": 9,
+    "hp": 127,
+    "hpRoll": "15d8+60",
+    "speed": "30 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 7,
+        "text": "Slam. Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage plus 4 (1d8) Lightning damage."
+      }
+    ],
+    "description": "Medium Construct, Neutral\n\nAC 9\nInitiative -1 (9)\nHP 127 (15d8 + 60)\nSpeed 30 ft.\n\nImmunities Lightning, Poison; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Understands Common plus one other language but can't speak\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nAversion to Fire. If the golem takes Fire damage, it has Disadvantage on attack rolls and ability checks until the end of its next turn.\n\nBerserk. Whenever the golem starts its turn Bloodied, roll 1d6. On a 6, the golem goes berserk. On each of its turns while berserk, the golem attacks the nearest creature it can see. If no creature is near enough to move to and attack, the golem attacks an object. Once the golem goes berserk, it remains so until it is destroyed or it is no longer Bloodied.\n\nThe golem's creator, if within 60 feet of the berserk golem, can try to calm it by taking an action to make a DC 15 Charisma (Persuasion) check; the golem must be able to hear its creator. If this check succeeds, the golem ceases being berserk until the start of its next turn, at which point it resumes rolling for the Berserk trait again if it is still Bloodied.\n\nImmutable Form. The golem can't shape-shift.\n\nLightning Absorption. Whenever the golem is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt.\n\nMagic Resistance. The golem has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nMultiattack. The golem makes two Slam attacks.\n\nSlam. Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage plus 4 (1d8) Lightning damage."
+  },
+  {
+    "id": "gelatinous-cube",
+    "name": "Gelatinous Cube",
+    "size": "Large",
+    "type": "Ooze",
+    "alignment": "Unaligned",
+    "ac": 6,
+    "hp": 63,
+    "hpRoll": "6d10+30",
+    "speed": "15 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "wis": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Pseudopod",
+        "bonus": 4,
+        "text": "Pseudopod. Melee Attack Roll: +4, reach 5 ft. Hit: 12 (3d6 + 2) Acid damage."
+      }
+    ],
+    "description": "Large Ooze, Unaligned\n\nAC 6\nInitiative -4 (6)\nHP 63 (6d10 + 30)\nSpeed 15 ft.\n\nImmunities Acid; Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone\nSenses Blindsight 60 ft.; Passive Perception 8\nLanguages None\nCR 2 (XP 450; PB +2)\n\nTraits\n\nOoze Cube. The cube fills its entire space and is transparent. Other creatures can enter that space, but a creature that does so is subjected to the cube's Engulf and has Disadvantage on the saving throw.\n\nCreatures inside the cube have Total Cover, and the cube can hold one Large creature or up to four Medium or Small creatures inside itself at a time.\n\nAs an action, a creature within 5 feet of the cube can pull a creature or an object out of the cube by succeeding on a DC 12 Strength (Athletics) check, and the puller takes 10 (3d6) Acid damage.\n\nTransparent. Even when the cube is in plain sight, a creature must succeed on a DC 15 Wisdom (Perception) check to notice the cube if the creature hasn't witnessed the cube move or otherwise act.\n\nActions\n\nPseudopod. Melee Attack Roll: +4, reach 5 ft. Hit: 12 (3d6 + 2) Acid damage.\n\nEngulf. The cube moves up to its Speed without provoking Opportunity Attacks. The cube can move through the spaces of Large or smaller creatures if it has room inside itself to contain them (see the Ooze Cube trait). Dexterity Saving Throw: DC 12, each creature whose space the cube enters for the first time during this move. Failure: 10 (3d6) Acid damage, and the target is engulfed. An engulfed target is suffocating, can't cast spells with a Verbal component, has the Restrained condition, and takes 10 (3d6) Acid damage at the start of each of the cube's turns. When the cube moves, the engulfed target moves with it. An engulfed target can try to escape by taking an action to make a DC 12 Strength (Athletics) check. On a successful check, the target escapes and enters the nearest unoccupied space. Success: Half damage, and the target moves to an unoccupied space within 5 feet of the cube. If there is no unoccupied space, the target fails the save instead."
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Neutral",
+    "ac": 11,
+    "hp": 45,
+    "hpRoll": "10d8",
+    "speed": "5 ft., Fly 40 ft. (hover)",
+    "cr": "4",
+    "xp": 1100,
+    "abilities": {
+      "str": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "dex": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Withering Touch",
+        "bonus": 5,
+        "text": "Withering Touch. Melee Attack Roll: +5, reach 5 ft.\nHit: 19 (3d10 + 3) Necrotic damage."
+      }
+    ],
+    "description": "Medium Undead, Neutral\n\nAC 11\nInitiative +1 (11)\nHP 45 (10d8)\nSpeed 5 ft., Fly 40 ft. (hover)\n\nResistances Acid, Bludgeoning, Cold, Fire, Lightning, Piercing, Slashing, Thunder\nImmunities Necrotic, Poison; Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained\nSenses Darkvision 60 ft.; Passive Perception 11\nLanguages Common plus one other language\nCR 4 (XP 1,100; PB +2)\n\nTraits\n\nEthereal Sight. The ghost can see 60 feet into the Ethereal Plane when it is on the Material Plane.\n\nIncorporeal Movement. The ghost can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object.\n\nActions\n\nMultiattack. The ghost makes two Withering Touch attacks.\n\nWithering Touch. Melee Attack Roll: +5, reach 5 ft.\nHit: 19 (3d10 + 3) Necrotic damage.\n\nEtherealness. The ghost casts the Etherealness spell, requiring no spell components and using Charisma as the spellcasting ability. The ghost is visible on the Material Plane while on the Border Ethereal and vice versa, but it can't affect or be affected by anything on the other plane.\n\nHorrific Visage. Wisdom Saving Throw: DC 13, each creature in a 60-foot Cone that can see the ghost and isn't an Undead. Failure: 10 (2d6 + 3) Psychic damage, and the target has the Frightened condition until the start of the ghost's next turn. Success: The target is immune to this ghost's Horrific Visage for 24 hours.\n\nPossession (Recharge 6). Charisma Saving Throw: DC 13, one Humanoid the ghost can see within 5 feet. Failure: The target is possessed by the ghost; the ghost disappears, and the target has the Incapacitated condition and loses control of its body. The ghost now controls the body, but the target retains awareness. The ghost can't be targeted by any attack, spell, or other effect, except ones that specifically target Undead. The ghost's game statistics are the same, except it uses the possessed target's Speed, as well as the target's Strength, Dexterity, and Constitution modifiers.\n\nThe possession lasts until the body drops to 0 Hit Points or the ghost leaves as a Bonus Action. When the possession ends, the ghost appears in an unoccupied space within 5 feet of the target, and the target is immune to this ghost's Possession for 24 hours.\n\nSuccess: The target is immune to this ghost's Possession for 24 hours."
+  },
+  {
+    "id": "ghoul",
+    "name": "Ghoul",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Chaotic Evil",
+    "ac": 12,
+    "hp": 22,
+    "hpRoll": "5d8",
+    "speed": "30 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 4,
+        "text": "Bite. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 3 (1d6) Necrotic damage."
+      },
+      {
+        "name": "Claw",
+        "bonus": 4,
+        "text": "Claw. Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn."
+      }
+    ],
+    "description": "Medium Undead, Chaotic Evil\n\nAC 12\nInitiative +2 (12)\nHP 22 (5d8)\nSpeed 30 ft.\n\nImmunities Poison; Charmed, Exhaustion, Poisoned\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Common\nCR 1 (XP 200; PB +2)\n\nActions\n\nMultiattack. The ghoul makes two Bite attacks.\n\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 3 (1d6) Necrotic damage.\n\nClaw. Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn."
+  },
+  {
+    "id": "giant-spider",
+    "name": "Giant Spider",
+    "size": "Large",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 14,
+    "hp": 26,
+    "hpRoll": "4d10+4",
+    "speed": "30 ft., Climb 30 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 4,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 7 (2d6) Poison damage."
+      }
+    ],
+    "description": "Large Beast, Unaligned\n\nAC 14\nInitiative +3 (13)\nHP 26 (4d10 + 4)\nSpeed 30 ft., Climb 30 ft.\n\nSkills Perception +4, Stealth +7\nSenses Darkvision 60 ft.; Passive Perception 14\nLanguages None\nCR 1 (XP 200; PB +2)\n\nTraits\n\nSpider Climb. The spider can climb difficult surfaces, including along ceilings, without needing to make an ability check.\n\nWeb Walker. The spider ignores movement restrictions caused by webs, and it knows the location of any other creature in contact with the same web.\n\nActions\n\nBite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 7 (2d6) Poison damage.\n\nWeb (Recharge 5–6). Dexterity Saving Throw: DC 13, one creature the spider can see within 60 feet. Failure: The target has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Poison and Psychic damage)."
+  },
+  {
+    "id": "griffon",
+    "name": "Griffon",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "hp": 59,
+    "hpRoll": "7d10+21",
+    "speed": "30 ft., Fly 80 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 6,
+        "text": "Rend. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 14) from both of the griffon's front claws."
+      }
+    ],
+    "description": "Large Monstrosity, Unaligned\n\nAC 12\nInitiative +2 (12)\nHP 59 (7d10 + 21)\nSpeed 30 ft., Fly 80 ft.\n\nSkills Perception +5\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages None\nCR 2 (XP 450; PB +2)\n\nActions\n\nMultiattack. The griffon makes two Rend attacks.\n\nRend. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 14) from both of the griffon's front claws."
+  },
+  {
+    "id": "guard",
+    "name": "Guard",
+    "size": "Medium or Small",
+    "type": "Humanoid",
+    "alignment": "Neutral",
+    "ac": 16,
+    "hp": 11,
+    "hpRoll": "2d8+2",
+    "speed": "30 ft.",
+    "cr": "1/8",
+    "xp": 25,
+    "abilities": {
+      "str": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Spear",
+        "bonus": 3,
+        "text": "Spear. Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage."
+      }
+    ],
+    "description": "Medium or Small Humanoid, Neutral\n\nAC 16\nInitiative +1 (11)\nHP 11 (2d8 + 2)\nSpeed 30 ft.\n\nSkills Perception +2\nGear Chain Shirt, Shield, Spear\nSenses Passive Perception 12\nLanguages Common\nCR 1/8 (XP 25; PB +2)\n\nActions\n\nSpear. Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage."
+  },
+  {
+    "id": "hell-hound",
+    "name": "Hell Hound",
+    "size": "Medium",
+    "type": "Fiend",
+    "alignment": "Lawful Evil",
+    "ac": 15,
+    "hp": 58,
+    "hpRoll": "9d8+18",
+    "speed": "50 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 3 (1d6) Fire damage."
+      }
+    ],
+    "description": "Medium Fiend, Lawful Evil\n\nAC 15\nInitiative +1 (11)\nHP 58 (9d8 + 18)\nSpeed 50 ft.\n\nSkills Perception +5\nImmunities Fire\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages Understands Infernal but can't speak\nCR 3 (XP 700; PB +2)\n\nTraits\n\nPack Tactics. The hound has Advantage on an attack roll against a creature if at least one of the hound's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.\n\nActions\n\nMultiattack. The hound makes two Bite attacks.\n\nBite. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage plus 3 (1d6) Fire damage.\n\nFire Breath (Recharge 5–6). Dexterity Saving Throw: DC 12, each creature in a 15-foot Cone. Failure: 17 (5d6) Fire damage. Success: Half damage."
+  },
+  {
+    "id": "hydra",
+    "name": "Hydra",
+    "size": "Huge",
+    "type": "Monstrosity",
+    "alignment": "Unaligned",
+    "ac": 15,
+    "hp": 184,
+    "hpRoll": "16d12+80",
+    "speed": "40 ft., Swim 40 ft.",
+    "cr": "8",
+    "xp": 3900,
+    "abilities": {
+      "str": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 8,
+        "text": "Bite. Melee Attack Roll: +8, reach 10 ft. Hit: 10 (1d10 + 5) Piercing damage."
+      }
+    ],
+    "description": "Huge Monstrosity, Unaligned\n\nAC 15\nInitiative +4 (14)\nHP 184 (16d12 + 80)\nSpeed 40 ft., Swim 40 ft.\n\nSkills Perception +6\nImmunities Blinded, Charmed, Deafened, Frightened, Stunned, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 16\nLanguages None\nCR 8 (XP 3,900; PB +3)\n\nTraits\n\nHold Breath. The hydra can hold its breath for 1 hour.\n\nMultiple Heads. The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.\n\nReactive Heads. For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.\n\nActions\n\nMultiattack. The hydra makes as many Bite attacks as it has heads.\n\nBite. Melee Attack Roll: +8, reach 10 ft. Hit: 10 (1d10 + 5) Piercing damage."
+  },
+  {
+    "id": "imp",
+    "name": "Imp",
+    "size": "Tiny",
+    "type": "Fiend",
+    "alignment": "Lawful Evil",
+    "ac": 13,
+    "hp": 21,
+    "hpRoll": "6d4+6",
+    "speed": "20 ft., Fly 40 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "dex": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Sting",
+        "bonus": 5,
+        "text": "Sting. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage plus 7 (2d6) Poison damage."
+      }
+    ],
+    "description": "Tiny Fiend (Devil), Lawful Evil\n\nAC 13\nInitiative +3 (13)\nHP 21 (6d4 + 6)\nSpeed 20 ft., Fly 40 ft.\n\nSkills Deception +4, Insight +3, Stealth +5\nResistances Cold\nImmunities Fire, Poison; Poisoned\nSenses Darkvision 120 ft. (unimpeded by magical Darkness); Passive Perception 11\nLanguages Common, Infernal\nCR 1 (XP 200; PB +2)\n\nTraits\n\nMagic Resistance. The imp has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nSting. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage plus 7 (2d6) Poison damage.\n\nInvisibility. The imp casts Invisibility on itself, requiring no spell components and using Charisma as the spellcasting ability.\n\nShape-Shift. The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn't transformed."
+  },
+  {
+    "id": "iron-golem",
+    "name": "Iron Golem",
+    "size": "Large",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 20,
+    "hp": 252,
+    "hpRoll": "24d10+120",
+    "speed": "30 ft.",
+    "cr": "16",
+    "xp": 15000,
+    "abilities": {
+      "str": {
+        "score": 24,
+        "modifier": 7,
+        "savingThrow": 7
+      },
+      "dex": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bladed Arm",
+        "bonus": 12,
+        "text": "Bladed Arm. Melee Attack Roll: +12, reach 10 ft.\nHit: 20 (3d8 + 7) Slashing damage plus 10 (3d6) Fire damage."
+      },
+      {
+        "name": "Fiery Bolt",
+        "bonus": 10,
+        "text": "Fiery Bolt. Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage."
+      }
+    ],
+    "description": "Large Construct, Unaligned\n\nAC 20\nInitiative +9 (19)\nHP 252 (24d10 + 120)\nSpeed 30 ft.\n\nImmunities Fire, Poison, Psychic; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Darkvision 120 ft.; Passive Perception 10\nLanguages Understands Common plus two other languages but can't speak\nCR 16 (XP 15,000; PB +5)\n\nTraits\n\nFire Absorption. Whenever the golem is subjected to Fire damage, it regains a number of Hit Points equal to the Fire damage dealt.\n\nImmutable Form. The golem can't shape-shift.\n\nMagic Resistance. The golem has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nMultiattack. The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.\n\nBladed Arm. Melee Attack Roll: +12, reach 10 ft.\nHit: 20 (3d8 + 7) Slashing damage plus 10 (3d6) Fire damage.\n\nFiery Bolt. Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.\n\nPoison Breath (Recharge 6). Constitution Saving\nThrow: DC 18, each creature in a 60-foot Cone. Failure: 55 (10d10) Poison damage. Success: Half damage."
+  },
+  {
+    "id": "knight",
+    "name": "Knight",
+    "size": "Medium or Small",
+    "type": "Humanoid",
+    "alignment": "Neutral",
+    "ac": 18,
+    "hp": 52,
+    "hpRoll": "8d8+16",
+    "speed": "30 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 2
+      },
+      "cha": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Greatsword",
+        "bonus": 5,
+        "text": "Greatsword. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 4 (1d8) Radiant damage."
+      },
+      {
+        "name": "Heavy Crossbow",
+        "bonus": 2,
+        "text": "Heavy Crossbow. Ranged Attack Roll: +2, range 100/400 ft. Hit: 11 (2d10) Piercing damage plus 4 (1d8) Radiant damage."
+      }
+    ],
+    "description": "Medium or Small Humanoid, Neutral\n\nAC 18\nInitiative +0 (10)\nHP 52 (8d8 + 16)\nSpeed 30 ft.\n\nImmunities Frightened\nGear Greatsword, Heavy Crossbow, Plate Armor\nSenses Passive Perception 10\nLanguages Common plus one other language\nCR 3 (XP 700; PB +2)\n\nActions\n\nMultiattack. The knight makes two attacks, using Greatsword or Heavy Crossbow in any combination.\n\nGreatsword. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 4 (1d8) Radiant damage.\n\nHeavy Crossbow. Ranged Attack Roll: +2, range 100/400 ft. Hit: 11 (2d10) Piercing damage plus 4 (1d8) Radiant damage.\n\nReactions\n\nParry. Trigger: The knight is hit by a melee attack roll while holding a weapon. Response: The knight adds 2 to its AC against that attack, possibly causing it to miss."
+  },
+  {
+    "id": "kraken",
+    "name": "Kraken",
+    "size": "Gargantuan",
+    "type": "Monstrosity",
+    "alignment": "Chaotic Evil",
+    "ac": 18,
+    "hp": 481,
+    "hpRoll": "26d20+208",
+    "speed": "30 ft., Swim 120 ft.",
+    "cr": "23",
+    "xp": 50000,
+    "abilities": {
+      "str": {
+        "score": 30,
+        "modifier": 10,
+        "savingThrow": 17
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 7
+      },
+      "con": {
+        "score": 26,
+        "modifier": 8,
+        "savingThrow": 15
+      },
+      "int": {
+        "score": 22,
+        "modifier": 6,
+        "savingThrow": 6
+      },
+      "wis": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 11
+      },
+      "cha": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Tentacle",
+        "bonus": 17,
+        "text": "Tentacle. Melee Attack Roll: +17, reach 30 ft. Hit: 24 (4d6 + 10) Bludgeoning damage. The target has the Grappled condition (escape DC 20) from one of ten tentacles, and it has the Restrained condition until the grapple ends."
+      }
+    ],
+    "description": "Gargantuan Monstrosity (Titan), Chaotic Evil\n\nAC 18\nInitiative +14 (24)\nHP 481 (26d20 + 208)\nSpeed 30 ft., Swim 120 ft.\n\nSkills History +13, Perception +11\nImmunities Cold, Lightning; Frightened, Grappled, Paralyzed, Restrained\nSenses Truesight 120 ft.; Passive Perception 21\nLanguages Understands Abyssal, Celestial, Infernal, and Primordial but can't speak; telepathy 120 ft.\nCR 23 (XP 50,000, or 62,000 in lair; PB +7)\n\nTraits\n\nAmphibious. The kraken can breathe air and water.\n\nLegendary Resistance (4/Day, or 5/Day in Lair). If the kraken fails a saving throw, it can choose to succeed instead.\n\nSiege Monster. The kraken deals double damage to objects and structures.\n\nActions\n\nMultiattack. The kraken makes two Tentacle attacks and uses Fling, Lightning Strike, or Swallow.\n\nTentacle. Melee Attack Roll: +17, reach 30 ft. Hit: 24 (4d6 + 10) Bludgeoning damage. The target has the Grappled condition (escape DC 20) from one of ten tentacles, and it has the Restrained condition until the grapple ends.\n\nFling. The kraken throws a Large or smaller creature Grappled by it to a space it can see within 60 feet of itself that isn't in the air. Dexterity Saving Throw: DC 25, the creature thrown and each creature in the destination space. Failure: 18 (4d8) Bludgeoning damage, and the target has the Prone condition. Success: Half damage only.\n\nLightning Strike. Dexterity Saving Throw: DC 23, one creature the kraken can see within 120 feet. Failure: 33 (6d10) Lightning damage. Success: Half damage.\n\nSwallow. Dexterity Saving Throw: DC 25, one creature Grappled by the kraken (it can have up to four creatures swallowed at a time). Failure: 23 (3d8 + 10) Piercing damage. If the target is Large or smaller, it is swallowed and no longer Grappled. A swallowed creature has the Restrained condition, has Total Cover against attacks and other effects outside the kraken, and takes 24 (7d6) Acid damage at the start of each of its turns. If the kraken takes 50 damage or more on a single\n\nturn from a creature inside it, the kraken must succeed on a DC 25 Constitution saving throw at the end of that turn or regurgitate all swallowed creatures, each of which falls in a space within 10 feet of the kraken with the Prone condition. If the kraken dies, any swallowed creature no longer has the Restrained condition and can escape from the corpse using 15 feet of movement, exiting Prone.\n\nLegendary Actions\n\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the kraken can expend a use to take one of the following actions. The kraken regains all expended uses at the start of each of its turns.\n\nStorm Bolt. The kraken uses Lightning Strike.\n\nToxic Ink. Constitution Saving Throw: DC 23, each creature in a 15-foot Emanation originating from the kraken while it is underwater. Failure: The target has the Blinded and Poisoned conditions until the end of the kraken's next turn. The kraken then moves up to its Speed. Failure or Success: The kraken can't take this action again until the start of its next turn."
+  },
+  {
+    "id": "lich",
+    "name": "Lich",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Neutral Evil",
+    "ac": 20,
+    "hp": 315,
+    "hpRoll": "42d8+126",
+    "speed": "30 ft.",
+    "cr": "21",
+    "xp": 33000,
+    "abilities": {
+      "str": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 10
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 10
+      },
+      "int": {
+        "score": 21,
+        "modifier": 5,
+        "savingThrow": 12
+      },
+      "wis": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 9
+      },
+      "cha": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Eldritch Burst",
+        "bonus": 12,
+        "text": "Eldritch Burst. Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage."
+      },
+      {
+        "name": "Paralyzing Touch",
+        "bonus": 12,
+        "text": "Paralyzing Touch. Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn."
+      }
+    ],
+    "description": "Medium Undead (Wizard), Neutral Evil\n\nAC 20\nInitiative +17 (27)\nHP 315 (42d8 + 126)\nSpeed 30 ft.\n\nSkills Arcana +19, History +12, Insight +9, Perception +9\nResistances Cold, Lightning\nImmunities Necrotic, Poison; Charmed, Exhaustion, Frightened, Paralyzed, Poisoned\nGear Component Pouch\nSenses Truesight 120 ft.; Passive Perception 19\nLanguages All\nCR 21 (XP 33,000, or 41,000 in lair; PB +7)\n\nTraits\n\nLegendary Resistance (4/Day, or 5/Day in Lair). If the lich fails a saving throw, it can choose to succeed instead.\n\nSpirit Jar. If destroyed, the lich reforms in 1d10 days if it has a spirit jar, reviving with all its Hit Points. The new body appears in an unoccupied space within the lich's lair.\n\nActions\n\nMultiattack. The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.\n\nEldritch Burst. Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.\n\nParalyzing Touch. Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.\n\nSpellcasting. The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20):\n\nAt Will: Detect Magic, Detect Thoughts, Dispel Magic, Fireball (level 5 version), Invisibility, Lightning Bolt (level 5 version), Mage Hand, Prestidigitation\n\n2/Day Each: Animate Dead, Dimension Door, Plane Shift\n\n1/Day Each: Chain Lightning, Finger of Death, Power Word Kill, Scrying\n\nReactions\n\nProtective Magic. The lich casts Counterspell or Shield in response to the spell's trigger, using the same spellcasting ability as Spellcasting.\n\nLegendary Actions\n\nLegendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the lich can expend a use to take one of the following actions. The lich regains all expended uses at the start of each of its turns.\n\nDeathly Teleport. The lich teleports up to 60 feet to an unoccupied space it can see, and each creature within 10 feet of the space it left takes 11 (2d10) Necrotic damage.\n\nDisrupt Life. Constitution Saving Throw: DC 20, each creature that isn't an Undead in a 20-foot Emanation originating from the lich. Failure: 31 (9d6) Necrotic damage. Success: Half damage. Failure or Success: The lich can't take this action again until the start of its next turn.\n\nFrightening Gaze. The lich casts Fear, using the same spellcasting ability as Spellcasting. The lich can't take this action again until the start of its next turn."
+  },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "size": "Medium or Small",
+    "type": "Humanoid",
+    "alignment": "Neutral",
+    "ac": 15,
+    "hp": 81,
+    "hpRoll": "18d8",
+    "speed": "30 ft.",
+    "cr": "6",
+    "xp": 2300,
+    "abilities": {
+      "str": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 6
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 4
+      },
+      "cha": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Arcane Burst",
+        "bonus": 6,
+        "text": "Arcane Burst. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage."
+      }
+    ],
+    "description": "Medium or Small Humanoid (Wizard), Neutral\n\nAC 15\nInitiative +2 (12)\nHP 81 (18d8)\nSpeed 30 ft.\n\nSkills Arcana +6, History +6, Perception +4\nGear Wand\nSenses Passive Perception 14\nLanguages Common plus three other languages\nCR 6 (XP 2,300; PB +3)\n\nActions\n\nMultiattack. The mage makes three Arcane Burst attacks.\n\nArcane Burst. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage.\n\nSpellcasting. The mage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14):\n\nAt Will: Detect Magic, Light, Mage Armor (included in AC), Mage Hand, Prestidigitation\n\n2/Day Each: Fireball (level 4 version), Invisibility\n\n1/Day Each: Cone of Cold, Fly\n\nBonus Actions\n\nMisty Step (3/Day). The mage casts Misty Step, using the same spellcasting ability as Spellcasting.\n\nReactions\n\nProtective Magic (3/Day). The mage casts Counterspell or Shield in response to the spell's trigger, using the same spellcasting ability as Spellcasting."
+  },
+  {
+    "id": "manticore",
+    "name": "Manticore",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Lawful Evil",
+    "ac": 14,
+    "hp": 68,
+    "hpRoll": "8d10+24",
+    "speed": "30 ft., Fly 50 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 5,
+        "text": "Rend. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
+      },
+      {
+        "name": "Tail Spike",
+        "bonus": 5,
+        "text": "Tail Spike. Ranged Attack Roll: +5, range 100/200 ft.\nHit: 7 (1d8 + 3) Piercing damage."
+      }
+    ],
+    "description": "Large Monstrosity, Lawful Evil\n\nAC 14\nInitiative +3 (13)\nHP 68 (8d10 + 24)\nSpeed 30 ft., Fly 50 ft.\n\nSenses Darkvision 60 ft.; Passive Perception 11\nLanguages Common\nCR 3 (XP 700; PB +2)\n\nActions\n\nMultiattack. The manticore makes three attacks, using Rend or Tail Spike in any combination.\n\nRend. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage.\n\nTail Spike. Ranged Attack Roll: +5, range 100/200 ft.\nHit: 7 (1d8 + 3) Piercing damage."
+  },
+  {
+    "id": "mimic",
+    "name": "Mimic",
+    "size": "Medium",
+    "type": "Monstrosity",
+    "alignment": "Neutral",
+    "ac": 12,
+    "hp": 58,
+    "hpRoll": "9d8+18",
+    "speed": "20 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage - or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic - plus 4 (1d8) Acid damage."
+      },
+      {
+        "name": "Pseudopod",
+        "bonus": 5,
+        "text": "Pseudopod. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage plus 4 (1d8) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage."
+      }
+    ],
+    "description": "Medium Monstrosity, Neutral\n\nAC 12\nInitiative +3 (13)\nHP 58 (9d8 + 18)\nSpeed 20 ft.\n\nSkills Stealth +5\nImmunities Acid; Prone\nSenses Darkvision 60 ft.; Passive Perception 11\nLanguages None\nCR 2 (XP 450; PB +2)\n\nTraits\n\nAdhesive (Object Form Only). The mimic adheres to anything that touches it. A Huge or smaller creature adhered to the mimic has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage.\n\nActions\n\nBite. Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage - or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic - plus 4 (1d8) Acid damage.\n\nPseudopod. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage plus 4 (1d8) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage.\n\nBonus Actions\n\nShape-Shift. The mimic shape-shifts to resemble a Medium or Small object while retaining its game statistics, or it returns to its true blob form. Any equipment it is wearing or carrying isn't transformed."
+  },
+  {
+    "id": "ogre",
+    "name": "Ogre",
+    "size": "Large",
+    "type": "Giant",
+    "alignment": "Chaotic Evil",
+    "ac": 11,
+    "hp": 68,
+    "hpRoll": "8d10+24",
+    "speed": "40 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Greatclub",
+        "bonus": 6,
+        "text": "Greatclub. Melee Attack Roll: +6, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage."
+      },
+      {
+        "name": "Javelin",
+        "bonus": 6,
+        "text": "Javelin. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage."
+      }
+    ],
+    "description": "Large Giant, Chaotic Evil\n\nAC 11\nInitiative -1 (9)\nHP 68 (8d10 + 24)\nSpeed 40 ft.\n\nGear Greatclub, Javelins (3)\nSenses Darkvision 60 ft.; Passive Perception 8\nLanguages Common, Giant\nCR 2 (XP 450; PB +2)\n\nActions\n\nGreatclub. Melee Attack Roll: +6, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage.\n\nJavelin. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage."
+  },
+  {
+    "id": "owlbear",
+    "name": "Owlbear",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Unaligned",
+    "ac": 13,
+    "hp": 59,
+    "hpRoll": "7d10+21",
+    "speed": "40 ft., Climb 40 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 7,
+        "text": "Rend. Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Slashing damage."
+      }
+    ],
+    "description": "Large Monstrosity, Unaligned\n\nAC 13\nInitiative +1 (11)\nHP 59 (7d10 + 21)\nSpeed 40 ft., Climb 40 ft.\n\nSkills Perception +5\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages None\nCR 3 (XP 700; PB +2)\n\nActions\n\nMultiattack. The owlbear makes two Rend attacks.\n\nRend. Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Slashing damage."
+  },
+  {
+    "id": "pegasus",
+    "name": "Pegasus",
+    "size": "Large",
+    "type": "Celestial",
+    "alignment": "Chaotic Good",
+    "ac": 12,
+    "hp": 59,
+    "hpRoll": "7d10+21",
+    "speed": "60 ft., Fly 90 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 4
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 4
+      },
+      "cha": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Hooves",
+        "bonus": 6,
+        "text": "Hooves. Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage."
+      }
+    ],
+    "description": "Large Celestial, Chaotic Good\n\nAC 12\nInitiative +2 (12)\nHP 59 (7d10 + 21)\nSpeed 60 ft., Fly 90 ft.\n\nSkills Perception +6\nSenses Passive Perception 16\nLanguages Understands Celestial, Common, Elvish, and Sylvan but can't speak\nCR 2 (XP 450; PB +2)\n\nActions\n\nHooves. Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage."
+  },
+  {
+    "id": "quasit",
+    "name": "Quasit",
+    "size": "Tiny",
+    "type": "Fiend",
+    "alignment": "Chaotic Evil",
+    "ac": 13,
+    "hp": 25,
+    "hpRoll": "10d4",
+    "speed": "40 ft.",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "dex": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 5,
+        "text": "Rend. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn."
+      }
+    ],
+    "description": "Tiny Fiend (Demon), Chaotic Evil\n\nAC 13\nInitiative +3 (13)\nHP 25 (10d4)\nSpeed 40 ft.\n\nSkills Stealth +5\nResistances Cold, Fire, Lightning\nImmunities Poison; Poisoned\nSenses Darkvision 120 ft.; Passive Perception 10\nLanguages Abyssal, Common\nCR 1 (XP 200; PB +2)\n\nTraits\n\nMagic Resistance. The quasit has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nRend. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.\n\nInvisibility. The quasit casts Invisibility on itself, requiring no spell components and using Charisma as the spellcasting ability.\n\nScare (1/Day). Wisdom Saving Throw: DC 10, one creature within 20 feet. Failure: The target has the Frightened condition. At the end of each of its turns, the target repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nShape-Shift. The quasit shape-shifts to resemble a bat (Speed 10 ft., Fly 40 ft.), a centipede (40 ft., Climb 40 ft.), or a toad (40 ft., Swim 40 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn't transformed."
+  },
+  {
+    "id": "shadow",
+    "name": "Shadow",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Chaotic Evil",
+    "ac": 12,
+    "hp": 27,
+    "hpRoll": "5d8+5",
+    "speed": "40 ft.",
+    "cr": "1/2",
+    "xp": 100,
+    "abilities": {
+      "str": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Draining Swipe",
+        "bonus": 4,
+        "text": "Draining Swipe. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Necrotic damage, and the target's Strength score decreases by 1d4. The target dies if this reduces that score to 0. If a Humanoid is slain by this attack, a Shadow rises from the corpse 1d4 hours later."
+      }
+    ],
+    "description": "Medium Undead, Chaotic Evil\n\nAC 12\nInitiative +2 (12)\nHP 27 (5d8 + 5)\nSpeed 40 ft.\n\nSkills Stealth +6\nVulnerabilities Radiant\nResistances Acid, Cold, Fire, Lightning, Thunder\nImmunities Necrotic, Poison; Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages None\nCR 1/2 (XP 100; PB +2)\n\nTraits\n\nAmorphous. The shadow can move through a space as narrow as 1 inch without expending extra movement to do so.\n\nSunlight Weakness. While in sunlight, the shadow has Disadvantage on D20 Tests.\n\nActions\n\nDraining Swipe. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Necrotic damage, and the target's Strength score decreases by 1d4. The target dies if this reduces that score to 0. If a Humanoid is slain by this attack, a Shadow rises from the corpse 1d4 hours later.\n\nBonus Actions\n\nShadow Stealth. While in Dim Light or Darkness, the shadow takes the Hide action."
+  },
+  {
+    "id": "shambling-mound",
+    "name": "Shambling Mound",
+    "size": "Large",
+    "type": "Plant",
+    "alignment": "Unaligned",
+    "ac": 15,
+    "hp": 110,
+    "hpRoll": "13d10+39",
+    "speed": "30 ft., Swim 20 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Charged Tendril",
+        "bonus": 7,
+        "text": "Charged Tendril. Melee Attack Roll: +7, reach 10 ft.\nHit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4)\nLightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself."
+      }
+    ],
+    "description": "Large Plant, Unaligned\n\nAC 15\nInitiative -1 (9)\nHP 110 (13d10 + 39)\nSpeed 30 ft., Swim 20 ft.\n\nSkills Stealth +3\nResistances Cold, Fire\nImmunities Lightning; Deafened, Exhaustion\nSenses Blindsight 60 ft.; Passive Perception 10\nLanguages None\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nLightning Absorption. Whenever the shambling mound is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt.\n\nActions\n\nMultiattack. The shambling mound makes three Charged Tendril attacks. It can replace one attack with a use of Engulf.\n\nCharged Tendril. Melee Attack Roll: +7, reach 10 ft.\nHit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4)\nLightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.\n\nEngulf. Strength Saving Throw: DC 15, one Medium or smaller creature within 5 feet. Failure: The target is pulled into the shambling mound's space and has the Grappled condition (escape DC 14). Until the grapple ends, the target has the Blinded and Restrained conditions, and it takes 10 (3d6) Lightning damage at the start of each of its turns. When the shambling mound moves, the Grappled target moves with it, costing it no extra movement. The shambling mound can have only one creature Grappled by this action at a time."
+  },
+  {
+    "id": "skeleton",
+    "name": "Skeleton",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Lawful Evil",
+    "ac": 14,
+    "hp": 13,
+    "hpRoll": "2d8+4",
+    "speed": "30 ft.",
+    "cr": "1/4",
+    "xp": 50,
+    "abilities": {
+      "str": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Shortsword",
+        "bonus": 5,
+        "text": "Shortsword. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage."
+      },
+      {
+        "name": "Shortbow",
+        "bonus": 5,
+        "text": "Shortbow. Ranged Attack Roll: +5, range 80/320 ft. Hit: 6 (1d6 + 3) Piercing damage."
+      }
+    ],
+    "description": "Medium Undead, Lawful Evil\n\nAC 14\nInitiative +3 (13)\nHP 13 (2d8 + 4)\nSpeed 30 ft.\n\nVulnerabilities Bludgeoning\nImmunities Poison; Exhaustion, Poisoned\nGear Shortbow, Shortsword\nSenses Darkvision 60 ft.; Passive Perception 9\nLanguages Understands Common plus one other language but can't speak\nCR 1/4 (XP 50; PB +2)\n\nActions\n\nShortsword. Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage.\n\nShortbow. Ranged Attack Roll: +5, range 80/320 ft. Hit: 6 (1d6 + 3) Piercing damage."
+  },
+  {
+    "id": "specter",
+    "name": "Specter",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Chaotic Evil",
+    "ac": 12,
+    "hp": 22,
+    "hpRoll": "5d8",
+    "speed": "30 ft., Fly 50 ft. (hover)",
+    "cr": "1",
+    "xp": 200,
+    "abilities": {
+      "str": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Life Drain",
+        "bonus": 4,
+        "text": "Life Drain. Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d6) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken."
+      }
+    ],
+    "description": "Medium Undead, Chaotic Evil\n\nAC 12\nInitiative +2 (12)\nHP 22 (5d8)\nSpeed 30 ft., Fly 50 ft. (hover)\n\nResistances Acid, Bludgeoning, Cold, Fire, Lightning, Piercing, Slashing, Thunder\nImmunities Necrotic, Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Understands Common plus one other language but can't speak\nCR 1 (XP 200; PB +2)\n\nTraits\n\nIncorporeal Movement. The specter can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object.\n\nSunlight Sensitivity. While in sunlight, the specter has Disadvantage on ability checks and attack rolls.\n\nActions\n\nLife Drain. Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d6) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken."
+  },
+  {
+    "id": "stone-golem",
+    "name": "Stone Golem",
+    "size": "Large",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 18,
+    "hp": 220,
+    "hpRoll": "21d10+105",
+    "speed": "30 ft.",
+    "cr": "10",
+    "xp": 5900,
+    "abilities": {
+      "str": {
+        "score": 22,
+        "modifier": 6,
+        "savingThrow": 6
+      },
+      "dex": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 10,
+        "text": "Slam. Melee Attack Roll: +10, reach 5 ft. Hit: 15 (2d8 + 6) Bludgeoning damage plus 9 (2d8) Force damage."
+      },
+      {
+        "name": "Force Bolt",
+        "bonus": 9,
+        "text": "Force Bolt. Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage."
+      }
+    ],
+    "description": "Large Construct, Unaligned\n\nAC 18\nInitiative +3 (13)\nHP 220 (21d10 + 105)\nSpeed 30 ft.\n\nImmunities Poison, Psychic; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Darkvision 120 ft.; Passive Perception 10\nLanguages Understands Common plus two other languages but can't speak\nCR 10 (XP 5,900; PB +4)\n\nTraits\n\nImmutable Form. The golem can't shape-shift.\n\nMagic Resistance. The golem has Advantage on saving throws against spells and other magical effects.\n\nActions\n\nMultiattack. The golem makes two attacks, using Slam or Force Bolt in any combination.\n\nSlam. Melee Attack Roll: +10, reach 5 ft. Hit: 15 (2d8 + 6) Bludgeoning damage plus 9 (2d8) Force damage.\n\nForce Bolt. Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.\n\nBonus Actions\n\nSlow (Recharge 5–6). The golem casts the Slow spell, requiring no spell components and using Constitution as the spellcasting ability (spell save DC 17)."
+  },
+  {
+    "id": "troll",
+    "name": "Troll",
+    "size": "Large",
+    "type": "Giant",
+    "alignment": "Chaotic Evil",
+    "ac": 15,
+    "hp": 94,
+    "hpRoll": "9d10+45",
+    "speed": "30 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 20,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 9,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 7,
+        "text": "Rend. Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage."
+      }
+    ],
+    "description": "Large Giant, Chaotic Evil\n\nAC 15\nInitiative +1 (11)\nHP 94 (9d10 + 45)\nSpeed 30 ft.\n\nSkills Perception +5\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages Giant\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nLoathsome Limbs (4/Day). If the troll ends any turn Bloodied and took 15+ Slashing damage during that turn, one of the troll's limbs is severed, falls into the troll's space, and becomes a Troll Limb. The limb acts immediately after the troll's turn. The troll has 1 Exhaustion level for each missing limb, and it grows replacement limbs the next time it regains Hit Points.\n\nRegeneration. The troll regains 15 Hit Points at the start of each of its turns. If the troll takes Acid or Fire damage, this trait doesn't function on the troll's next turn. The troll dies only if it starts its turn with 0 Hit Points and doesn't regenerate.\n\nActions\n\nMultiattack. The troll makes three Rend attacks.\n\nRend. Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage.\n\nBonus Actions\n\nCharge. The troll moves up to half its Speed straight toward an enemy it can see."
+  },
+  {
+    "id": "vampire-spawn",
+    "name": "Vampire Spawn",
+    "size": "Medium or Small",
+    "type": "Undead",
+    "alignment": "Neutral Evil",
+    "ac": 16,
+    "hp": 90,
+    "hpRoll": "12d8+36",
+    "speed": "30 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 6
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 3
+      },
+      "cha": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Claw",
+        "bonus": 6,
+        "text": "Claw. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (2d4 + 3) Slashing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from one of two claws."
+      }
+    ],
+    "description": "Medium or Small Undead, Neutral Evil\n\nAC 16\nInitiative +3 (13)\nHP 90 (12d8 + 36)\nSpeed 30 ft.\n\nSkills Perception +3, Stealth +6\nResistances Necrotic\nSenses Darkvision 60 ft.; Passive Perception 13\nLanguages Common plus one other language\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nSpider Climb. The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check.\n\nVampire Weakness. The vampire has these weaknesses:\n\nForbiddance. The vampire can't enter a residence without an invitation from an occupant.\n\nRunning Water. The vampire takes 20 Acid damage if it ends its turn in running water.\n\nStake to the Heart. The vampire is destroyed if a weapon that deals Piercing damage is driven into the vampire's heart while the vampire has the Incapacitated condition.\n\nSunlight. The vampire takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has Disadvantage on attack rolls and ability checks.\n\nActions\n\nMultiattack. The vampire makes two Claw attacks and uses Bite.\n\nClaw. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (2d4 + 3) Slashing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from one of two claws.\n\nBite. Constitution Saving Throw: DC 14, one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition. Failure: 5 (1d4 + 3) Piercing damage plus 10 (3d6) Necrotic damage. The target's Hit Point maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount.\n\nBonus Actions\n\nDeathless Agility. The vampire takes the Dash or Disengage action."
+  },
+  {
+    "id": "water-elemental",
+    "name": "Water Elemental",
+    "size": "Large",
+    "type": "Elemental",
+    "alignment": "Neutral",
+    "ac": 14,
+    "hp": 114,
+    "hpRoll": "12d10+48",
+    "speed": "30 ft., Swim 90 ft.",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 18,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 7,
+        "text": "Slam. Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Large Elemental, Neutral\n\nAC 14\nInitiative +2 (12)\nHP 114 (12d10 + 48)\nSpeed 30 ft., Swim 90 ft.\n\nResistances Acid, Fire\nImmunities Poison; Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 10\nLanguages Primordial (Aquan)\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nFreeze. If the elemental takes Cold damage, its Speed decreases by 20 feet until the end of its next turn.\n\nWater Form. The elemental can enter an enemy's space and stop there. It can move through a space as narrow as 1 inch without expending extra movement to do so.\n\nActions\n\nMultiattack. The elemental makes two Slam attacks.\n\nSlam. Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition.\n\nWhelm (Recharge 4–6). Strength Saving Throw: DC 15, each creature in the elemental's space. Failure: 22 (4d8 + 4) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14). Until the grapple ends, the target has the Restrained condition, is suffocating unless it can breathe water, and takes 9 (2d8) Bludgeoning damage at the start of each of the elemental's turns. The elemental can grapple one Large creature or up to two Medium or smaller creatures at a time with Whelm. As an action, a creature within 5 feet of the elemental can pull a creature out of it by succeeding on a DC 14 Strength (Athletics) check. Success: Half damage only."
+  },
+  {
+    "id": "wight",
+    "name": "Wight",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Neutral Evil",
+    "ac": 14,
+    "hp": 82,
+    "hpRoll": "11d8+33",
+    "speed": "30 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Necrotic Sword",
+        "bonus": 4,
+        "text": "Necrotic Sword. Melee Attack Roll: +4, reach 5 ft.\nHit: 6 (1d8 + 2) Slashing damage plus 4 (1d8) Necrotic damage."
+      },
+      {
+        "name": "Necrotic Bow",
+        "bonus": 4,
+        "text": "Necrotic Bow. Ranged Attack Roll: +4, range 150/600 ft. Hit: 6 (1d8 + 2) Piercing damage plus 4 (1d8) Necrotic damage."
+      }
+    ],
+    "description": "Medium Undead, Neutral Evil\n\nAC 14\nInitiative +4 (14)\nHP 82 (11d8 + 33)\nSpeed 30 ft.\n\nSkills Perception +3, Stealth +4\nResistances Necrotic\nImmunities Poison; Exhaustion, Poisoned\nGear Studded Leather Armor\nSenses Darkvision 60 ft.; Passive Perception 13\nLanguages Common plus one other language\nCR 3 (XP 700; PB +2)\n\nTraits\n\nSunlight Sensitivity. While in sunlight, the wight has Disadvantage on ability checks and attack rolls.\n\nActions\n\nMultiattack. The wight makes two attacks, using Necrotic Sword or Necrotic Bow in any combination. It can replace one attack with a use of Life Drain.\n\nNecrotic Sword. Melee Attack Roll: +4, reach 5 ft.\nHit: 6 (1d8 + 2) Slashing damage plus 4 (1d8) Necrotic damage.\n\nNecrotic Bow. Ranged Attack Roll: +4, range 150/600 ft. Hit: 6 (1d8 + 2) Piercing damage plus 4 (1d8) Necrotic damage.\n\nLife Drain. Constitution Saving Throw: DC 13, one creature within 5 feet. Failure: 6 (1d8 + 2) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the damage taken.\n\nA Humanoid slain by this attack rises 24 hours later as a Zombie under the wight's control, unless the Humanoid is restored to life or its body is destroyed. The wight can have no more than twelve zombies under its control at a time."
+  },
+  {
+    "id": "will-o-wisp",
+    "name": "Will-o'-Wisp",
+    "size": "Tiny",
+    "type": "Undead",
+    "alignment": "Chaotic Evil",
+    "ac": 19,
+    "hp": 27,
+    "hpRoll": "11d4",
+    "speed": "5 ft., Fly 50 ft. (hover)",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "dex": {
+        "score": 28,
+        "modifier": 9,
+        "savingThrow": 9
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "wis": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "cha": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Shock",
+        "bonus": 4,
+        "text": "Shock. Melee Attack Roll: +4, reach 5 ft. Hit: 11 (2d8 + 2) Lightning damage."
+      }
+    ],
+    "description": "Tiny Undead, Chaotic Evil\n\nAC 19\nInitiative +9 (19)\nHP 27 (11d4)\nSpeed 5 ft., Fly 50 ft. (hover)\n\nResistances Acid, Bludgeoning, Cold, Fire, Necrotic, Piercing, Slashing\nImmunities Lightning, Poison; Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 120 ft.; Passive Perception 12\nLanguages Common plus one other language\nCR 2 (XP 450; PB +2)\n\nTraits\n\nEphemeral. The wisp can't wear or carry anything.\n\nIllumination. The wisp sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.\n\nIncorporeal Movement. The wisp can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object.\n\nActions\n\nShock. Melee Attack Roll: +4, reach 5 ft. Hit: 11 (2d8 + 2) Lightning damage.\n\nBonus Actions\n\nConsume Life. Constitution Saving Throw: DC 10, one living creature the wisp can see within 5 feet that has 0 Hit Points. Failure: The target dies, and the wisp regains 10 (3d6) Hit Points.\n\nVanish. The wisp and its light have the Invisible condition until the wisp's Concentration ends on this effect, which ends early immediately after the wisp makes an attack roll or uses Consume Life."
+  },
+  {
+    "id": "wolf",
+    "name": "Wolf",
+    "size": "Medium",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "hp": 11,
+    "hpRoll": "2d8+2",
+    "speed": "40 ft.",
+    "cr": "1/4",
+    "xp": 50,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 4,
+        "text": "Bite. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage. If the target is a Medium or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Medium Beast, Unaligned\n\nAC 12\nInitiative +2 (12)\nHP 11 (2d8 + 2)\nSpeed 40 ft.\n\nSkills Perception +5, Stealth +4\nSenses Darkvision 60 ft.; Passive Perception 15\nLanguages None\nCR 1/4 (XP 50; PB +2)\n\nTraits\n\nPack Tactics. The wolf has Advantage on attack rolls against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.\n\nActions\n\nBite. Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage. If the target is a Medium or smaller creature, it has the Prone condition."
+  },
+  {
+    "id": "wraith",
+    "name": "Wraith",
+    "size": "Medium or Small",
+    "type": "Undead",
+    "alignment": "Neutral Evil",
+    "ac": 13,
+    "hp": 67,
+    "hpRoll": "9d8+27",
+    "speed": "5 ft., Fly 60 ft. (hover)",
+    "cr": "5",
+    "xp": 1800,
+    "abilities": {
+      "str": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "dex": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "wis": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "cha": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Life Drain",
+        "bonus": 6,
+        "text": "Life Drain. Melee Attack Roll: +6, reach 5 ft. Hit: 21 (4d8 + 3) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken."
+      }
+    ],
+    "description": "Medium or Small Undead, Neutral Evil\n\nAC 13\nInitiative +3 (13)\nHP 67 (9d8 + 27)\nSpeed 5 ft., Fly 60 ft. (hover)\n\nResistances Acid, Bludgeoning, Cold, Fire, Piercing, Slashing\nImmunities Necrotic, Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious\nSenses Darkvision 60 ft.; Passive Perception 12\nLanguages Common plus two other languages\nCR 5 (XP 1,800; PB +3)\n\nTraits\n\nIncorporeal Movement. The wraith can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object.\n\nSunlight Sensitivity. While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.\n\nActions\n\nLife Drain. Melee Attack Roll: +6, reach 5 ft. Hit: 21 (4d8 + 3) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken.\n\nCreate Specter. The wraith targets a Humanoid corpse within 10 feet of itself that has been dead for no longer than 1 minute. The target's spirit rises as a Specter in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith's control. The wraith can have no more than seven specters under its control at a time."
+  },
+  {
+    "id": "young-red-dragon",
+    "name": "Young Red Dragon",
+    "size": "Large",
+    "type": "Dragon",
+    "alignment": "Chaotic Evil",
+    "ac": 18,
+    "hp": 178,
+    "hpRoll": "17d10+85",
+    "speed": "40 ft., Climb 40 ft., Fly 80 ft.",
+    "cr": "10",
+    "xp": 5900,
+    "abilities": {
+      "str": {
+        "score": 23,
+        "modifier": 6,
+        "savingThrow": 6
+      },
+      "dex": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 4
+      },
+      "con": {
+        "score": 21,
+        "modifier": 5,
+        "savingThrow": 5
+      },
+      "int": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "wis": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 4
+      },
+      "cha": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rend",
+        "bonus": 10,
+        "text": "Rend. Melee Attack Roll: +10, reach 10 ft. Hit: 13 (2d6 + 6) Slashing damage plus 3 (1d6) Fire damage."
+      }
+    ],
+    "description": "Large Dragon (Chromatic), Chaotic Evil\n\nAC 18\nInitiative +4 (14)\nHP 178 (17d10 + 85)\nSpeed 40 ft., Climb 40 ft., Fly 80 ft.\n\nSkills Perception +8, Stealth +4\nImmunities Fire\nSenses Blindsight 30 ft., Darkvision 120 ft.; Passive Perception 18\nLanguages Common, Draconic\nCR 10 (XP 5,900; PB +4)\n\nActions\n\nMultiattack. The dragon makes three Rend attacks.\n\nRend. Melee Attack Roll: +10, reach 10 ft. Hit: 13 (2d6 + 6) Slashing damage plus 3 (1d6) Fire damage.\n\nFire Breath (Recharge 5–6). Dexterity Saving Throw: DC 17, each creature in a 30-foot Cone. Failure: 56 (16d6) Fire damage. Success: Half damage."
+  },
+  {
+    "id": "zombie",
+    "name": "Zombie",
+    "size": "Medium",
+    "type": "Undead",
+    "alignment": "Neutral Evil",
+    "ac": 8,
+    "hp": 15,
+    "hpRoll": "2d8+6",
+    "speed": "20 ft.",
+    "cr": "1/4",
+    "xp": 50,
+    "abilities": {
+      "str": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "dex": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "con": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 3,
+        "text": "Slam. Melee Attack Roll: +3, reach 5 ft. Hit: 5 (1d8 + 1) Bludgeoning damage."
+      }
+    ],
+    "description": "Medium Undead, Neutral Evil\n\nAC 8\nInitiative -2 (8)\nHP 15 (2d8 + 6)\nSpeed 20 ft.\n\nImmunities Poison; Exhaustion, Poisoned\nSenses Darkvision 60 ft.; Passive Perception 8\nLanguages Understands Common plus one other language but can't speak\nCR 1/4 (XP 50; PB +2)\n\nTraits\n\nUndead Fortitude. If damage reduces the zombie to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken) unless the damage is Radiant or from a Critical Hit. On a successful save, the zombie drops to 1 Hit Point instead.\n\nActions\n\nSlam. Melee Attack Roll: +3, reach 5 ft. Hit: 5 (1d8 + 1) Bludgeoning damage."
+  },
+  {
+    "id": "allosaurus",
+    "name": "Allosaurus",
+    "size": "Large",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 13,
+    "hp": 51,
+    "hpRoll": "6d10+18",
+    "speed": "60 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 6,
+        "text": "Bite. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Piercing damage."
+      },
+      {
+        "name": "Claws",
+        "bonus": 6,
+        "text": "Claws. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it."
+      }
+    ],
+    "description": "Large Beast (Dinosaur), Unaligned\n\nAC 13\nInitiative +1 (11)\nHP 51 (6d10 + 18)\nSpeed 60 ft.\n\nSkills Perception +5\nSenses Passive Perception 15\nLanguages None\nCR 2 (XP 450; PB +2)\n\nActions\n\nBite. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Piercing damage.\n\nClaws. Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it."
+  },
+  {
+    "id": "animated-flying-sword",
+    "name": "Animated Flying Sword",
+    "size": "Small",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 17,
+    "hp": 14,
+    "hpRoll": "4d6",
+    "speed": "5 ft., Fly 50 ft. (hover)",
+    "cr": "1/4",
+    "xp": 50,
+    "abilities": {
+      "str": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "dex": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 4
+      },
+      "con": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "wis": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slash",
+        "bonus": 4,
+        "text": "Slash. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."
+      }
+    ],
+    "description": "Small Construct, Unaligned\n\nAC 17\nInitiative +4 (14)\nHP 14 (4d6)\nSpeed 5 ft., Fly 50 ft. (hover)\n\nImmunities Poison, Psychic; Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Blindsight 60 ft.; Passive Perception 7\nLanguages None\nCR 1/4 (XP 50; PB +2)\n\nActions\n\nSlash. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."
+  },
+  {
+    "id": "animated-rug-of-smothering",
+    "name": "Animated Rug of Smothering",
+    "size": "Large",
+    "type": "Construct",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "hp": 27,
+    "hpRoll": "5d10",
+    "speed": "10 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "wis": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "cha": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      }
+    },
+    "attacks": [
+      {
+        "name": "Smother",
+        "bonus": 5,
+        "text": "Smother. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time."
+      }
+    ],
+    "description": "Large Construct, Unaligned\n\nAC 12\nInitiative +4 (14)\nHP 27 (5d10)\nSpeed 10 ft.\n\nImmunities Poison, Psychic; Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned\nSenses Blindsight 60 ft.; Passive Perception 6\nLanguages None\nCR 2 (XP 450; PB +2)\n\nActions\n\nSmother. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time.\n\nWhile grappling the target, the rug can't take this action, the rug halves the damage it takes (round down), and the target takes the same amount of damage."
+  },
+  {
+    "id": "ankheg",
+    "name": "Ankheg",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Unaligned",
+    "ac": 14,
+    "hp": 45,
+    "hpRoll": "6d10+12",
+    "speed": "30 ft., Burrow 10 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 1,
+        "modifier": -5,
+        "savingThrow": -5
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 5,
+        "text": "Bite. Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13)."
+      }
+    ],
+    "description": "Large Monstrosity, Unaligned\n\nAC 14\nInitiative +0 (10)\nHP 45 (6d10 + 12)\nSpeed 30 ft., Burrow 10 ft.\n\nSenses Darkvision 60 ft., Tremorsense 60 ft.; Passive Perception 11\nLanguages None\nCR 2 (XP 450; PB +2)\n\nTraits\n\nTunneler. The ankheg can burrow through solid rock at half its Burrow Speed and leaves a 10-foot-diameter tunnel in its wake.\n\nActions\n\nBite. Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).\n\nAcid Spray (Recharge 6). Dexterity Saving Throw: DC 12, each creature in a 30-foot-long, 5-foot-wide Line. Failure: 14 (4d6) Acid damage. Success: Half damage."
+  },
+  {
+    "id": "ankylosaurus",
+    "name": "Ankylosaurus",
+    "size": "Huge",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 15,
+    "hp": 68,
+    "hpRoll": "8d12+16",
+    "speed": "30 ft.",
+    "cr": "3",
+    "xp": 700,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 6
+      },
+      "dex": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Tail",
+        "bonus": 6,
+        "text": "Tail. Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition."
+      }
+    ],
+    "description": "Huge Beast (Dinosaur), Unaligned\n\nAC 15\nInitiative +0 (10)\nHP 68 (8d12 + 16)\nSpeed 30 ft.\n\nSenses Passive Perception 11\nLanguages None\nCR 3 (XP 700; PB +2)\n\nActions\n\nMultiattack. The ankylosaurus makes two Tail attacks.\n\nTail. Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4) Bludgeoning damage. If the target is a Huge or smaller creature, it has the Prone condition."
+  },
+  {
+    "id": "ape",
+    "name": "Ape",
+    "size": "Medium",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "hp": 19,
+    "hpRoll": "3d8+6",
+    "speed": "30 ft., Climb 30 ft.",
+    "cr": "1/2",
+    "xp": 100,
+    "abilities": {
+      "str": {
+        "score": 16,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Fist",
+        "bonus": 5,
+        "text": "Fist. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage."
+      },
+      {
+        "name": "Rock (Recharge 6)",
+        "bonus": 5,
+        "text": "Rock (Recharge 6). Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage."
+      }
+    ],
+    "description": "Medium Beast, Unaligned\n\nAC 12\nInitiative +2 (12)\nHP 19 (3d8 + 6)\nSpeed 30 ft., Climb 30 ft.\n\nSkills Athletics +5, Perception +3\nSenses Passive Perception 13\nLanguages None\nCR 1/2 (XP 100; PB +2)\n\nActions\n\nMultiattack. The ape makes two Fist attacks.\n\nFist. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage.\n\nRock (Recharge 6). Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) Bludgeoning damage."
+  },
+  {
+    "id": "awakened-shrub",
+    "name": "Awakened Shrub",
+    "size": "Small",
+    "type": "Plant",
+    "alignment": "Neutral",
+    "ac": 9,
+    "hp": 10,
+    "hpRoll": "3d6",
+    "speed": "20 ft.",
+    "cr": "0",
+    "xp": 10,
+    "abilities": {
+      "str": {
+        "score": 3,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "dex": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "con": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Rake",
+        "bonus": 1,
+        "text": "Rake. Melee Attack Roll: +1, reach 5 ft. Hit: 1 Slashing damage."
+      }
+    ],
+    "description": "Small Plant, Neutral\n\nAC 9\nInitiative -1 (9)\nHP 10 (3d6)\nSpeed 20 ft.\n\nVulnerabilities Fire\nResistances Piercing\nSenses Passive Perception 10\nLanguages Common plus one other language\nCR 0 (XP 10; PB +2)\n\nActions\n\nRake. Melee Attack Roll: +1, reach 5 ft. Hit: 1 Slashing damage."
+  },
+  {
+    "id": "awakened-tree",
+    "name": "Awakened Tree",
+    "size": "Huge",
+    "type": "Plant",
+    "alignment": "Neutral",
+    "ac": 13,
+    "hp": 59,
+    "hpRoll": "7d12+14",
+    "speed": "20 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 19,
+        "modifier": 4,
+        "savingThrow": 4
+      },
+      "dex": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "int": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 7,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Slam",
+        "bonus": 6,
+        "text": "Slam. Melee Attack Roll: +6, reach 10 ft. Hit: 14 (3d6 + 4) Bludgeoning damage."
+      }
+    ],
+    "description": "Huge Plant, Neutral\n\nAC 13\nInitiative -2 (8)\nHP 59 (7d12 + 14)\nSpeed 20 ft.\n\nVulnerabilities Fire\nResistances Bludgeoning, Piercing\nSenses Passive Perception 10\nLanguages Common plus one other language\nCR 2 (XP 450; PB +2)\n\nActions\n\nSlam. Melee Attack Roll: +6, reach 10 ft. Hit: 14 (3d6 + 4) Bludgeoning damage."
+  },
+  {
+    "id": "axe-beak",
+    "name": "Axe Beak",
+    "size": "Large",
+    "type": "Monstrosity",
+    "alignment": "Unaligned",
+    "ac": 11,
+    "hp": 19,
+    "hpRoll": "3d10+3",
+    "speed": "50 ft.",
+    "cr": "1/4",
+    "xp": 50,
+    "abilities": {
+      "str": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "int": {
+        "score": 2,
+        "modifier": -4,
+        "savingThrow": -4
+      },
+      "wis": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "cha": {
+        "score": 5,
+        "modifier": -3,
+        "savingThrow": -3
+      }
+    },
+    "attacks": [
+      {
+        "name": "Beak",
+        "bonus": 4,
+        "text": "Beak. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."
+      }
+    ],
+    "description": "Large Monstrosity, Unaligned\n\nAC 11\nInitiative +1 (11)\nHP 19 (3d10 + 3)\nSpeed 50 ft.\n\nSenses Passive Perception 10\nLanguages None\nCR 1/4 (XP 50; PB +2)\n\nActions\n\nBeak. Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."
+  },
+  {
+    "id": "azer-sentinel",
+    "name": "Azer Sentinel",
+    "size": "Medium",
+    "type": "Elemental",
+    "alignment": "Lawful Neutral",
+    "ac": 17,
+    "hp": 39,
+    "hpRoll": "6d8+12",
+    "speed": "30 ft.",
+    "cr": "2",
+    "xp": 450,
+    "abilities": {
+      "str": {
+        "score": 17,
+        "modifier": 3,
+        "savingThrow": 3
+      },
+      "dex": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "con": {
+        "score": 15,
+        "modifier": 2,
+        "savingThrow": 4
+      },
+      "int": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "wis": {
+        "score": 13,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 10,
+        "modifier": 0,
+        "savingThrow": 0
+      }
+    },
+    "attacks": [
+      {
+        "name": "Burning Hammer",
+        "bonus": 5,
+        "text": "Burning Hammer. Melee Attack Roll: +5, reach 5 ft.\nHit: 8 (1d10 + 3) Bludgeoning damage plus 3 (1d6)\nFire damage."
+      }
+    ],
+    "description": "Medium Elemental, Lawful Neutral\n\nAC 17\nInitiative +1 (11)\nHP 39 (6d8 + 12)\nSpeed 30 ft.\n\nImmunities Fire, Poison; Poisoned\nSenses Passive Perception 11\nLanguages Primordial (Ignan)\nCR 2 (XP 450; PB +2)\n\nTraits\n\nFire Aura. At the end of each of the azer's turns, each creature of the azer's choice in a 5-foot Emanation originating from the azer takes 5 (1d10) Fire damage unless the azer has the Incapacitated condition.\n\nIllumination. The azer sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.\n\nActions\n\nBurning Hammer. Melee Attack Roll: +5, reach 5 ft.\nHit: 8 (1d10 + 3) Bludgeoning damage plus 3 (1d6)\nFire damage."
+  },
+  {
+    "id": "baboon",
+    "name": "Baboon",
+    "size": "Small",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "hp": 3,
+    "hpRoll": "1d6",
+    "speed": "30 ft., Climb 30 ft.",
+    "cr": "0",
+    "xp": 10,
+    "abilities": {
+      "str": {
+        "score": 8,
+        "modifier": -1,
+        "savingThrow": -1
+      },
+      "dex": {
+        "score": 14,
+        "modifier": 2,
+        "savingThrow": 2
+      },
+      "con": {
+        "score": 11,
+        "modifier": 0,
+        "savingThrow": 0
+      },
+      "int": {
+        "score": 4,
+        "modifier": -3,
+        "savingThrow": -3
+      },
+      "wis": {
+        "score": 12,
+        "modifier": 1,
+        "savingThrow": 1
+      },
+      "cha": {
+        "score": 6,
+        "modifier": -2,
+        "savingThrow": -2
+      }
+    },
+    "attacks": [
+      {
+        "name": "Bite",
+        "bonus": 1,
+        "text": "Bite. Melee Attack Roll: +1, reach 5 ft. Hit: 1 (1d4 - 1) Piercing damage."
+      }
+    ],
+    "description": "Small Beast, Unaligned\n\nAC 12\nInitiative +2 (12)\nHP 3 (1d6)\nSpeed 30 ft., Climb 30 ft.\n\nSenses Passive Perception 11\nLanguages None\nCR 0 (XP 10; PB +2)\n\nTraits\n\nPack Tactics. The baboon has Advantage on an attack roll against a creature if at least one of the baboon's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.\n\nActions\n\nBite. Melee Attack Roll: +1, reach 5 ft. Hit: 1 (1d4 - 1) Piercing damage."
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "acolyte",
+    "name": "Acolyte",
+    "abilityScores": [
+      "Intelligence",
+      "Wisdom",
+      "Charisma"
+    ],
+    "feat": "Magic Initiate (Cleric) (see “Feats”)",
+    "skills": "Insight and Religion",
+    "tool": "Calligrapher's Supplies",
+    "equipment": "Choose A or B: (A) Calligrapher's Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP",
+    "description": "Ability Scores: Intelligence, Wisdom, Charisma\n\nFeat: Magic Initiate (Cleric) (see “Feats”)\n\nSkill Proficiencies: Insight and Religion\n\nTool Proficiency: Calligrapher's Supplies\n\nEquipment: Choose A or B: (A) Calligrapher's Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP"
+  },
+  {
+    "id": "criminal",
+    "name": "Criminal",
+    "abilityScores": [
+      "Dexterity",
+      "Constitution",
+      "Intelligence"
+    ],
+    "feat": "Alert (see “Feats”)",
+    "skills": "Sleight of Hand and Stealth",
+    "tool": "Thieves' Tools",
+    "equipment": "Choose A or B: (A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP; or (B) 50 GP",
+    "description": "Ability Scores: Dexterity, Constitution, Intelligence\n\nFeat: Alert (see “Feats”)\n\nSkill Proficiencies: Sleight of Hand and Stealth\n\nTool Proficiency: Thieves' Tools\n\nEquipment: Choose A or B: (A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouches, Traveler's Clothes, 16 GP; or (B) 50 GP"
+  },
+  {
+    "id": "sage",
+    "name": "Sage",
+    "abilityScores": [
+      "Constitution",
+      "Intelligence",
+      "Wisdom"
+    ],
+    "feat": "Magic Initiate (Wizard) (see “Feats”)",
+    "skills": "Arcana and History",
+    "tool": "Calligrapher's Supplies",
+    "equipment": "Choose A or B: (A) Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP",
+    "description": "Ability Scores: Constitution, Intelligence, Wisdom\n\nFeat: Magic Initiate (Wizard) (see “Feats”)\n\nSkill Proficiencies: Arcana and History\n\nTool Proficiency: Calligrapher's Supplies\n\nEquipment: Choose A or B: (A) Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP"
+  },
+  {
+    "id": "soldier",
+    "name": "Soldier",
+    "abilityScores": [
+      "Strength",
+      "Dexterity",
+      "Constitution"
+    ],
+    "feat": "Savage Attacker (see “Feats”)",
+    "skills": "Athletics and Intimidation",
+    "tool": "Choose one kind of Gaming Set (see \"Equipment\")",
+    "equipment": "Choose A or B: (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP",
+    "description": "Ability Scores: Strength, Dexterity, Constitution\n\nFeat: Savage Attacker (see “Feats”)\n\nSkill Proficiencies: Athletics and Intimidation\n\nTool Proficiency: Choose one kind of Gaming Set (see \"Equipment\")\n\nEquipment: Choose A or B: (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP"
+  }
+]
