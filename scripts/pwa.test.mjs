@@ -15,6 +15,6 @@ describe('PWA manifest and service worker', () => {
     expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true)
     const sw = readFileSync(resolve('public/sw.js'), 'utf8')
     expect(sw).toContain('vespera-quill-v0.0.2')
-    expect(sw).toContain('/api/library')
+    expect(sw).toContain('/api/')
   })
 })

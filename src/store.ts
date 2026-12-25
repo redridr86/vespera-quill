@@ -208,7 +208,16 @@ export const useAppStore = create<Store>((set, get) => ({
     const migrated = migrateSnapshot(saved)
     set({ ...migrated, hydrated: true })
     document.documentElement.dataset.theme = get().theme
-    await seedLibraryFromCast()
+    try {
+      await seedLibraryFromCast()
+    } catch (error) {
+      const { reportError } = await import('./lib/errorReport')
+      reportError({
+        source: 'library',
+        message: error instanceof Error ? error.message : 'Library seed failed',
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+    }
   },
 
   persist: async () => {
@@ -288,7 +297,12 @@ export const useAppStore = create<Store>((set, get) => ({
     set({ cards: [card, ...get().cards] })
     void get().persist()
   },
-  setToast: (toast) => set({ toast }),
+  setToast: (toast) => {
+    set({ toast })
+    if (toast && /fail|error|could not|unable/i.test(toast)) {
+      void import('./lib/errorReport').then(({ reportError }) => reportError({ source: 'toast', message: toast }))
+    }
+  },
   setImportQueue: (importQueue) => set({ importQueue }),
   setOoc: (oocWhisper) => set({ combat: { ...get().combat, oocWhisper } }),
   updateConnector: (id, patch) => {
@@ -431,7 +445,13 @@ export const useAppStore = create<Store>((set, get) => ({
         topP: get().powerUser.topP,
         maxTokens: get().powerUser.maxTokens,
       })
-    } catch {
+    } catch (error) {
+      void import('./lib/errorReport').then(({ reportError }) => reportError({
+        source: 'text',
+        message: error instanceof Error ? error.message : 'Text generation failed',
+        details: { provider: primary?.provider },
+        stack: error instanceof Error ? error.stack : undefined,
+      }))
       reply = demoReply({
         userText: content,
         speaker,
@@ -845,6 +865,17 @@ async function seedLibraryFromCast(): Promise<void> {
       id: persona.id,
       name: persona.name,
       meta: { ...persona },
+    })
+  }
+  const existingImages = await listLibrary('images')
+  if (!existingImages.length) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#12182c"/><text x="32" y="190" fill="#d4b06a" font-size="28">Ashen Gate demo image</text></svg>`
+    await saveLibraryItem('images', {
+      id: 'demo-ashen-gate',
+      name: 'Ashen Gate demo',
+      meta: { name: 'Ashen Gate demo', imageKind: 'demo', mime: 'image/svg+xml' },
+      blob: new Blob([svg], { type: 'image/svg+xml' }),
+      imageName: 'image.svg',
     })
   }
 }

@@ -35,7 +35,11 @@ export function LibraryView() {
   }
 
   useEffect(() => {
-    void refresh(libraryTab).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Library failed to load'))
+    void refresh(libraryTab).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : 'Library failed to load'
+      setError(message)
+      void import('../lib/errorReport').then(({ reportError }) => reportError({ source: 'library', message, stack: err instanceof Error ? err.stack : undefined }))
+    })
   }, [libraryTab])
 
   return (
@@ -158,9 +162,15 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: 
 
   return (
     <div className="toolbar" style={{ marginBottom: 10 }}>
-      <button className="chip" onClick={() => void createBlank()}><Plus size={14} /> New</button>
+      <button className="chip" onClick={() => void createBlank().catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'Could not create library item'
+        setToast(message)
+      })}><Plus size={14} /> New</button>
       <label className="chip"><Upload size={14} /> Import
-        <input type="file" hidden multiple accept={tab === 'images' ? 'image/*' : '.json,.png,.marinara,image/*'} onChange={(e) => void importFiles(e.target.files)} />
+        <input type="file" hidden multiple accept={tab === 'images' ? 'image/*' : '.json,.png,.marinara,image/*'} onChange={(e) => void importFiles(e.target.files).catch((err: unknown) => {
+          const message = err instanceof Error ? err.message : 'Import failed'
+          setToast(message)
+        })} />
       </label>
     </div>
   )

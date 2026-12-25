@@ -4,6 +4,10 @@ import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ensureLibraryDirs, handleLibraryRequest } from './library-fs.mjs'
+import { handleProxyRequest } from './proxy.mjs'
+import { handleLogErrorRequest } from './log-error.mjs'
+import { printErrorBlock } from './error-log.mjs'
+import { seedDemoLibrary } from './seed-library.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const appRoot = path.resolve(here, '..')
@@ -26,14 +30,18 @@ const MIME = {
 }
 
 function safeJoin(root, requestPath) {
-  const decoded = decodeURIComponent(requestPath.split('?')[0])
-  const resolved = path.normalize(path.join(root, decoded))
-  if (!resolved.startsWith(root)) return null
+  const decoded = decodeURIComponent(String(requestPath || '/').split('?')[0])
+  const relative = decoded.replace(/^[/\\]+/, '')
+  const resolved = path.normalize(path.join(root, relative))
+  const rootNorm = path.normalize(root)
+  const resolvedCmp = process.platform === 'win32' ? resolved.toLowerCase() : resolved
+  const rootCmp = process.platform === 'win32' ? rootNorm.toLowerCase() : rootNorm
+  if (resolvedCmp !== rootCmp && !resolvedCmp.startsWith(rootCmp + path.sep)) return null
   return resolved
 }
 
 async function serveStatic(req, res) {
-  const urlPath = req.url === '/' ? '/index.html' : req.url ?? '/index.html'
+  const urlPath = !req.url || req.url === '/' ? '/index.html' : req.url
   let filePath = safeJoin(distRoot, urlPath)
   if (!filePath) {
     res.statusCode = 400
@@ -46,6 +54,18 @@ async function serveStatic(req, res) {
   } catch {
     filePath = path.join(distRoot, 'index.html')
   }
+  try {
+    await stat(filePath)
+  } catch (error) {
+    printErrorBlock({
+      source: 'server',
+      message: 'Built app is missing. Run install.bat or npm run build so dist/index.html exists.',
+      details: { filePath, error: error instanceof Error ? error.message : String(error) },
+    })
+    res.statusCode = 500
+    res.end('Vespera Quill is not built. Run install.bat or npm run build.')
+    return
+  }
   const ext = path.extname(filePath)
   res.statusCode = 200
   res.setHeader('content-type', MIME[ext] || 'application/octet-stream')
@@ -53,13 +73,37 @@ async function serveStatic(req, res) {
 }
 
 await ensureLibraryDirs(appRoot)
+await seedDemoLibrary(appRoot)
 
 const server = createServer(async (req, res) => {
-  if (await handleLibraryRequest(req, res, appRoot)) return
-  await serveStatic(req, res)
+  try {
+    if (await handleLogErrorRequest(req, res)) return
+    if (await handleProxyRequest(req, res)) return
+    if (await handleLibraryRequest(req, res, appRoot)) return
+    await serveStatic(req, res)
+  } catch (error) {
+    printErrorBlock({
+      source: 'server',
+      message: error instanceof Error ? error.message : 'Server request failed',
+      stack: error instanceof Error ? error.stack : '',
+    })
+    if (!res.headersSent) {
+      res.statusCode = 500
+      res.end('Internal server error')
+    }
+  }
+})
+
+server.on('error', (error) => {
+  printErrorBlock({
+    source: 'server',
+    message: error instanceof Error ? error.message : 'Server failed to start',
+    stack: error instanceof Error ? error.stack : '',
+  })
 })
 
 server.listen(port, host, () => {
   console.log(`Vespera Quill v0.0.2 running at http://${host}:${port}`)
   console.log(`Library folders: ${path.join(appRoot, 'library')}`)
+  console.log('Errors are printed in this window. Copy the Vespera Quill error blocks when reporting issues.')
 })

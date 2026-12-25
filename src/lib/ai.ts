@@ -1,5 +1,7 @@
 import type { ConnectorConfig } from '../types'
 import { defaultImageSettings, defaultModelForProvider } from './imageSettings'
+import { proxyFetch, readErrorDetail } from './http'
+import { reportError } from './errorReport'
 
 export const TEXT_PROVIDERS = [
   { id: 'demo', label: 'Demo / Mock Responder', local: true, defaultUrl: '', defaultModel: 'vespera-demo' },
@@ -85,21 +87,6 @@ export function defaultConnectors(): ConnectorConfig[] {
   ]
 }
 
-async function proxyFetch(url: string, init: RequestInit): Promise<Response> {
-  try {
-    const { invoke } = await import('@tauri-apps/api/core')
-    const result = await invoke<{ status: number; body: string }>('proxy_fetch', {
-      url,
-      method: init.method ?? 'GET',
-      headers: init.headers ?? {},
-      body: typeof init.body === 'string' ? init.body : null,
-    })
-    return new Response(result.body, { status: result.status })
-  } catch {
-    return fetch(url, init)
-  }
-}
-
 export async function testConnector(connector: ConnectorConfig): Promise<{ ok: boolean; detail: string }> {
   if (connector.provider === 'demo') return { ok: true, detail: 'Demo responder is ready. No key required.' }
   if (!connector.baseUrl) return { ok: false, detail: 'Set a base URL first.' }
@@ -125,7 +112,9 @@ export async function testConnector(connector: ConnectorConfig): Promise<{ ok: b
     const res = await proxyFetch(modelsUrl, { method: 'GET', headers })
     return { ok: res.ok, detail: res.ok ? `${connector.label} reachable.` : `HTTP ${res.status}` }
   } catch (error) {
-    return { ok: false, detail: error instanceof Error ? error.message : 'Connection failed' }
+    const detail = error instanceof Error ? error.message : 'Connection failed'
+    reportError({ source: 'connector', message: detail, details: { provider: connector.provider }, stack: error instanceof Error ? error.stack : undefined })
+    return { ok: false, detail }
   }
 }
 
@@ -158,7 +147,7 @@ export async function completeChat(options: {
         messages: options.messages.filter((m) => m.role !== 'system').map((m) => ({ role: m.role, content: m.content })),
       }),
     })
-    if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`)
+    if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}: ${await readErrorDetail(res)}`)
     const json = (await res.json()) as { content?: { text?: string }[] }
     return json.content?.map((c) => c.text ?? '').join('\n') || ''
   }
@@ -175,7 +164,7 @@ export async function completeChat(options: {
           .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
       }),
     })
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`)
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${await readErrorDetail(res)}`)
     const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
     return json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') || ''
   }
@@ -194,7 +183,7 @@ export async function completeChat(options: {
       messages: options.messages,
     }),
   })
-  if (!res.ok) throw new Error(`Provider HTTP ${res.status}`)
+  if (!res.ok) throw new Error(`Provider HTTP ${res.status}: ${await readErrorDetail(res)}`)
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[] }
   return json.choices?.[0]?.message?.content ?? ''
 }

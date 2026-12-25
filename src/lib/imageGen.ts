@@ -1,6 +1,9 @@
 import type { Character, ChatMessage, ConnectorConfig, ImageGenSettings, Persona } from '../types'
 import { ensureImageSettings, parseCustomParameters, resolutionForCharacterCount } from './imageSettings'
 import { saveLibraryItem } from './libraryApi'
+import { buildNovelAiPayload, unzipFirstImage } from './novelai'
+import { proxyFetch, readErrorDetail } from './http'
+import { reportError } from './errorReport'
 
 export interface ImageGenRequest {
   prompt: string
@@ -77,25 +80,6 @@ export function mockIllustration(prompt: string, width = 832, height = 1216): Im
   return { dataUrl, blob, mocked: true, detail: 'Demo illustration generated. Add an image API key to call a live provider.' }
 }
 
-async function proxyFetch(url: string, init: RequestInit): Promise<Response> {
-  try {
-    const { invoke } = await import('@tauri-apps/api/core')
-    const result = await invoke<{ status: number; body: string; bodyBase64?: string }>('proxy_fetch', {
-      url,
-      method: init.method ?? 'GET',
-      headers: init.headers ?? {},
-      body: typeof init.body === 'string' ? init.body : null,
-    })
-    if (result.bodyBase64) {
-      const binary = Uint8Array.from(atob(result.bodyBase64), (c) => c.charCodeAt(0))
-      return new Response(binary, { status: result.status })
-    }
-    return new Response(result.body, { status: result.status })
-  } catch {
-    return fetch(url, init)
-  }
-}
-
 async function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -103,31 +87,6 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(blob)
   })
-}
-
-async function unzipFirstImage(buffer: ArrayBuffer): Promise<Blob> {
-  const bytes = new Uint8Array(buffer)
-  if (bytes[0] === 0x89 && bytes[1] === 0x50) return new Blob([bytes], { type: 'image/png' })
-  let offset = 0
-  while (offset + 30 < bytes.length) {
-    if (bytes[offset] !== 0x50 || bytes[offset + 1] !== 0x4b) break
-    const method = bytes[offset + 8] | (bytes[offset + 9] << 8)
-    const compressed = bytes[offset + 18] | (bytes[offset + 19] << 8) | (bytes[offset + 20] << 16) | (bytes[offset + 21] << 24)
-    const nameLen = bytes[offset + 26] | (bytes[offset + 27] << 8)
-    const extraLen = bytes[offset + 28] | (bytes[offset + 29] << 8)
-    const name = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen))
-    const dataStart = offset + 30 + nameLen + extraLen
-    const data = bytes.slice(dataStart, dataStart + compressed)
-    offset = dataStart + compressed
-    if (!/\.(png|jpg|jpeg|webp)$/i.test(name) && name.includes('.')) continue
-    if (method === 0) return new Blob([data], { type: name.endsWith('.webp') ? 'image/webp' : 'image/png' })
-    if (method === 8) {
-      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-      const inflated = await new Response(stream).arrayBuffer()
-      return new Blob([inflated], { type: 'image/png' })
-    }
-  }
-  throw new Error('NovelAI response did not contain an image.')
 }
 
 function seedValue(settings: ImageGenSettings): number {
@@ -145,35 +104,30 @@ function resolvedSize(settings: ImageGenSettings, characterCount = 1): { width: 
 async function generateNovelAi(request: ImageGenRequest, settings: ImageGenSettings): Promise<ImageGenResult> {
   const size = resolvedSize(settings, request.characterCount)
   const extra = parseCustomParameters(settings.customParameters)
+  const payload = buildNovelAiPayload({
+    prompt: request.prompt,
+    negative: request.negative,
+    model: request.connector.model,
+    settings,
+    seed: seedValue(settings),
+    width: size.width,
+    height: size.height,
+    extra,
+  })
   const res = await proxyFetch(`${request.connector.baseUrl.replace(/\/$/, '')}/ai/generate-image`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       Authorization: `Bearer ${request.connector.apiKey}`,
     },
-    body: JSON.stringify({
-      input: request.prompt,
-      model: request.connector.model,
-      action: 'generate',
-      parameters: {
-        params_version: 3,
-        width: size.width,
-        height: size.height,
-        scale: settings.promptGuidance,
-        sampler: settings.sampler,
-        steps: settings.steps,
-        seed: seedValue(settings),
-        n_samples: 1,
-        ucPreset: Number(settings.ucPreset) || 0,
-        qualityToggle: true,
-        negative_prompt: request.negative,
-        cfg_rescale: settings.guidanceRescale,
-        noise_schedule: settings.noiseSchedule,
-        ...extra,
-      },
-    }),
+    body: JSON.stringify(payload),
   })
-  if (!res.ok) throw new Error(`NovelAI HTTP ${res.status}`)
+  if (!res.ok) {
+    const detail = await readErrorDetail(res)
+    const message = `NovelAI HTTP ${res.status}${detail ? `: ${detail}` : ''}`
+    reportError({ source: 'novelai', message, status: res.status, details: { model: request.connector.model, body: detail } })
+    throw new Error(message)
+  }
   const blob = await unzipFirstImage(await res.arrayBuffer())
   return { blob, dataUrl: await blobToDataUrl(blob), mocked: false, detail: 'NovelAI image generated.' }
 }
@@ -196,7 +150,10 @@ async function generateA1111(request: ImageGenRequest, settings: ImageGenSetting
       ...extra,
     }),
   })
-  if (!res.ok) throw new Error(`Automatic1111 HTTP ${res.status}`)
+  if (!res.ok) {
+    const detail = await readErrorDetail(res)
+    throw new Error(`Automatic1111 HTTP ${res.status}${detail ? `: ${detail}` : ''}`)
+  }
   const json = (await res.json()) as { images?: string[] }
   const b64 = json.images?.[0]
   if (!b64) throw new Error('Automatic1111 returned no image.')
@@ -222,7 +179,10 @@ async function generateOpenAiCompat(request: ImageGenRequest, settings: ImageGen
       ...extra,
     }),
   })
-  if (!res.ok) throw new Error(`Image provider HTTP ${res.status}`)
+  if (!res.ok) {
+    const detail = await readErrorDetail(res)
+    throw new Error(`Image provider HTTP ${res.status}${detail ? `: ${detail}` : ''}`)
+  }
   const json = (await res.json()) as { data?: Array<{ b64_json?: string; url?: string }> }
   const first = json.data?.[0]
   if (first?.b64_json) {
@@ -283,8 +243,15 @@ export async function generateImage(request: ImageGenRequest): Promise<ImageGenR
     }
     return await generateOpenAiCompat(request, settings, '/images/generations')
   } catch (error) {
+    const message = error instanceof Error ? error.message : 'Image request failed'
+    reportError({
+      source: 'image',
+      message,
+      details: { provider: request.connector.provider, model: request.connector.model },
+      stack: error instanceof Error ? error.stack : undefined,
+    })
     const fallback = mockIllustration(request.prompt, size.width, size.height)
-    fallback.detail = `${error instanceof Error ? error.message : 'Image request failed'} Using a demo illustration so the chat can continue.`
+    fallback.detail = `${message} Using a demo illustration so the chat can continue.`
     return fallback
   }
 }

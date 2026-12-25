@@ -176,6 +176,13 @@ export async function handleLibraryRequest(req, res, appRoot) {
     sendJson(res, 404, { error: 'Unknown library route' })
     return true
   } catch (error) {
+    const { printErrorBlock } = await import('./error-log.mjs')
+    printErrorBlock({
+      source: 'library',
+      message: error instanceof Error ? error.message : 'Library bridge failed',
+      status: error.status ?? 500,
+      stack: error instanceof Error ? error.stack : '',
+    })
     sendJson(res, error.status ?? 500, { error: error instanceof Error ? error.message : 'Library bridge failed' })
     return true
   }
