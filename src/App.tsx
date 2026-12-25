@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import {
-  BookOpen, Dices, Download, MessageSquare, MonitorPlay, Plus, Search, Send,
+  BookOpen, Dices, Download, Library, MessageSquare, MonitorPlay, Plus, Search, Send,
   Settings, Shield, Sparkles, Swords, Upload, Users, Wand2, X,
 } from 'lucide-react'
 import { useAppStore } from './store'
@@ -10,6 +10,9 @@ import { IMAGE_PROVIDERS, TEXT_PROVIDERS, VIDEO_PROVIDERS, fetchPackUrl, searchW
 import { parseCardFile, type ParsedCard } from './lib/cards'
 import { downloadJson, parseWorldPack } from './lib/packs'
 import { loadSrdCompendium, RULESET_PRESETS, searchSrd } from './lib/srd'
+import { promptInstall, subscribeInstallPrompt } from './lib/pwa'
+import { APP_VERSION } from './version'
+import { LibraryView } from './ui/LibraryView'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -26,6 +29,7 @@ export default function App() {
   const toast = useAppStore((s) => s.toast)
   const setToast = useAppStore((s) => s.setToast)
   const combat = useAppStore((s) => s.combat)
+  const studioView = useAppStore((s) => s.studioView)
 
   useEffect(() => {
     void hydrate()
@@ -71,7 +75,7 @@ export default function App() {
         <LeftDock hidden={layout.leftCollapsed} />
         <ResizeHandle side="left" hidden={layout.leftCollapsed} />
         <main className="stage">
-          {combat.active && <CombatBar />}
+          {combat.active && studioView === 'play' && <CombatBar />}
           <Stage />
         </main>
         <ResizeHandle side="right" hidden={layout.rightCollapsed} />
@@ -93,6 +97,11 @@ function TopBar() {
   const combat = useAppStore((s) => s.combat)
   const demoMode = useAppStore((s) => s.demoMode)
   const toggleDock = useAppStore((s) => s.toggleDock)
+  const studioView = useAppStore((s) => s.studioView)
+  const setStudioView = useAppStore((s) => s.setStudioView)
+  const [canInstall, setCanInstall] = useState(false)
+
+  useEffect(() => subscribeInstallPrompt(setCanInstall), [])
 
   return (
     <header className="topbar">
@@ -100,7 +109,7 @@ function TopBar() {
         <img src="./assets/vespera-quill-icon.jpg" alt="Vespera Quill" />
         <div>
           <strong>Vespera Quill</strong>
-          <span>Open, Modular AI Roleplay Studio</span>
+          <span>Open, Modular AI Roleplay Studio · v{APP_VERSION}</span>
         </div>
       </div>
       <button className="icon-btn" onClick={() => toggleDock('left')} title="Toggle left dock"><Users size={16} /></button>
@@ -108,13 +117,16 @@ function TopBar() {
         <ModeChip mode="novel" current={viewMode} onClick={setViewMode} icon={<BookOpen size={14} />} label="Novel" />
         <ModeChip mode="visual" current={viewMode} onClick={setViewMode} icon={<MonitorPlay size={14} />} label="Visual Novel" />
         <ModeChip mode="messenger" current={viewMode} onClick={setViewMode} icon={<MessageSquare size={14} />} label="Messenger" />
+        <button className={`chip ${studioView === 'library' ? 'active' : ''}`} onClick={() => setStudioView('library')}><Library size={14} /> Library</button>
       </div>
       <button className={`chip ${combat.active ? 'active' : ''}`} onClick={toggleCombat}><Swords size={14} /> Combat</button>
       <select className="chip" value={theme} onChange={(e) => setTheme(e.target.value as ThemeId)}>
         {THEMES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
       <div style={{ marginLeft: 'auto' }} className="toolbar">
+        <span className="version-badge">v{APP_VERSION}</span>
         <span className="small muted">{demoMode ? 'Demo AI' : 'Live AI'}</span>
+        {canInstall && <button className="chip" onClick={() => void promptInstall()}>Install App</button>}
         <button className="icon-btn" onClick={() => setModal('search')} title="Search & packs"><Search size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('import')} title="Import cards"><Upload size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('connectors')} title="Connectors"><Wand2 size={16} /></button>
@@ -307,7 +319,9 @@ function WorldPanel() {
 }
 
 function Stage() {
+  const studioView = useAppStore((s) => s.studioView)
   const viewMode = useAppStore((s) => s.viewMode)
+  if (studioView === 'library') return <LibraryView />
   if (viewMode === 'visual') return <VisualStage />
   if (viewMode === 'messenger') return <MessengerStage />
   return <NovelStage />
@@ -911,8 +925,17 @@ function SettingsModal() {
         <button key={preset.id} className="list-card" onClick={() => applyPreset(preset.id)}>{preset.name} · {preset.viewMode} · {preset.theme}</button>
       ))}
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
+      <InstallSettings />
+      <p className="small muted" style={{ marginTop: 16 }}>Vespera Quill v{APP_VERSION}</p>
     </>
   )
+}
+
+function InstallSettings() {
+  const [canInstall, setCanInstall] = useState(false)
+  useEffect(() => subscribeInstallPrompt(setCanInstall), [])
+  if (!canInstall) return <p className="small muted">Install App appears here when the browser offers a desktop install.</p>
+  return <button className="gold-btn" onClick={() => void promptInstall()}>Install App</button>
 }
 
 function SearchModal() {

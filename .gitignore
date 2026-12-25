@@ -10,3 +10,9 @@ coverage
 *.log
 .env
 .env.*
+library/characters/*
+library/personas/*
+library/images/*
+!library/characters/.gitkeep
+!library/personas/.gitkeep
+!library/images/.gitkeep

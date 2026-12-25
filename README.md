@@ -2,24 +2,56 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
+**v0.0.1**
 
-## Quick start
+Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
+
+## Quick start from a GitHub clone
+
+```bash
+git clone https://github.com/redridr86/vespera-quill.git
+cd vespera-quill
+```
+
+**Windows**
+
+1. Install [Node.js](https://nodejs.org) if needed.
+2. Double-click `install.bat` (or run it from Command Prompt). This installs dependencies, creates `library\characters`, `library\personas`, and `library\images`, and builds the app.
+3. Double-click `start-windows.bat`. The local server opens `http://127.0.0.1:4173` and writes Library items into per-item folders under `library/`.
+
+**macOS / Linux**
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+`start.sh` creates the library folders, runs `npm install && npm run build` if needed, starts the local server with the `/api/library` bridge, and opens `http://127.0.0.1:4173`.
+
+**Developers**
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. The sample campaign **The Broken North** loads with cast, Story Bible cards, a character sheet, and demo narration.
+`npm run dev` also mounts the `/api/library` filesystem bridge.
 
 ```bash
 npm test
 npm run build
-npm run preview
+npm run serve
 ```
 
-Desktop packaging is wired through Tauri v2:
+### Install as a Windows desktop app (PWA)
+
+1. Launch Vespera Quill in Edge or Chrome.
+2. Use the **Install App** button in the top bar when it appears, or the install icon in the address bar.
+3. Vespera Quill opens in a standalone window, like a desktop app.
+
+The same PWA install works on macOS and Linux Chromium browsers.
+
+Desktop packaging is also wired through Tauri v2:
 
 ```bash
 npm run tauri:dev
@@ -32,6 +64,7 @@ Native installers are produced by `.github/workflows/release.yml` on version tag
 
 - **3-zone workspace:** resizable Cast / Story Bible / World Packs dock, center stage, and Character Sheet / Dice / Director / Dials dock.
 - **View modes:** Novel, Visual Novel, and Messenger, switchable from the top bar.
+- **Library:** unlimited Characters, Personas, and Images. Items persist in IndexedDB and, when running locally, in `library/characters/<id>/`, `library/personas/<id>/`, and `library/images/<id>/`.
 - **Themes:** Vespera Midnight, Parchment Chronicle, Cyber Neon, and Velvet Dusk.
 - **AI dials:** pacing, prose richness, GM strictness, drama, reply length, narration vs dialogue, and content boundary (including Mature / Unfiltered).
 - **Power-user drawer:** temperature, top-p, max tokens, context budget, and system prompt override.
@@ -45,6 +78,7 @@ Native installers are produced by `.github/workflows/release.yml` on version tag
 - **Homebrew creator:** custom species, classes, spells, items, and monsters saved to the active world or exported in a World Pack.
 - **World Packs:** browse, activate, export `.vqpack.json`, and import community packs.
 - **In-app search:** Brave or Tavily keys, or a direct JSON / GitHub raw URL.
+- **PWA:** installable on Windows, macOS, and Linux with a service worker and maskable icons.
 
 ## Connector hub
 
@@ -58,18 +92,18 @@ Dual-model routing keeps a fast memory model for Story Bible capture and a prima
 
 ## Marinara Engine and card migration
 
-Use **Import Cards** to bring an existing library across:
+Use **Import Cards** or the Library tab to bring an existing library across:
 
 1. Drop Marinara Engine character or persona files (`.json`, `.marinara`, or PNG with embedded metadata).
 2. Drop standard Character Card V2 / V3 files (`chara` or `ccv3` PNG tEXt chunks, or raw JSON).
 3. Review the field-mapping screen: name, description, personality, backstory, appearance, scenario, greeting, example dialogue, system prompt, and lore/worldbook entries.
 4. Tweak any custom fields, then import the batch.
 
-Embedded lorebooks become Smart-Triggered Story Bible cards. Avatars from PNG cards are preserved as portraits.
+Embedded lorebooks become Smart-Triggered Story Bible cards. Avatars from PNG cards are preserved as portraits. Batch imports write each character or persona into its own Library folder when the local bridge is running.
 
 ## Storage
 
-The web preview persists to IndexedDB, with a localStorage fallback. The storage adapter interface is ready for Tauri SQLite and optional Supabase sync.
+The web preview persists campaign state and Library blobs to IndexedDB, with no 5MB `localStorage` cap for portraits, personas, or high-res images. When launched with `start-windows.bat`, `start.sh`, `npm run dev`, or `npm run serve`, Library creates, imports, edits, and deletes also read and write `library/` folders. If the app is opened as static files, the Library falls back to IndexedDB.
 
 ## SRD attribution
 

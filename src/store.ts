@@ -19,6 +19,7 @@ import { demoReply } from './lib/demoAi'
 import { findDiceExpressions, rollAttack, rollDice } from './lib/dice'
 import { cardToCharacter, loreToCards, type ParsedCard } from './lib/cards'
 import { extractKeywords } from './lib/memory'
+import { listLibrary, saveLibraryItem } from './lib/libraryApi'
 
 interface UiState {
   modal: null | 'connectors' | 'import' | 'packs' | 'homebrew' | 'compendium' | 'settings' | 'search' | 'power'
@@ -33,6 +34,9 @@ type Store = AppSnapshot &
     hydrated: boolean
     hydrate: () => Promise<void>
     persist: () => Promise<void>
+    setStudioView: (view: AppSnapshot['studioView']) => void
+    setLibraryTab: (tab: AppSnapshot['libraryTab']) => void
+    setActivePersona: (id: string, name: string) => void
     setViewMode: (mode: ViewMode) => void
     setTheme: (theme: ThemeId) => void
     setModal: (modal: UiState['modal']) => void
@@ -70,12 +74,12 @@ function snapshotOf(state: Store): AppSnapshot {
   const {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, cards, messages, homebrew,
     viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, sceneTitle, sceneBackdrop, demoMode,
+    autoDirector, personaName, activePersonaId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, cards, messages, homebrew,
     viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, sceneTitle, sceneBackdrop, demoMode,
+    autoDirector, personaName, activePersonaId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
   }
 }
 
@@ -104,17 +108,30 @@ export const useAppStore = create<Store>((set, get) => ({
 
   hydrate: async () => {
     const saved = await loadSnapshot()
-    if (saved) set({ ...saved, hydrated: true })
+    if (saved) set({ ...createSampleSnapshot(), ...saved, hydrated: true })
     else set({ hydrated: true })
     document.documentElement.dataset.theme = get().theme
+    await seedLibraryFromCast()
   },
 
   persist: async () => {
     await saveSnapshot(snapshotOf(get()))
   },
 
+  setStudioView: (studioView) => {
+    set({ studioView })
+    void get().persist()
+  },
+  setLibraryTab: (libraryTab) => {
+    set({ libraryTab, studioView: 'library' })
+    void get().persist()
+  },
+  setActivePersona: (activePersonaId, personaName) => {
+    set({ activePersonaId, personaName })
+    void get().persist()
+  },
   setViewMode: (mode) => {
-    set({ viewMode: mode })
+    set({ viewMode: mode, studioView: 'play' })
     void get().persist()
   },
   setTheme: (theme) => {
@@ -142,7 +159,10 @@ export const useAppStore = create<Store>((set, get) => ({
   cueSpeaker: (id) => set({ activeSpeakerId: id, autoDirector: id ? false : get().autoDirector }),
   setAutoDirector: (autoDirector) => set({ autoDirector, activeSpeakerId: autoDirector ? get().activeSpeakerId : get().activeSpeakerId }),
   updateCharacter: (id, patch) => {
-    set({ characters: get().characters.map((c) => (c.id === id ? { ...c, ...patch } : c)) })
+    const characters = get().characters.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    set({ characters })
+    const updated = characters.find((c) => c.id === id)
+    if (updated) void saveLibraryItem('characters', { id: updated.id, name: updated.name, meta: { ...updated } })
     void get().persist()
   },
   updateCard: (id, patch) => {
@@ -341,15 +361,17 @@ export const useAppStore = create<Store>((set, get) => ({
   },
 
   applyImportedCards: (cards) => {
-    const characters = cards.map((card) => cardToCharacter(card))
+    const characters = cards.filter((card) => card.kind !== 'persona').map((card) => cardToCharacter(card))
+    const personas = cards.filter((card) => card.kind === 'persona')
     const lore = cards.flatMap(loreToCards)
     set({
       characters: [...characters, ...get().characters],
       cards: [...lore, ...get().cards],
       importQueue: [],
       modal: null,
-      toast: `Imported ${characters.length} card${characters.length === 1 ? '' : 's'}.`,
+      toast: `Imported ${cards.length} card${cards.length === 1 ? '' : 's'} into the Library.`,
     })
+    void persistImportedCards(cards, characters, personas)
     void get().persist()
   },
 
@@ -411,5 +433,70 @@ export const useAppStore = create<Store>((set, get) => ({
     document.documentElement.dataset.theme = sample.theme
     set({ ...sample, hydrated: true, modal: null, composer: '', busy: false, importQueue: [], toast: 'Sample campaign restored.' })
     void get().persist()
+    void seedLibraryFromCast()
   },
 }))
+
+async function dataUrlToBlob(dataUrl: string): Promise<Blob | undefined> {
+  if (!dataUrl.startsWith('data:')) return undefined
+  const res = await fetch(dataUrl)
+  return res.blob()
+}
+
+async function seedLibraryFromCast(): Promise<void> {
+  const state = useAppStore.getState()
+  const existingCharacters = new Set((await listLibrary('characters')).map((item) => item.id))
+  for (const character of state.characters) {
+    if (existingCharacters.has(character.id)) continue
+    await saveLibraryItem('characters', {
+      id: character.id,
+      name: character.name,
+      meta: { ...character },
+    })
+  }
+  const existingPersonas = await listLibrary('personas')
+  if (!existingPersonas.length) {
+    await saveLibraryItem('personas', {
+      id: state.activePersonaId || 'persona-wanderer',
+      name: state.personaName || 'Wanderer',
+      meta: {
+        name: state.personaName || 'Wanderer',
+        description: 'A traveler standing before the Ashen Gate.',
+        personality: 'Curious and decisive.',
+      },
+    })
+  }
+}
+
+async function persistImportedCards(
+  cards: ParsedCard[],
+  characters: Character[],
+  personas: ParsedCard[],
+): Promise<void> {
+  for (const character of characters) {
+    const blob = character.portrait ? await dataUrlToBlob(character.portrait) : undefined
+    await saveLibraryItem('characters', {
+      id: character.id,
+      name: character.name,
+      meta: { ...character, portrait: undefined },
+      blob,
+      imageName: blob ? 'portrait.png' : undefined,
+    })
+  }
+  for (const persona of personas) {
+    const blob = persona.avatar ? await dataUrlToBlob(persona.avatar) : undefined
+    await saveLibraryItem('personas', {
+      name: persona.name,
+      meta: {
+        name: persona.name,
+        description: persona.fields.description ?? '',
+        personality: persona.fields.personality ?? '',
+        appearance: persona.fields.appearance ?? '',
+        greeting: persona.greetings[0] ?? '',
+      },
+      blob,
+      imageName: blob ? 'portrait.png' : undefined,
+    })
+  }
+  void cards
+}

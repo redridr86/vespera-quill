@@ -1,4 +1,6 @@
 export type ViewMode = 'novel' | 'visual' | 'messenger'
+export type StudioView = 'play' | 'library'
+export type LibraryTab = 'characters' | 'personas' | 'images'
 export type ThemeId = 'midnight' | 'parchment' | 'cyber' | 'velvet'
 export type RulesetId = 'story-light' | 'dnd-5.2.1' | 'custom'
 export type CardKind = 'character' | 'lore' | 'timeline' | 'quest'
@@ -237,6 +239,9 @@ export interface AppSnapshot {
   activeSpeakerId: string | null
   autoDirector: boolean
   personaName: string
+  activePersonaId: string
+  studioView: StudioView
+  libraryTab: LibraryTab
   sceneTitle: string
   sceneBackdrop: string
   demoMode: boolean

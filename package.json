@@ -1,13 +1,14 @@
 {
   "name": "vespera-quill",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Vespera Quill — The Open, Modular AI Roleplay Studio",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "serve": "node scripts/server.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "tauri": "tauri",
