@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../store'
 import { loadSrdCompendium } from '../lib/srd'
 import { listSrdEntries, searchCatalog, SRD_COLLECTIONS, type SrdCatalogEntry } from '../lib/srdCatalog'
@@ -10,6 +10,10 @@ import { findDiceExpressions } from '../lib/dice'
 import { ZoomableImage } from './Lightbox'
 import { ImageSizeSelector } from './ImageSizeSelector'
 import { buildVisualPrompt, fetchVisualSearch, visualNotesFromEntry, visualSearchQuery, type WebSearchResult } from '../lib/webSearch'
+import { SEARCH_ENGINES, lilRequestBrief, searchEngineUrl } from '../lib/searchEngines'
+import { thumbnailUrlFor } from '../lib/compendiumArt'
+import { completeChat } from '../lib/ai'
+import { proxyFetch } from '../lib/http'
 
 const STYLE_CHIPS = ['Monster Portrait', 'Action Scene', 'Tactical Token', 'Item Plate', 'Anime/NovelAI', 'Dark Fantasy Oil']
 
@@ -25,6 +29,8 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const setCompendiumDock = useAppStore((s) => s.setCompendiumDock)
   const fullView = useAppStore((s) => s.compendiumFullView)
   const setCompendiumFullView = useAppStore((s) => s.setCompendiumFullView)
+  const searchSettings = useAppStore((s) => s.compendiumSearch)
+  const setCompendiumSearch = useAppStore((s) => s.setCompendiumSearch)
   const [collection, setCollection] = useState<SrdCollection>('monsters')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<SrdCatalogEntry | null>(null)
@@ -36,6 +42,10 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const [web, setWeb] = useState<WebSearchResult | null>(null)
   const [artWidth, setArtWidth] = useState(832)
   const [artHeight, setArtHeight] = useState(1216)
+  const [lilOpen, setLilOpen] = useState(false)
+  const [lilPaste, setLilPaste] = useState('')
+  const [lilBusy, setLilBusy] = useState(false)
+  const [lilStatus, setLilStatus] = useState('')
 
   const entries = query.trim() ? searchCatalog(query, overrides, 60) : listSrdEntries(collection, overrides)
   const current = selected
@@ -53,7 +63,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
     if (!current) return
     setSearchBusy(true)
     try {
-      const result = await fetchVisualSearch(visualSearchQuery(current.name, current.collection), current.name)
+      const result = await fetchVisualSearch(visualSearchQuery(current.name, current.collection), current.name, searchSettings)
       if (!result.hits.length || result.offline || result.visualNotes.length < 80) {
         result.visualNotes = visualNotesFromEntry(current)
       }
@@ -69,15 +79,118 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
     setPrompt(buildVisualPrompt({ name: current.name, collection: current.collection, style, visualNotes: notes }))
   }
 
-  async function generateArt() {
+  useEffect(() => {
+    if (!artKey) return
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/compendium/incoming-prompt/${encodeURIComponent(artKey)}?consume=1`)
+        if (!res.ok) return
+        const data = await res.json() as { prompt?: string }
+        if (data.prompt) {
+          setPrompt(data.prompt)
+          setLilPaste(data.prompt)
+          setLilStatus('Lil prompt applied from the local bridge.')
+        }
+      } catch {
+        // Bridge is optional.
+      }
+    }
+    void poll()
+    const id = window.setInterval(() => void poll(), 2000)
+    return () => window.clearInterval(id)
+  }, [artKey])
+
+  function lilBrief() {
+    if (!current) return ''
+    return lilRequestBrief({
+      name: current.name,
+      category: current.collection,
+      style,
+      width: artWidth,
+      height: artHeight,
+      summary: visualNotesFromEntry(current),
+    })
+  }
+
+  async function copyLilRequest() {
+    await navigator.clipboard.writeText(lilBrief())
+    setLilStatus('Copied a compact brief for Lil.')
+  }
+
+  function applyLilPrompt(next = lilPaste) {
+    const cleaned = next.trim()
+    if (!cleaned) return
+    setPrompt(cleaned)
+    setLilStatus('Applied Lil’s prompt to image gen.')
+  }
+
+  async function applyAndGenerate() {
+    const cleaned = lilPaste.trim()
+    if (cleaned) setPrompt(cleaned)
+    await generateArt(cleaned || prompt)
+  }
+
+  async function sendLilBridge() {
+    if (!current) return
+    setLilBusy(true)
+    setLilStatus('Asking Lil…')
+    try {
+      const payload = {
+        entryId: artKey,
+        entryName: current.name,
+        category: current.collection,
+        summary: visualNotesFromEntry(current),
+        style,
+        searchEngine: searchSettings.engine,
+        size: { width: artWidth, height: artHeight },
+      }
+      if (searchSettings.lilWebhookUrl.trim()) {
+        const res = await proxyFetch(searchSettings.lilWebhookUrl.trim(), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        const text = await res.text()
+        let promptText = text
+        try {
+          const json = JSON.parse(text) as { prompt?: string; text?: string }
+          promptText = json.prompt || json.text || text
+        } catch { /* plain text reply */ }
+        applyLilPrompt(promptText)
+        return
+      }
+      if (searchSettings.lilUseTextConnector) {
+        const connector = useAppStore.getState().connectors.find((item) => item.kind === 'text')
+        if (!connector) throw new Error('No text connector is available.')
+        const reply = await completeChat({
+          connector,
+          system: 'Return only one clean image-generation prompt. No commentary.',
+          messages: [{ role: 'user', content: lilBrief() }],
+          temperature: 0.7,
+          topP: 0.9,
+          maxTokens: 300,
+        })
+        applyLilPrompt(reply)
+        return
+      }
+      setLilStatus('Copy the brief to Lil, or set a webhook / text connector in Settings.')
+    } catch (error) {
+      setLilStatus(error instanceof Error ? error.message : 'Lil bridge failed.')
+    } finally {
+      setLilBusy(false)
+    }
+  }
+
+  async function generateArt(promptOverride?: string) {
     if (!current) return
     const connector = useAppStore.getState().connectors.find((item) => item.kind === 'image')
     if (!connector) return
     setBusy(true)
     try {
       const settings = ensureImageSettings(connector)
+      const usedPrompt = promptOverride ?? prompt
       const result = await generateImage({
-        prompt: `${prompt}, ${style}`,
+        prompt: `${usedPrompt}, ${style}`,
         negative: settings.negativePrefix,
         connector,
         characterCount: 1,
@@ -85,7 +198,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
         height: artHeight,
       })
       const saved = await saveGeneratedImage(result, `${current.name} art`, prompt)
-      useAppStore.getState().saveCompendiumArt(artKey, { id: saved.id, url: result.dataUrl || saved.url, prompt, createdAt: Date.now() })
+      useAppStore.getState().saveCompendiumArt(artKey, { id: saved.id, url: result.dataUrl || saved.url, prompt: usedPrompt, createdAt: Date.now() })
     } finally {
       setBusy(false)
     }
@@ -118,12 +231,17 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
       </div>
       <div className="compendium-layout">
         <div className="compendium-cards">
-          {entries.map((entry) => (
-            <button key={`${entry.collection}-${entry.id}`} className={`compendium-card ${current?.id === entry.id ? 'active' : ''}`} onClick={() => open(entry)}>
-              <ArtPlate title={entry.name} kind={entry.collection} enlarge={false} subtitle={String(entry.cr ? `CR ${entry.cr}` : entry.school ?? entry.rarity ?? entry.collection)} />
-              <b>{entry.name}</b>
-            </button>
-          ))}
+          {entries.map((entry) => {
+            const thumb = thumbnailUrlFor(art[`${entry.collection}:${entry.id}`])
+            return (
+              <button key={`${entry.collection}-${entry.id}`} className={`compendium-card ${current?.id === entry.id ? 'active' : ''}`} onClick={() => open(entry)}>
+                {thumb
+                  ? <img className="compendium-thumb" src={thumb} alt="" />
+                  : <ArtPlate title={entry.name} kind={entry.collection} enlarge={false} subtitle={String(entry.cr ? `CR ${entry.cr}` : entry.school ?? entry.rarity ?? entry.collection)} />}
+                <b>{entry.name}</b>
+              </button>
+            )
+          })}
         </div>
         <div className="widget compendium-detail">
           {current ? (
@@ -132,18 +250,52 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
               <div className="toolbar" style={{ alignItems: 'center' }}>
                 <h3 style={{ margin: 0 }}>{current.name}</h3>
                 <button className="chip" disabled={searchBusy} onClick={() => void searchWeb()}>{searchBusy ? 'Searching…' : 'Search Web'}</button>
+                <select className="chip" value={searchSettings.engine} onChange={(e) => setCompendiumSearch({ engine: e.target.value as typeof searchSettings.engine })} title="Search engine">
+                  {SEARCH_ENGINES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+                <button className="chip" onClick={() => setLilOpen((value) => !value)}>Send to Lil</button>
               </div>
               {web && (
                 <div className="web-search-panel">
-                  <b>Visual reference notes</b>
+                  <div className="toolbar">
+                    <b>Visual reference notes</b>
+                    <label className="small">Search engine
+                      <select value={searchSettings.engine} onChange={(e) => setCompendiumSearch({ engine: e.target.value as typeof searchSettings.engine })}>
+                        {SEARCH_ENGINES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                  {searchSettings.engine === 'custom' && (
+                    <label className="field">Custom URL template
+                      <input value={searchSettings.customUrl} onChange={(e) => setCompendiumSearch({ customUrl: e.target.value })} placeholder="https://example.com/search?q={query}" />
+                    </label>
+                  )}
                   <p className="small">{web.visualNotes || 'No summary came back. Open the web search to browse reference art.'}</p>
                   {web.hits.slice(0, 3).map((hit) => (
                     <div key={hit.url + hit.title} className="small muted">{hit.source}: {hit.title}</div>
                   ))}
                   <div className="toolbar">
                     <button className="gold-btn" onClick={useVisualPrompt}>Use as Image Prompt</button>
-                    <a className="chip" href={web.fallbackUrl} target="_blank" rel="noreferrer">Open web search</a>
+                    <a className="chip" href={web.fallbackUrl || searchEngineUrl(`${current.name} fantasy art reference`, searchSettings)} target="_blank" rel="noreferrer">Open in Browser</a>
                   </div>
+                </div>
+              )}
+              {lilOpen && (
+                <div className="lil-panel">
+                  <b>Send to Lil</b>
+                  <p className="small muted">Copy a compact brief, paste Lil’s prompt back, or use the optional webhook / text connector bridge.</p>
+                  <div className="toolbar">
+                    <button className="gold-btn" onClick={() => void copyLilRequest()}>Copy Request for Lil</button>
+                    <button className="chip" disabled={lilBusy} onClick={() => void sendLilBridge()}>{lilBusy ? 'Waiting…' : 'Auto-roundtrip'}</button>
+                  </div>
+                  <label className="field">Paste Lil's Prompt
+                    <textarea rows={3} value={lilPaste} onChange={(e) => setLilPaste(e.target.value)} placeholder="Paste the prompt Lil sent back…" />
+                  </label>
+                  <div className="toolbar">
+                    <button className="chip" onClick={() => applyLilPrompt()}>Apply to Image Gen</button>
+                    <button className="violet-btn" disabled={busy} onClick={() => void applyAndGenerate()}>Apply & Generate</button>
+                  </div>
+                  {lilStatus && <div className="small muted">{lilStatus}</div>}
                 </div>
               )}
               <LinkedText text={current.description ?? ''} glossary={data.glossary} conditions={data.conditions} onHover={setHover} />
@@ -164,6 +316,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
                 <div className="toolbar">
                   <b>Art prompt</b>
                   <button className="chip" disabled={searchBusy} onClick={() => void searchWeb()}>{searchBusy ? 'Searching…' : 'Search Web'}</button>
+                  <button className="chip" onClick={() => setLilOpen(true)}>Send to Lil</button>
                 </div>
                 <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
                 <div className="pill-row">{STYLE_CHIPS.map((chip) => <button key={chip} className={`chip ${style === chip ? 'active' : ''}`} onClick={() => { setStyle(chip); setPrompt(artPrompt(current, chip)) }}>{chip}</button>)}</div>

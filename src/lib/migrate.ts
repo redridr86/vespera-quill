@@ -107,6 +107,12 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     compendiumArt: saved.compendiumArt ?? {},
     compendiumDockOpen: Boolean(saved.compendiumDockOpen),
     compendiumDockWidth: saved.compendiumDockWidth ?? 560,
+    compendiumSearch: {
+      engine: saved.compendiumSearch?.engine ?? 'google',
+      customUrl: saved.compendiumSearch?.customUrl ?? 'https://www.google.com/search?q={query}',
+      lilWebhookUrl: saved.compendiumSearch?.lilWebhookUrl ?? '',
+      lilUseTextConnector: Boolean(saved.compendiumSearch?.lilUseTextConnector),
+    },
     homebrew: saved.homebrew ?? [],
     layout,
     personaName: personas.find((persona) => persona.id === (saved.activePersonaId ?? active.personaId))?.name ?? personas[0].name,

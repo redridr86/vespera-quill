@@ -1024,9 +1024,42 @@ function SettingsModal() {
       {presets.map((preset) => (
         <button key={preset.id} className="list-card" onClick={() => applyPreset(preset.id)}>{preset.name} · {preset.viewMode} · {preset.theme}</button>
       ))}
+      <CompendiumSearchSettings />
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
       <InstallSettings />
       <p className="small muted" style={{ marginTop: 16 }}>Vespera Quill v{APP_VERSION}</p>
+    </>
+  )
+}
+
+function CompendiumSearchSettings() {
+  const settings = useAppStore((s) => s.compendiumSearch)
+  const setCompendiumSearch = useAppStore((s) => s.setCompendiumSearch)
+  return (
+    <>
+      <div className="section-label">Compendium web search</div>
+      <label className="field">Search engine
+        <select value={settings.engine} onChange={(e) => setCompendiumSearch({ engine: e.target.value as typeof settings.engine })}>
+          <option value="google">Google</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+          <option value="brave">Brave</option>
+          <option value="kagi">Kagi</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      {settings.engine === 'custom' && (
+        <label className="field">Custom search URL
+          <input value={settings.customUrl} onChange={(e) => setCompendiumSearch({ customUrl: e.target.value })} placeholder="https://example.com/search?q={query}" />
+        </label>
+      )}
+      <label className="field">Lil / Assistant webhook URL
+        <input value={settings.lilWebhookUrl} onChange={(e) => setCompendiumSearch({ lilWebhookUrl: e.target.value })} placeholder="https://example.com/lil-prompt" />
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={settings.lilUseTextConnector} onChange={(e) => setCompendiumSearch({ lilUseTextConnector: e.target.checked })} />
+        Use the active Text AI connector for Lil auto-roundtrip
+      </label>
     </>
   )
 }

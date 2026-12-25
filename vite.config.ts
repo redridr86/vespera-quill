@@ -7,6 +7,7 @@ import { handleLibraryRequest } from './scripts/library-fs.mjs'
 import { handleProxyRequest } from './scripts/proxy.mjs'
 import { handleLogErrorRequest } from './scripts/log-error.mjs'
 import { handleWebSearchRequest } from './scripts/web-search.mjs'
+import { handleCompendiumPromptRequest } from './scripts/compendium-prompt.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
@@ -22,6 +23,10 @@ function libraryBridgePlugin(): Plugin {
       }
       if (url.startsWith('/api/web-search')) {
         void handleWebSearchRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/compendium/incoming-prompt')) {
+        void handleCompendiumPromptRequest(req, res)
         return
       }
       if (url.startsWith('/api/proxy')) {

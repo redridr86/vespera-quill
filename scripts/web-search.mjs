@@ -1,4 +1,5 @@
 import { printErrorBlock } from './error-log.mjs'
+import { normalizeEngine, searchEngineUrl } from './search-engines.mjs'
 
 function sendJson(res, status, body) {
   res.statusCode = status
@@ -13,8 +14,8 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
 
-function fallbackUrl(query) {
-  return `https://duckduckgo.com/?q=${encodeURIComponent(query)}`
+function fallbackUrl(query, engine = 'google', customUrl = '') {
+  return searchEngineUrl(query, engine, customUrl)
 }
 
 async function fetchJson(url) {
@@ -23,23 +24,47 @@ async function fetchJson(url) {
   return res.json()
 }
 
-export async function searchVisualReferences(query, name = '') {
+async function scrapeEngineSnippets(query, engine, customUrl) {
+  const hits = []
+  try {
+    const url = searchEngineUrl(query, engine, customUrl)
+    const res = await fetch(url, { headers: { Accept: 'text/html', 'User-Agent': 'VesperaQuill/0.0.2' } })
+    if (!res.ok) return hits
+    const html = await res.text()
+    const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    if (text.length > 80 && !/unusual traffic|captcha|enable javascript|not redirected|please click here|trouble accessing/i.test(text)) {
+      hits.push({
+        title: `${normalizeEngine(engine)} results`,
+        snippet: text.slice(0, 420),
+        url,
+        source: normalizeEngine(engine),
+      })
+    }
+  } catch (error) {
+    printErrorBlock({ source: 'web-search', message: error instanceof Error ? error.message : 'Search engine scrape failed' })
+  }
+  return hits
+}
+
+export async function searchVisualReferences(query, name = '', engine = 'google', customUrl = '') {
   const hits = []
   const wikiTitle = (name || query).trim()
   const ddgQuery = name ? `${name} Dungeons and Dragons` : query
+  const chosen = normalizeEngine(engine)
+  hits.push(...await scrapeEngineSnippets(name ? `${name} fantasy art` : query, chosen, customUrl))
   try {
     const ddg = await fetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(ddgQuery)}&format=json&no_html=1&skip_disambig=1`)
     if (ddg.AbstractText) {
       hits.push({
         title: ddg.Heading || query,
         snippet: ddg.AbstractText,
-        url: ddg.AbstractURL || fallbackUrl(query),
+        url: ddg.AbstractURL || fallbackUrl(query, chosen, customUrl),
         source: 'DuckDuckGo',
       })
     }
     for (const topic of ddg.RelatedTopics ?? []) {
       if (topic.Text && hits.length < 5) {
-        hits.push({ title: topic.Text.split(' - ')[0], snippet: topic.Text, url: topic.FirstURL || fallbackUrl(query), source: 'DuckDuckGo' })
+        hits.push({ title: topic.Text.split(' - ')[0], snippet: topic.Text, url: topic.FirstURL || fallbackUrl(query, chosen, customUrl), source: 'DuckDuckGo' })
       }
     }
   } catch (error) {
@@ -93,7 +118,8 @@ export async function searchVisualReferences(query, name = '') {
     query,
     hits: hits.slice(0, 6),
     visualNotes: visualNotes || `${query} fantasy illustration reference, distinctive silhouette, colors, gear, and atmosphere.`,
-    fallbackUrl: fallbackUrl(`${query} fantasy art reference`),
+    fallbackUrl: fallbackUrl(`${query} fantasy art reference`, chosen, customUrl),
+    engine: chosen,
     offline: hits.length === 0,
   }
 }
@@ -109,11 +135,17 @@ export async function handleWebSearchRequest(req, res) {
     const name = req.method === 'GET'
       ? String(url.searchParams.get('name') || '')
       : String(body.name || '')
+    const engine = req.method === 'GET'
+      ? String(url.searchParams.get('engine') || 'google')
+      : String(body.engine || 'google')
+    const customUrl = req.method === 'GET'
+      ? String(url.searchParams.get('customUrl') || '')
+      : String(body.customUrl || '')
     if (!query.trim()) {
       sendJson(res, 400, { error: 'Missing search query' })
       return true
     }
-    sendJson(res, 200, await searchVisualReferences(query.trim(), name.trim()))
+    sendJson(res, 200, await searchVisualReferences(query.trim(), name.trim(), engine, customUrl))
     return true
   } catch (error) {
     printErrorBlock({
@@ -125,7 +157,8 @@ export async function handleWebSearchRequest(req, res) {
       query: '',
       hits: [],
       visualNotes: '',
-      fallbackUrl: fallbackUrl('fantasy art reference'),
+      fallbackUrl: fallbackUrl('fantasy art reference', 'google'),
+      engine: 'google',
       offline: true,
     })
     return true

@@ -10,11 +10,14 @@ export interface WebSearchResult {
   hits: WebSearchHit[]
   visualNotes: string
   fallbackUrl: string
+  engine?: string
   offline?: boolean
 }
 
-export function fallbackSearchUrl(query: string): string {
-  return `https://duckduckgo.com/?q=${encodeURIComponent(query)}`
+import { searchEngineUrl, type SearchEngineSettings } from './searchEngines'
+
+export function fallbackSearchUrl(query: string, settings?: Partial<SearchEngineSettings>): string {
+  return searchEngineUrl(query, settings)
 }
 
 export function stripStatBlock(text: string): string {
@@ -79,9 +82,11 @@ export function visualSearchQuery(name: string, collection?: string): string {
   return `${name} Dungeons and Dragons ${collection ?? ''} appearance visual description`.replace(/\s+/g, ' ').trim()
 }
 
-export async function fetchVisualSearch(query: string, name = ''): Promise<WebSearchResult> {
+export async function fetchVisualSearch(query: string, name = '', settings?: Partial<SearchEngineSettings>): Promise<WebSearchResult> {
   try {
-    const res = await fetch(`/api/web-search?q=${encodeURIComponent(query)}&name=${encodeURIComponent(name)}`)
+    const engine = settings?.engine ?? 'google'
+    const customUrl = settings?.customUrl ?? ''
+    const res = await fetch(`/api/web-search?q=${encodeURIComponent(query)}&name=${encodeURIComponent(name)}&engine=${encodeURIComponent(engine)}&customUrl=${encodeURIComponent(customUrl)}`)
     if (!res.ok) throw new Error(`Web search HTTP ${res.status}`)
     return await res.json() as WebSearchResult
   } catch {
@@ -89,7 +94,8 @@ export async function fetchVisualSearch(query: string, name = ''): Promise<WebSe
       query,
       hits: [],
       visualNotes: '',
-      fallbackUrl: fallbackSearchUrl(`${query} fantasy art reference`),
+      fallbackUrl: fallbackSearchUrl(`${query} fantasy art reference`, settings),
+      engine: settings?.engine ?? 'google',
       offline: true,
     }
   }

@@ -21,6 +21,7 @@ describe('web search visual prompt helper', () => {
   it('summarizes hits and builds a fallback search URL', () => {
     expect(visualSearchQuery('Fireball', 'spells')).toContain('Fireball')
     expect(summarizeVisualNotes([{ title: 'Fireball', snippet: 'A bright streak flashes.', url: 'https://example.test', source: 'Wikipedia' }], 'fallback')).toContain('bright streak')
-    expect(fallbackSearchUrl('Aboleth art')).toContain('duckduckgo.com')
+    expect(fallbackSearchUrl('Aboleth art')).toContain('google.com')
+    expect(fallbackSearchUrl('Aboleth art', { engine: 'duckduckgo' })).toContain('duckduckgo.com')
   })
 })

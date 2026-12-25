@@ -7,6 +7,7 @@ import { ensureLibraryDirs, handleLibraryRequest } from './library-fs.mjs'
 import { handleProxyRequest } from './proxy.mjs'
 import { handleLogErrorRequest } from './log-error.mjs'
 import { handleWebSearchRequest } from './web-search.mjs'
+import { handleCompendiumPromptRequest } from './compendium-prompt.mjs'
 import { printErrorBlock } from './error-log.mjs'
 import { seedDemoLibrary } from './seed-library.mjs'
 
@@ -80,6 +81,7 @@ const server = createServer(async (req, res) => {
   try {
     if (await handleLogErrorRequest(req, res)) return
     if (await handleWebSearchRequest(req, res)) return
+    if (await handleCompendiumPromptRequest(req, res)) return
     if (await handleProxyRequest(req, res)) return
     if (await handleLibraryRequest(req, res, appRoot)) return
     await serveStatic(req, res)

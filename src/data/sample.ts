@@ -438,6 +438,12 @@ export function createSampleSnapshot(): AppSnapshot {
     compendiumArt: {},
     compendiumDockOpen: false,
     compendiumDockWidth: 560,
+    compendiumSearch: {
+      engine: 'google',
+      customUrl: 'https://www.google.com/search?q={query}',
+      lilWebhookUrl: '',
+      lilUseTextConnector: false,
+    },
     viewMode: 'novel',
     theme: 'midnight',
     layout: {

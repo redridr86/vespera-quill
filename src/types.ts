@@ -210,7 +210,17 @@ export interface CompendiumArtImage {
 export interface CompendiumArtRecord {
   key: string
   coverId?: string
+  thumbnailId?: string
   images: CompendiumArtImage[]
+}
+
+export type SearchEngineId = 'google' | 'duckduckgo' | 'bing' | 'brave' | 'kagi' | 'custom'
+
+export interface CompendiumSearchSettings {
+  engine: SearchEngineId
+  customUrl: string
+  lilWebhookUrl: string
+  lilUseTextConnector: boolean
 }
 
 export interface SecretFact {
@@ -438,6 +448,7 @@ export interface AppSnapshot {
   compendiumArt: Record<string, CompendiumArtRecord>
   compendiumDockOpen: boolean
   compendiumDockWidth: number
+  compendiumSearch: CompendiumSearchSettings
   viewMode: ViewMode
   theme: ThemeId
   layout: LayoutState
