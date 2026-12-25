@@ -19,6 +19,7 @@ import { ImageGenModal } from './ui/ImageGenModal'
 import { FiveESheetEditor } from './ui/FiveESheet'
 import { chatModeLabel } from './lib/chats'
 import { fetchPackUrl, searchWeb } from './lib/ai'
+import { ZoomableImage } from './ui/Lightbox'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -37,8 +38,6 @@ export default function App() {
   const combat = useAppStore((s) => s.combat)
   const studioView = useAppStore((s) => s.studioView)
   const editingCard = useAppStore((s) => s.editingCard)
-  const dockOpen = useAppStore((s) => s.compendiumDockOpen)
-  const dockWidth = useAppStore((s) => s.compendiumDockWidth)
   const setCompendiumDock = useAppStore((s) => s.setCompendiumDock)
 
   useEffect(() => {
@@ -85,9 +84,10 @@ export default function App() {
 
   if (editingCard) {
     return (
-      <div className="app-shell">
-        <MarinaraCard />
-        {dockOpen && <aside className="compendium-side" style={{ width: dockWidth }}><CompendiumDock docked /></aside>}
+      <div className="app-shell card-mode">
+        <CompendiumSplit>
+          <MarinaraCard />
+        </CompendiumSplit>
         {toast && <div className="toast">{toast}</div>}
       </div>
     )
@@ -99,23 +99,73 @@ export default function App() {
   return (
     <div className="app-shell">
       <TopBar />
-      <div
-        className={`workspace ${layout.leftCollapsed ? 'left-collapsed' : ''} ${layout.rightCollapsed ? 'right-collapsed' : ''}`}
-        style={{ gridTemplateColumns: `${left}px ${layout.leftCollapsed ? 0 : 6}px 1fr ${layout.rightCollapsed ? 0 : 6}px ${right}px` }}
-      >
-        <LeftDock hidden={layout.leftCollapsed} />
-        <ResizeHandle side="left" hidden={layout.leftCollapsed} />
-        <main className="stage">
-          {combat.active && studioView === 'play' && <CombatBar />}
-          <Stage />
-        </main>
-        <ResizeHandle side="right" hidden={layout.rightCollapsed} />
-        <RightDock hidden={layout.rightCollapsed} />
-      </div>
-      {dockOpen && <aside className="compendium-side" style={{ width: dockWidth }}><CompendiumDock docked /></aside>}
+      <CompendiumSplit>
+        <div
+          className={`workspace ${layout.leftCollapsed ? 'left-collapsed' : ''} ${layout.rightCollapsed ? 'right-collapsed' : ''}`}
+          style={{ gridTemplateColumns: `${left}px ${layout.leftCollapsed ? 0 : 6}px 1fr ${layout.rightCollapsed ? 0 : 6}px ${right}px` }}
+        >
+          <LeftDock hidden={layout.leftCollapsed} />
+          <ResizeHandle side="left" hidden={layout.leftCollapsed} />
+          <main className="stage">
+            {combat.active && studioView === 'play' && <CombatBar />}
+            <Stage />
+          </main>
+          <ResizeHandle side="right" hidden={layout.rightCollapsed} />
+          <RightDock hidden={layout.rightCollapsed} />
+        </div>
+      </CompendiumSplit>
       <Modals />
       {toast && <div className="toast">{toast}</div>}
     </div>
+  )
+}
+
+function CompendiumSplit({ children }: { children: ReactNode }) {
+  const dockOpen = useAppStore((s) => s.compendiumDockOpen)
+  const dockWidth = useAppStore((s) => s.compendiumDockWidth)
+  const fullView = useAppStore((s) => s.compendiumFullView)
+  const split = dockOpen && !fullView
+  return (
+    <div
+      className={`compendium-split ${split ? 'open' : ''}`}
+      style={split ? { gridTemplateColumns: `minmax(0, 1fr) 6px ${dockWidth}px` } : undefined}
+    >
+      <div className="compendium-split-main">{children}</div>
+      {split && <CompendiumResizeHandle />}
+      {split && (
+        <aside className="compendium-side" style={{ width: dockWidth }}>
+          <CompendiumDock docked />
+        </aside>
+      )}
+      {dockOpen && fullView && (
+        <aside className="compendium-side full">
+          <CompendiumDock docked />
+        </aside>
+      )}
+    </div>
+  )
+}
+
+function CompendiumResizeHandle() {
+  const width = useAppStore((s) => s.compendiumDockWidth)
+  const setCompendiumDockWidth = useAppStore((s) => s.setCompendiumDockWidth)
+  return (
+    <div
+      className="resize compendium-handle"
+      title="Drag to resize Compendium"
+      onMouseDown={(event) => {
+        const startX = event.clientX
+        const start = width
+        const move = (ev: MouseEvent) => setCompendiumDockWidth(start + (startX - ev.clientX))
+        const up = () => {
+          window.removeEventListener('mousemove', move)
+          window.removeEventListener('mouseup', up)
+          void useAppStore.getState().persist()
+        }
+        window.addEventListener('mousemove', move)
+        window.addEventListener('mouseup', up)
+      }}
+    />
   )
 }
 
@@ -138,7 +188,7 @@ function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <img src="./assets/vespera-quill-icon.jpg" alt="Vespera Quill" />
+        <ZoomableImage src="./assets/vespera-quill-icon.jpg" alt="Vespera Quill" title="Vespera Quill" />
         <div>
           <strong>Vespera Quill</strong>
           <span>Open, Modular AI Roleplay Studio · v{APP_VERSION}</span>
@@ -424,7 +474,7 @@ function useStickToBottom(dep: number) {
 
 function MessageImage({ url }: { url?: string }) {
   if (!url) return null
-  return <img className="chat-image" src={url} alt="Generated illustration" />
+  return <ZoomableImage className="chat-image" src={url} alt="Generated illustration" title="Generated illustration" />
 }
 
 function MessageActions({ messageId }: { messageId: string }) {
@@ -484,9 +534,10 @@ function VisualStage() {
     : undefined
   return (
     <div className="visual-stage" style={backdrop ? { backgroundImage: `url(${backdrop})`, backgroundSize: 'cover' } : undefined}>
+      {backdrop && <ZoomableImage className="vn-backdrop-hit" src={backdrop} alt="Scene backdrop" title="Scene backdrop" />}
       {!backdrop && <div className="moon-city" />}
       <div className="portrait-frame" style={{ ['--hue' as string]: speaker?.avatarHue ?? 260 }}>
-        {chat?.portraitUrl ? <img src={chat.portraitUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 24 }} /> : (
+        {chat?.portraitUrl ? <ZoomableImage src={chat.portraitUrl} alt="" title={speaker?.name ?? 'Portrait'} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 24 }} /> : (
           <div style={{ textAlign: 'center' }}>
             <div className="avatar" style={{ width: 84, height: 84, margin: '0 auto 8px', ['--hue' as string]: speaker?.avatarHue ?? 260 }}>{speaker?.name[0]}</div>
             <b>{speaker?.name}</b>
@@ -786,6 +837,7 @@ function DialsPanel() {
 function Modals() {
   const modal = useAppStore((s) => s.modal)
   const setModal = useAppStore((s) => s.setModal)
+  const fullView = useAppStore((s) => s.compendiumFullView)
   useEffect(() => {
     if (!modal) return
     const onKey = (event: KeyboardEvent) => {
@@ -798,7 +850,7 @@ function Modals() {
   const wide = modal === 'connectors' || modal === 'compendium' || modal === 'card'
   return (
     <div className="modal-backdrop" onClick={() => setModal(null)}>
-      <div className={`modal ${wide ? 'wide' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`modal ${wide ? 'wide' : ''} ${modal === 'compendium' && fullView ? 'full-view' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="toolbar" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
           <b style={{ fontFamily: 'var(--display)' }}>{modalTitle(modal)}</b>
           <button className="icon-btn" onClick={() => setModal(null)}><X size={16} /></button>

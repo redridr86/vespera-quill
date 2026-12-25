@@ -22,7 +22,7 @@ export function novelAiModelFamily(model: string): 'v3' | 'v4' | 'v45' | 'v5' {
 
 export function snapDimension(value: number, fallback: number): number {
   const raw = Number.isFinite(value) && value > 0 ? value : fallback
-  return Math.max(64, Math.round(raw / 64) * 64)
+  return Math.min(1440, Math.max(64, Math.round(raw / 64) * 64))
 }
 
 export function paramsVersionFor(model: string): number {

@@ -16,6 +16,8 @@ import {
   UC_PRESETS,
 } from '../lib/imageSettings'
 import { testImageConnector } from '../lib/imageGen'
+import { ImageSizeSelector } from './ImageSizeSelector'
+import { ZoomableImage } from './Lightbox'
 
 export function ConnectorsModal() {
   const connectors = useAppStore((s) => s.connectors)
@@ -222,6 +224,7 @@ function ImageConnectorEditor({
               </select>
             </label>
           </div>
+          <ImageSizeSelector width={settings.width} height={settings.height} onChange={({ width, height }) => patchImage({ width, height })} />
           <label className="check-row"><input type="checkbox" checked={settings.chooseResolutionFromCharacterCount} onChange={(e) => patchImage({ chooseResolutionFromCharacterCount: e.target.checked })} /> Choose resolution from character count
             <div className="small muted">Uses portrait for one subject, square for two, and landscape for three or more. Free-form prompts without a detectable count keep the requested size.</div>
           </label>
@@ -233,7 +236,7 @@ function ImageConnectorEditor({
           </label>
           <div className="section-label">NovelAI style plate</div>
           <div className="small muted">A persistent style-only reference applied first to every V4.5 and V5 generation, including scenes without characters.</div>
-          {settings.stylePlate ? <img className="style-plate" src={settings.stylePlate} alt="Style plate" /> : <div className="empty-note">No style plate uploaded.</div>}
+          {settings.stylePlate ? <ZoomableImage className="style-plate" src={settings.stylePlate} alt="Style plate" title="Style plate" /> : <div className="empty-note">No style plate uploaded.</div>}
           <div className="toolbar">
             <label className="chip">Replace
               <input type="file" accept="image/*" hidden onChange={(e) => {
@@ -265,7 +268,7 @@ function ImageConnectorEditor({
             }).catch((error: unknown) => onStatus(error instanceof Error ? error.message : 'Test failed'))
           }}>Test image</button>
           {status && <div className="small muted" style={{ marginTop: 6 }}>{status}</div>}
-          {preview && <img className="library-hero" src={preview} alt="Test generation" />}
+          {preview && <ZoomableImage className="library-hero" src={preview} alt="Test generation" title="Test generation" />}
         </div>
       </div>
       <div className="toolbar" style={{ justifyContent: 'flex-end', marginTop: 12 }}>

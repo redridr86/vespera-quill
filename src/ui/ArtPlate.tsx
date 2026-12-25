@@ -1,16 +1,38 @@
+import { useRef } from 'react'
+import { useLightbox } from './Lightbox'
+
 export function ArtPlate({
   title,
   kind,
   subtitle,
+  enlarge = true,
 }: {
   title: string
   kind: string
   subtitle?: string
+  enlarge?: boolean
 }) {
   const hue = hashHue(`${kind}:${title}`)
   const hue2 = (hue + 42) % 360
+  const ref = useRef<SVGSVGElement>(null)
+  const lightbox = useLightbox()
   return (
-    <svg className="art-plate" viewBox="0 0 320 180" role="img" aria-label={`${title} illustration`}>
+    <svg
+      ref={ref}
+      className="art-plate"
+      viewBox="0 0 320 180"
+      role="img"
+      aria-label={`${title} illustration`}
+      style={{ cursor: enlarge ? 'zoom-in' : undefined }}
+      onClick={(event) => {
+        if (!enlarge) return
+        event.stopPropagation()
+        const svg = ref.current
+        if (!svg) return
+        const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' })
+        lightbox.open({ src: URL.createObjectURL(blob), title, caption: subtitle })
+      }}
+    >
       <defs>
         <linearGradient id={`g-${hue}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={`hsl(${hue} 42% 16%)`} />

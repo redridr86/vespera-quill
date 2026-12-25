@@ -1,5 +1,6 @@
 import type { Character, ChatMessage, ConnectorConfig, ImageGenSettings, Persona } from '../types'
 import { ensureImageSettings, parseCustomParameters, resolutionForCharacterCount } from './imageSettings'
+import { normalizeImageSize } from './imageSize'
 import { saveLibraryItem } from './libraryApi'
 import { buildNovelAiPayload, unzipFirstImage } from './novelai'
 import { proxyFetch, readErrorDetail } from './http'
@@ -11,6 +12,8 @@ export interface ImageGenRequest {
   connector: ConnectorConfig
   characterCount?: number
   forceMock?: boolean
+  width?: number
+  height?: number
 }
 
 export interface ImageGenResult {
@@ -96,13 +99,17 @@ function seedValue(settings: ImageGenSettings): number {
   return buf[0] % 1_000_000_000
 }
 
-function resolvedSize(settings: ImageGenSettings, characterCount = 1): { width: number; height: number } {
-  if (settings.chooseResolutionFromCharacterCount) return resolutionForCharacterCount(characterCount, settings)
-  return { width: settings.width, height: settings.height }
+function resolvedSize(settings: ImageGenSettings, request: ImageGenRequest): { width: number; height: number } {
+  if (request.width && request.height) return normalizeImageSize(request.width, request.height)
+  if (settings.chooseResolutionFromCharacterCount) return normalizeImageSize(
+    resolutionForCharacterCount(request.characterCount ?? 1, settings).width,
+    resolutionForCharacterCount(request.characterCount ?? 1, settings).height,
+  )
+  return normalizeImageSize(settings.width, settings.height)
 }
 
 async function generateNovelAi(request: ImageGenRequest, settings: ImageGenSettings): Promise<ImageGenResult> {
-  const size = resolvedSize(settings, request.characterCount)
+  const size = resolvedSize(settings, request)
   const extra = parseCustomParameters(settings.customParameters)
   const payload = buildNovelAiPayload({
     prompt: request.prompt,
@@ -133,7 +140,7 @@ async function generateNovelAi(request: ImageGenRequest, settings: ImageGenSetti
 }
 
 async function generateA1111(request: ImageGenRequest, settings: ImageGenSettings): Promise<ImageGenResult> {
-  const size = resolvedSize(settings, request.characterCount)
+  const size = resolvedSize(settings, request)
   const extra = parseCustomParameters(settings.customParameters)
   const res = await proxyFetch(`${request.connector.baseUrl.replace(/\/$/, '')}/sdapi/v1/txt2img`, {
     method: 'POST',
@@ -162,7 +169,7 @@ async function generateA1111(request: ImageGenRequest, settings: ImageGenSetting
 }
 
 async function generateOpenAiCompat(request: ImageGenRequest, settings: ImageGenSettings, path: string): Promise<ImageGenResult> {
-  const size = resolvedSize(settings, request.characterCount)
+  const size = resolvedSize(settings, request)
   const extra = parseCustomParameters(settings.customParameters)
   const res = await proxyFetch(`${request.connector.baseUrl.replace(/\/$/, '')}${path}`, {
     method: 'POST',
@@ -198,7 +205,7 @@ async function generateOpenAiCompat(request: ImageGenRequest, settings: ImageGen
 }
 
 async function generateComfy(request: ImageGenRequest, settings: ImageGenSettings): Promise<ImageGenResult> {
-  const size = resolvedSize(settings, request.characterCount)
+  const size = resolvedSize(settings, request)
   const workflow = {
     prompt: {
       '3': { class_type: 'KSampler', inputs: { seed: seedValue(settings), steps: settings.steps, cfg: settings.promptGuidance, sampler_name: 'euler', scheduler: settings.noiseSchedule === 'karras' ? 'karras' : 'normal', denoise: 1, model: ['4', 0], positive: ['6', 0], negative: ['7', 0], latent_image: ['5', 0] } },
@@ -229,7 +236,7 @@ export function shouldUseMock(connector: ConnectorConfig, forceMock?: boolean): 
 
 export async function generateImage(request: ImageGenRequest): Promise<ImageGenResult> {
   const settings = ensureImageSettings(request.connector)
-  const size = resolvedSize(settings, request.characterCount)
+  const size = resolvedSize(settings, request)
   if (shouldUseMock(request.connector, request.forceMock)) {
     return mockIllustration(request.prompt, size.width, size.height)
   }

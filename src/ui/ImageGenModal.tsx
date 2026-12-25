@@ -1,10 +1,14 @@
 import { useAppStore } from '../store'
+import { ImageSizeSelector } from './ImageSizeSelector'
 
 export function ImageGenModal() {
   const draft = useAppStore((s) => s.imageDraft)
   const imageBusy = useAppStore((s) => s.imageBusy)
   const generateDraftImage = useAppStore((s) => s.generateDraftImage)
   const openImageDraft = useAppStore((s) => s.openImageDraft)
+  const imageWidth = useAppStore((s) => s.imageWidth)
+  const imageHeight = useAppStore((s) => s.imageHeight)
+  const setImageSize = useAppStore((s) => s.setImageSize)
   if (!draft) return null
   return (
     <div>
@@ -15,6 +19,7 @@ export function ImageGenModal() {
       <label className="field">Negative prompt
         <textarea rows={4} value={draft.negative} onChange={(e) => openImageDraft({ ...draft, negative: e.target.value })} />
       </label>
+      <ImageSizeSelector width={imageWidth} height={imageHeight} onChange={({ width, height }) => setImageSize(width, height)} />
       <button className="gold-btn" disabled={imageBusy} onClick={() => void generateDraftImage()}>
         {imageBusy ? 'Generating…' : 'Generate image'}
       </button>

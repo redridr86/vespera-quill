@@ -81,6 +81,9 @@ interface UiState {
   editingCard: null | { kind: 'character' | 'persona'; id: string }
   imageDraft: ImageDraft | null
   selectedConnectorId: string
+  imageWidth: number
+  imageHeight: number
+  compendiumFullView: boolean
 }
 
 type Store = AppSnapshot &
@@ -148,6 +151,8 @@ type Store = AppSnapshot &
     setCompendiumDockWidth: (width: number) => void
     saveCompendiumArt: (key: string, image: { id: string; url: string; prompt: string; createdAt: number }) => void
     setCompendiumCover: (key: string, imageId: string) => void
+    setImageSize: (width: number, height: number) => void
+    setCompendiumFullView: (open: boolean) => void
   }
 
 function snapshotOf(state: Store): AppSnapshot {
@@ -206,6 +211,9 @@ export const useAppStore = create<Store>((set, get) => ({
   editingCard: null,
   imageDraft: null,
   selectedConnectorId: 'image-primary',
+  imageWidth: 832,
+  imageHeight: 1216,
+  compendiumFullView: false,
 
   hydrate: async () => {
     const saved = await loadSnapshot()
@@ -322,10 +330,12 @@ export const useAppStore = create<Store>((set, get) => ({
   },
   setSelectedConnectorId: (selectedConnectorId) => set({ selectedConnectorId }),
   setCompendiumDock: (compendiumDockOpen) => {
-    set({ compendiumDockOpen })
+    set({ compendiumDockOpen, compendiumFullView: compendiumDockOpen ? get().compendiumFullView : false })
     void get().persist()
   },
-  setCompendiumDockWidth: (width) => set({ compendiumDockWidth: Math.min(640, Math.max(320, width)) }),
+  setCompendiumFullView: (compendiumFullView) => set({ compendiumFullView }),
+  setImageSize: (width, height) => set({ imageWidth: width, imageHeight: height }),
+  setCompendiumDockWidth: (width) => set({ compendiumDockWidth: Math.min(920, Math.max(320, width)) }),
   saveCompendiumArt: (key, image) => {
     const current = get().compendiumArt[key] ?? { key, images: [] }
     const next = { ...current, images: [image, ...current.images], coverId: current.coverId ?? image.id }
@@ -781,7 +791,16 @@ export const useAppStore = create<Store>((set, get) => ({
     })
     void get().persist()
   },
-  openImageDraft: (draft) => set({ imageDraft: draft, modal: 'image' }),
+  openImageDraft: (draft) => {
+    const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
+    const settings = connector ? ensureImageSettings(connector) : null
+    set({
+      imageDraft: draft,
+      modal: 'image',
+      imageWidth: settings?.width ?? get().imageWidth,
+      imageHeight: settings?.height ?? get().imageHeight,
+    })
+  },
   generateDraftImage: async () => {
     const state = get()
     const draft = state.imageDraft
@@ -799,6 +818,8 @@ export const useAppStore = create<Store>((set, get) => ({
         negative: draft.negative,
         connector,
         characterCount: chat.characterIds.length,
+        width: state.imageWidth,
+        height: state.imageHeight,
       })
       const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Generated image', draft.prompt)
       if (draft.source === 'backdrop') {

@@ -57,6 +57,8 @@ describe('NovelAI payload builder', () => {
 
   it('snaps dimensions to multiples of 64', () => {
     expect(snapDimension(1000, 832)).toBe(1024)
+    expect(snapDimension(1440, 832)).toBe(1440)
+    expect(snapDimension(2000, 832)).toBe(1440)
   })
 
   it('extracts a PNG from a stored ZIP response', async () => {

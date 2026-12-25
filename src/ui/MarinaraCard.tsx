@@ -9,6 +9,8 @@ import { ensureImageSettings } from '../lib/imageSettings'
 import { parseCardFile } from '../lib/cards'
 import { GameStatsPanel } from './GameStatsPanel'
 import { downloadJson } from '../lib/packs'
+import { ZoomableImage } from './Lightbox'
+import { ImageSizeSelector } from './ImageSizeSelector'
 
 type CardModel = Character | Persona
 
@@ -26,6 +28,8 @@ export function MarinaraCard() {
   const [active, setActive] = useState<CardSectionId>('basics')
   const [moreOpen, setMoreOpen] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [avatarWidth, setAvatarWidth] = useState(832)
+  const [avatarHeight, setAvatarHeight] = useState(1216)
   const paneRef = useRef<HTMLDivElement>(null)
   const snapshot = useRef<CardModel | null>(null)
 
@@ -83,6 +87,8 @@ export function MarinaraCard() {
       negative: settings.negativePrefix,
       connector,
       characterCount: 1,
+      width: avatarWidth,
+      height: avatarHeight,
     })
     const saved = await saveGeneratedImage(result, `${card.name} avatar`, card.name)
     patch({ portrait: result.dataUrl || saved.url })
@@ -116,7 +122,7 @@ export function MarinaraCard() {
       <header className="marinara-top">
         <button className="ghost" onClick={() => { useAppStore.setState({ editingCard: null }); setModal(null) }}>← Back</button>
         <div className="marinara-id">
-          <div className="token-preview">{owner.portrait ? <img src={owner.portrait} alt="" /> : owner.name[0]}</div>
+          <div className="token-preview">{owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : owner.name[0]}</div>
           <div>
             <b>{owner.name}</b>
             <div className="small muted">{owner.creator || 'You'} · {owner.cardVersion || 'v1.0'}</div>
@@ -175,7 +181,7 @@ export function MarinaraCard() {
           <Section id="basics" title="Basics" status={sectionStatus('basics', owner)} tokens={tokenCount(owner.name + owner.title)}>
             <div className="basics-grid">
               <div className="widget">
-                <div className="avatar-frame">{owner.portrait ? <img src={owner.portrait} alt="" /> : '☺'}</div>
+                <div className="avatar-frame">{owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : '☺'}</div>
                 <div className="toolbar">
                   <label className="chip">↑ Upload avatar
                     <input type="file" hidden accept="image/*" onChange={(e) => e.target.files?.[0] && void importCard(e.target.files[0], true)} />
@@ -183,12 +189,13 @@ export function MarinaraCard() {
                   <button className="chip" onClick={() => void generateAvatar()}>✨ Generate with AI</button>
                   <button className="chip" onClick={() => jump('images')}>🖼 Go to Gallery</button>
                 </div>
+                <ImageSizeSelector width={avatarWidth} height={avatarHeight} onChange={({ width, height }) => { setAvatarWidth(width); setAvatarHeight(height) }} />
                 <p className="small muted">Shown beside every message. Uploading a character-card PNG? You’ll be asked whether to use it as a picture copy or also update this card.</p>
               </div>
               <div className="widget">
                 <div className="small" style={{ color: 'var(--violet-2)' }}>IN CHAT</div>
                 <div className="chat-preview">
-                  <div className="token-preview">{owner.portrait ? <img src={owner.portrait} alt="" /> : owner.name[0]}</div>
+                  <div className="token-preview">{owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : owner.name[0]}</div>
                   <div>
                     <b>{owner.name}</b>
                     <div className="preview-bubble">{owner.greeting || 'No first message yet.'}</div>
@@ -262,7 +269,7 @@ export function MarinaraCard() {
                 }))).then((images) => patch({ images: [...(owner.images ?? []), ...images], outfits: [...(owner.outfits ?? []), ...images] }))
               }} />
             </label>
-            <div className="pill-row">{[owner.portrait, ...(owner.images ?? []), ...(owner.outfits ?? [])].filter(Boolean).map((src) => <img key={String(src).slice(0, 32)} src={src} alt="" className="library-thumb" />)}</div>
+            <div className="pill-row">{[owner.portrait, ...(owner.images ?? []), ...(owner.outfits ?? [])].filter(Boolean).map((src) => <ZoomableImage key={String(src).slice(0, 32)} src={src} alt="" title={owner.name} className="library-thumb" />)}</div>
           </Section>
           <Section id="greetings" title="Greetings & dialogue" status={sectionStatus('greetings', owner)} tokens={tokenCount(owner.greeting)}>
             <StoryField label="First message" hint="The greeting shown when a chat begins." value={owner.greeting} onChange={(greeting) => patch({ greeting })} />

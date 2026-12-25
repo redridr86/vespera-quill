@@ -4,6 +4,7 @@ import { detectTreeFromDescription, ensureGameStats, initialsFor, RPG_TRAITS, RP
 import { createBlankSheet, sheetFromCharacter, sheetFromPersona } from '../lib/sheets'
 import { useAppStore } from '../store'
 import { FiveESheetEditor } from './FiveESheet'
+import { ZoomableImage } from './Lightbox'
 
 export function GameStatsPanel({
   kind,
@@ -51,7 +52,7 @@ export function GameStatsPanel({
           <div className="small muted">The picture on this token in Game Mode fights. A token with no picture shows the initials.</div>
           <div className="token-row">
             <div className="token-preview">
-              {stats.iconMode === 'custom' && stats.customIcon ? <img src={stats.customIcon} alt="" /> : stats.iconMode === 'initials' ? initialsFor(owner.name) : (owner.portrait ? <img src={owner.portrait} alt="" /> : initialsFor(owner.name))}
+              {stats.iconMode === 'custom' && stats.customIcon ? <ZoomableImage src={stats.customIcon} alt="" title={owner.name} /> : stats.iconMode === 'initials' ? initialsFor(owner.name) : (owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : initialsFor(owner.name))}
             </div>
             <div className="pill-row">
               {(['avatar', 'custom', 'initials'] as const).map((mode) => (

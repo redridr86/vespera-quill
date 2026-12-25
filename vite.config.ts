@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { handleLibraryRequest } from './scripts/library-fs.mjs'
 import { handleProxyRequest } from './scripts/proxy.mjs'
 import { handleLogErrorRequest } from './scripts/log-error.mjs'
+import { handleWebSearchRequest } from './scripts/web-search.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
@@ -17,6 +18,10 @@ function libraryBridgePlugin(): Plugin {
       const url = request.url ?? ''
       if (url.startsWith('/api/log-error')) {
         void handleLogErrorRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/web-search')) {
+        void handleWebSearchRequest(req, res)
         return
       }
       if (url.startsWith('/api/proxy')) {

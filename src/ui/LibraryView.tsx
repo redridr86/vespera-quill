@@ -12,6 +12,7 @@ import {
 import type { Character, LibraryTab, Persona } from '../types'
 import { emptyGameStats } from '../lib/gameStats'
 import { defaultPersona } from '../lib/migrate'
+import { ZoomableImage } from './Lightbox'
 
 const TABS: { id: LibraryTab; label: string }[] = [
   { id: 'characters', label: 'Characters' },
@@ -64,7 +65,7 @@ export function LibraryView() {
           <LibraryActions tab={libraryTab} onChanged={(id) => void refresh(libraryTab, id)} />
           {items.map((item) => (
             <button key={item.id} className={`list-card ${selected?.id === item.id ? 'active' : ''}`} onClick={() => setSelected(item)}>
-              {item.imageUrl ? <img className="library-thumb" src={item.imageUrl} alt="" /> : <div className="avatar" style={{ ['--hue' as string]: 40 }}>{item.name[0]}</div>}
+              {item.imageUrl ? <ZoomableImage className="library-thumb" src={item.imageUrl} alt="" title={item.name} /> : <div className="avatar" style={{ ['--hue' as string]: 40 }}>{item.name[0]}</div>}
               <div>
                 <b>{item.name}</b>
                 <div className="small muted">{item.folder}</div>
@@ -238,7 +239,7 @@ function LibraryEditor({ item, tab, onChanged }: { item: LibraryRecord; tab: Lib
 
   return (
     <div className="widget">
-      {item.imageUrl && <img className="library-hero" src={item.imageUrl} alt={item.name} />}
+      {item.imageUrl && <ZoomableImage className="library-hero" src={item.imageUrl} alt={item.name} title={item.name} />}
       <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
       <label className="field">Description<textarea rows={6} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       <label className="field">Replace image
