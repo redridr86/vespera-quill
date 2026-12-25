@@ -3,11 +3,17 @@ import type {
   AppSnapshot,
   Character,
   ChatMessage,
+  ChatSession,
   ConnectorConfig,
+  CreateChatInput,
+  FiveESheet,
   HomebrewEntry,
   LayoutPreset,
+  Persona,
+  SrdCollection,
   StoryCard,
   ThemeId,
+  TrackerField,
   ViewMode,
   WorldPack,
 } from './types'
@@ -20,13 +26,64 @@ import { findDiceExpressions, rollAttack, rollDice } from './lib/dice'
 import { cardToCharacter, loreToCards, type ParsedCard } from './lib/cards'
 import { extractKeywords } from './lib/memory'
 import { listLibrary, saveLibraryItem } from './lib/libraryApi'
+import { migrateSnapshot, defaultPersona } from './lib/migrate'
+import { createChatSession, ensureChatSheets } from './lib/chats'
+import { ensureGameStats } from './lib/gameStats'
+import { cloneSheet, sheetFromCharacter, sheetFromPersona, syncCharacterFromSheet } from './lib/sheets'
+import {
+  addConditionToSheet,
+  addFeatureToSheet,
+  addInventoryToSheet,
+  addSpellToSheet,
+  applyBackgroundToSheet,
+  applyClassToSheet,
+  applySpeciesToSheet,
+  applySubclassToSheet,
+} from './lib/sheets'
+import {
+  deleteCustomSrdEntry,
+  duplicateSrdEntry,
+  editSrdEntry,
+  getSrdEntry,
+  resetSrdEntry,
+  type SrdCatalogEntry,
+} from './lib/srdCatalog'
+import { assembleImagePrompt, generateImage, promptFromMessage, saveGeneratedImage } from './lib/imageGen'
+import { ensureImageSettings } from './lib/imageSettings'
+
+export type ModalId =
+  | 'connectors'
+  | 'import'
+  | 'packs'
+  | 'homebrew'
+  | 'compendium'
+  | 'settings'
+  | 'search'
+  | 'power'
+  | 'new-chat'
+  | 'card'
+  | 'image'
+
+interface ImageDraft {
+  source: 'composer' | 'message' | 'backdrop' | 'portrait' | 'test'
+  messageId?: string
+  prompt: string
+  negative: string
+}
 
 interface UiState {
-  modal: null | 'connectors' | 'import' | 'packs' | 'homebrew' | 'compendium' | 'settings' | 'search' | 'power'
+  modal: null | ModalId
   composer: string
   busy: boolean
+  imageBusy: boolean
   importQueue: ParsedCard[]
   toast: string | null
+  editingCard: null | { kind: 'character' | 'persona'; id: string }
+  imageDraft: ImageDraft | null
+  selectedConnectorId: string
+  imageWidth: number
+  imageHeight: number
+  compendiumFullView: boolean
 }
 
 type Store = AppSnapshot &
@@ -48,6 +105,8 @@ type Store = AppSnapshot &
     cueSpeaker: (id: string | null) => void
     setAutoDirector: (value: boolean) => void
     updateCharacter: (id: string, patch: Partial<Character>) => void
+    updatePersona: (id: string, patch: Partial<Persona>) => void
+    upsertPersona: (persona: Persona) => void
     updateCard: (id: string, patch: Partial<StoryCard>) => void
     addCard: (card: StoryCard) => void
     sendMessage: (text?: string, options?: { silent?: boolean }) => Promise<void>
@@ -68,28 +127,72 @@ type Store = AppSnapshot &
     addHomebrew: (entry: HomebrewEntry) => void
     setToast: (toast: string | null) => void
     resetSample: () => void
+    createChat: (input: CreateChatInput) => void
+    switchChat: (id: string) => void
+    renameChat: (id: string, title: string) => void
+    deleteChat: (id: string) => void
+    setSelectedSheetOwner: (id: string) => void
+    updateSheet: (ownerId: string, patch: Partial<FiveESheet>) => void
+    updateChatTracker: (ownerId: string, fields: TrackerField[]) => void
+    openCardEditor: (kind: 'character' | 'persona', id: string) => void
+    saveStartingSheet: (kind: 'character' | 'persona', id: string, ruleset: 'dnd-5.2.1' | 'dnd-5.1', sheet: FiveESheet) => void
+    saveSrdOverride: (collection: SrdCollection, id: string, data: Record<string, unknown>, custom?: boolean) => void
+    resetSrd: (collection: SrdCollection, id: string) => void
+    duplicateSrd: (entry: SrdCatalogEntry) => SrdCatalogEntry
+    deleteSrd: (collection: SrdCollection, id: string) => void
+    applySrdToSheet: (entry: SrdCatalogEntry, ownerId?: string) => void
+    addMonsterToCombat: (entry: SrdCatalogEntry) => void
+    openImageDraft: (draft: ImageDraft) => void
+    generateDraftImage: () => Promise<void>
+    setSceneImage: (kind: 'backdrop' | 'portrait', url: string) => void
+    setSelectedConnectorId: (id: string) => void
+    activeChat: () => ChatSession | undefined
+    setCompendiumDock: (open: boolean) => void
+    setCompendiumDockWidth: (width: number) => void
+    saveCompendiumArt: (key: string, image: { id: string; url: string; prompt: string; createdAt: number }) => void
+    setCompendiumCover: (key: string, imageId: string) => void
+    setImageSize: (width: number, height: number) => void
+    setCompendiumFullView: (open: boolean) => void
+    setCompendiumSearch: (patch: Partial<AppSnapshot['compendiumSearch']>) => void
   }
 
 function snapshotOf(state: Store): AppSnapshot {
   const {
-    worlds, campaigns, activeWorldId, activeCampaignId, characters, cards, messages, homebrew,
-    viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, activePersonaId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
+    homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
+    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
   } = state
   return {
-    worlds, campaigns, activeWorldId, activeCampaignId, characters, cards, messages, homebrew,
-    viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, activePersonaId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
+    homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
+    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+  }
+}
+
+function currentChat(state: Store): ChatSession {
+  return state.chats.find((chat) => chat.id === state.activeChatId) ?? state.chats[0]
+}
+
+function withChat(state: Store, chat: ChatSession): Partial<Store> {
+  const chats = state.chats.map((item) => (item.id === chat.id ? chat : item))
+  return {
+    chats,
+    messages: chat.id === state.activeChatId ? chat.messages : state.messages,
+    sceneTitle: chat.id === state.activeChatId ? chat.sceneTitle : state.sceneTitle,
+    sceneBackdrop: chat.id === state.activeChatId ? (chat.portraitUrl || chat.sceneBackdrop) : state.sceneBackdrop,
+    viewMode: chat.id === state.activeChatId ? chat.mode : state.viewMode,
   }
 }
 
 function nextSpeaker(state: Store): Character | null {
+  const chat = currentChat(state)
+  const cast = state.characters.filter((character) => chat.characterIds.includes(character.id) || character.inScene)
   if (state.activeSpeakerId) {
-    return state.characters.find((c) => c.id === state.activeSpeakerId) ?? null
+    return cast.find((c) => c.id === state.activeSpeakerId) ?? state.characters.find((c) => c.id === state.activeSpeakerId) ?? null
   }
-  if (!state.autoDirector) return state.characters.find((c) => c.inScene) ?? null
-  const scene = state.characters.filter((c) => c.inScene && c.role !== 'player')
-  if (!scene.length) return state.characters.find((c) => c.inScene) ?? null
+  if (!state.autoDirector) return cast.find((c) => c.inScene) ?? cast[0] ?? null
+  const scene = cast.filter((c) => c.role !== 'player')
+  if (!scene.length) return cast[0] ?? null
   const last = [...state.messages].reverse().find((m) => m.speakerId)
   const index = Math.max(0, scene.findIndex((c) => c.id === last?.speakerId))
   return scene[(index + 1) % scene.length]
@@ -103,20 +206,38 @@ export const useAppStore = create<Store>((set, get) => ({
   modal: null,
   composer: '',
   busy: false,
+  imageBusy: false,
   importQueue: [],
   toast: null,
+  editingCard: null,
+  imageDraft: null,
+  selectedConnectorId: 'image-primary',
+  imageWidth: 832,
+  imageHeight: 1216,
+  compendiumFullView: false,
 
   hydrate: async () => {
     const saved = await loadSnapshot()
-    if (saved) set({ ...createSampleSnapshot(), ...saved, hydrated: true })
-    else set({ hydrated: true })
+    const migrated = migrateSnapshot(saved)
+    set({ ...migrated, hydrated: true })
     document.documentElement.dataset.theme = get().theme
-    await seedLibraryFromCast()
+    try {
+      await seedLibraryFromCast()
+    } catch (error) {
+      const { reportError } = await import('./lib/errorReport')
+      reportError({
+        source: 'library',
+        message: error instanceof Error ? error.message : 'Library seed failed',
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+    }
   },
 
   persist: async () => {
     await saveSnapshot(snapshotOf(get()))
   },
+
+  activeChat: () => currentChat(get()),
 
   setStudioView: (studioView) => {
     set({ studioView })
@@ -127,11 +248,12 @@ export const useAppStore = create<Store>((set, get) => ({
     void get().persist()
   },
   setActivePersona: (activePersonaId, personaName) => {
-    set({ activePersonaId, personaName })
+    set({ activePersonaId, personaName, selectedSheetOwnerId: activePersonaId })
     void get().persist()
   },
   setViewMode: (mode) => {
-    set({ viewMode: mode, studioView: 'play' })
+    const chat = { ...currentChat(get()), mode, updatedAt: Date.now() }
+    set({ ...withChat(get(), chat), viewMode: mode, studioView: 'play' })
     void get().persist()
   },
   setTheme: (theme) => {
@@ -156,13 +278,28 @@ export const useAppStore = create<Store>((set, get) => ({
   },
   setLeftTab: (leftTab) => set({ layout: { ...get().layout, leftTab } }),
   setRightTab: (rightTab) => set({ layout: { ...get().layout, rightTab } }),
-  cueSpeaker: (id) => set({ activeSpeakerId: id, autoDirector: id ? false : get().autoDirector }),
+  cueSpeaker: (id) => set({ activeSpeakerId: id, autoDirector: id ? false : get().autoDirector, selectedSheetOwnerId: id ?? get().selectedSheetOwnerId }),
   setAutoDirector: (autoDirector) => set({ autoDirector, activeSpeakerId: autoDirector ? get().activeSpeakerId : get().activeSpeakerId }),
   updateCharacter: (id, patch) => {
-    const characters = get().characters.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    const characters = get().characters.map((c) => (c.id === id ? { ...c, ...patch, gameStats: ensureGameStats(patch.gameStats ?? c.gameStats) } : c))
     set({ characters })
     const updated = characters.find((c) => c.id === id)
     if (updated) void saveLibraryItem('characters', { id: updated.id, name: updated.name, meta: { ...updated } })
+    void get().persist()
+  },
+  updatePersona: (id, patch) => {
+    const personas = get().personas.map((persona) => (persona.id === id ? { ...persona, ...patch, gameStats: ensureGameStats(patch.gameStats ?? persona.gameStats) } : persona))
+    const active = personas.find((persona) => persona.id === get().activePersonaId)
+    set({ personas, personaName: active?.name ?? get().personaName })
+    const updated = personas.find((persona) => persona.id === id)
+    if (updated) void saveLibraryItem('personas', { id: updated.id, name: updated.name, meta: { ...updated } })
+    void get().persist()
+  },
+  upsertPersona: (persona) => {
+    const exists = get().personas.some((item) => item.id === persona.id)
+    const personas = exists ? get().personas.map((item) => (item.id === persona.id ? persona : item)) : [persona, ...get().personas]
+    set({ personas })
+    void saveLibraryItem('personas', { id: persona.id, name: persona.name, meta: { ...persona } })
     void get().persist()
   },
   updateCard: (id, patch) => {
@@ -173,13 +310,47 @@ export const useAppStore = create<Store>((set, get) => ({
     set({ cards: [card, ...get().cards] })
     void get().persist()
   },
-  setToast: (toast) => set({ toast }),
+  setToast: (toast) => {
+    set({ toast })
+    if (toast && /fail|error|could not|unable/i.test(toast)) {
+      void import('./lib/errorReport').then(({ reportError }) => reportError({ source: 'toast', message: toast }))
+    }
+  },
   setImportQueue: (importQueue) => set({ importQueue }),
   setOoc: (oocWhisper) => set({ combat: { ...get().combat, oocWhisper } }),
   updateConnector: (id, patch) => {
-    const connectors = get().connectors.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    const connectors = get().connectors.map((c) => {
+      if (c.id !== id) return c
+      const next = { ...c, ...patch }
+      if (next.kind === 'image') next.image = ensureImageSettings({ ...next, image: patch.image ?? next.image })
+      return next
+    })
     const primary = connectors.find((c) => c.id === 'text-primary')
     set({ connectors, demoMode: !primary || primary.provider === 'demo' || !primary.apiKey })
+    void get().persist()
+  },
+  setSelectedConnectorId: (selectedConnectorId) => set({ selectedConnectorId }),
+  setCompendiumDock: (compendiumDockOpen) => {
+    set({ compendiumDockOpen, compendiumFullView: compendiumDockOpen ? get().compendiumFullView : false })
+    void get().persist()
+  },
+  setCompendiumFullView: (compendiumFullView) => set({ compendiumFullView }),
+  setImageSize: (width, height) => set({ imageWidth: width, imageHeight: height }),
+  setCompendiumDockWidth: (width) => set({ compendiumDockWidth: Math.min(920, Math.max(320, width)) }),
+  saveCompendiumArt: (key, image) => {
+    const current = get().compendiumArt[key] ?? { key, images: [] }
+    const next = { ...current, images: [image, ...current.images], coverId: current.coverId ?? image.id, thumbnailId: current.thumbnailId ?? current.coverId ?? image.id }
+    set({ compendiumArt: { ...get().compendiumArt, [key]: next } })
+    void get().persist()
+  },
+  setCompendiumCover: (key, imageId) => {
+    const current = get().compendiumArt[key]
+    if (!current) return
+    set({ compendiumArt: { ...get().compendiumArt, [key]: { ...current, coverId: imageId, thumbnailId: imageId } } })
+    void get().persist()
+  },
+  setCompendiumSearch: (patch) => {
+    set({ compendiumSearch: { ...get().compendiumSearch, ...patch } })
     void get().persist()
   },
 
@@ -194,50 +365,51 @@ export const useAppStore = create<Store>((set, get) => ({
       createdAt: Date.now(),
       roll,
     }
-    set({ messages: [...get().messages, message] })
+    const chat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
+    set(withChat(get(), chat))
     void get().persist()
   },
 
   attackTarget: () => {
     const state = get()
-    const attacker = state.characters.find((c) => c.id === 'pc-garrick') ?? state.characters[0]
+    const ownerId = state.selectedSheetOwnerId
+    const sheet = currentChat(state).sheets[ownerId]
+    const attacker = state.characters.find((c) => c.id === ownerId) ?? state.characters.find((c) => c.id === 'pc-garrick') ?? state.characters[0]
     const target = state.combat.order.find((c) => c.enemy) ?? { name: 'Ashen Sentinel', ac: 15 }
-    const bonus = attacker.proficiency + Math.floor((attacker.abilities.str - 10) / 2)
+    const attack = sheet?.attacks[0]
+    const bonus = attack?.bonus ?? attacker.proficiency + Math.floor((attacker.abilities.str - 10) / 2)
     const roll = rollAttack(bonus, target.ac)
     if (roll.hit) {
-      const dmg = rollDice(roll.critical ? '2d8+3' : '1d8+3')
+      const dmg = rollDice(roll.critical ? `2${(attack?.damage ?? '1d8').replace(/^\d+/, '')}+3` : `${attack?.damage ?? '1d8'}+3`)
       roll.damage = dmg.total
-      roll.damageType = 'slashing'
-      roll.detail = `${roll.detail} vs AC ${target.ac} — ${roll.hit ? 'Hit' : 'Miss'}! ${dmg.total} slashing damage`
+      roll.damageType = attack?.damageType ?? 'slashing'
+      roll.detail = `${roll.detail} vs AC ${target.ac} — Hit! ${dmg.total} ${roll.damageType} damage`
       if (state.combat.active) {
         const order = state.combat.order.map((c) =>
-          c.enemy && c.name.includes('Sentinel') ? { ...c, hp: Math.max(0, c.hp - dmg.total) } : c,
+          c.enemy && c.name.includes(target.name.split(' ')[0]) ? { ...c, hp: Math.max(0, c.hp - dmg.total) } : c,
         )
         set({ combat: { ...state.combat, order } })
       }
     } else {
       roll.detail = `${roll.detail} vs AC ${target.ac} — Miss`
     }
-    set({
-      messages: [
-        ...get().messages,
-        {
-          id: crypto.randomUUID(),
-          role: 'assistant',
-          speakerName: attacker.name,
-          speakerId: attacker.id,
-          content: `${attacker.name} presses the attack against the ${target.name}.`,
-          createdAt: Date.now(),
-          roll,
-        },
-      ],
-    })
+    const message: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'assistant',
+      speakerName: sheet?.name ?? attacker.name,
+      speakerId: attacker.id,
+      content: `${sheet?.name ?? attacker.name} presses the attack against the ${target.name}.`,
+      createdAt: Date.now(),
+      roll,
+    }
+    const chat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
+    set(withChat(get(), chat))
     void get().persist()
   },
 
   toggleCombat: () => {
     const combat = { ...get().combat, active: !get().combat.active }
-    set({ combat, viewMode: combat.active ? get().viewMode : get().viewMode, layout: { ...get().layout, rightTab: combat.active ? 'combat' : get().layout.rightTab } })
+    set({ combat, layout: { ...get().layout, rightTab: combat.active ? 'combat' : get().layout.rightTab } })
     void get().persist()
   },
 
@@ -274,15 +446,14 @@ export const useAppStore = create<Store>((set, get) => ({
       createdAt: Date.now(),
       roll,
     }))
-    set({
-      messages: silent ? [...state.messages, ...rollMessages] : [...state.messages, userMessage, ...rollMessages],
-      composer: silent ? state.composer : '',
-      busy: true,
-    })
+    const pending = silent ? [...state.messages, ...rollMessages] : [...state.messages, userMessage, ...rollMessages]
+    const chatPending = { ...currentChat(state), messages: pending, updatedAt: Date.now() }
+    set({ ...withChat(state, chatPending), composer: silent ? state.composer : '', busy: true })
 
     const speaker = nextSpeaker(get())
     const world = get().worlds.find((w) => w.id === get().activeWorldId)!
     const primary = get().connectors.find((c) => c.id === 'text-primary')
+    const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
     let reply = ''
     try {
       if (!primary || primary.provider === 'demo' || get().demoMode) {
@@ -298,6 +469,8 @@ export const useAppStore = create<Store>((set, get) => ({
         powerUser: get().powerUser,
         combat: get().combat,
         personaName: get().personaName,
+        persona,
+        chat: currentChat(get()),
         userText: content,
       })
       reply = await completeChat({
@@ -308,7 +481,13 @@ export const useAppStore = create<Store>((set, get) => ({
         topP: get().powerUser.topP,
         maxTokens: get().powerUser.maxTokens,
       })
-    } catch {
+    } catch (error) {
+      void import('./lib/errorReport').then(({ reportError }) => reportError({
+        source: 'text',
+        message: error instanceof Error ? error.message : 'Text generation failed',
+        details: { provider: primary?.provider },
+        stack: error instanceof Error ? error.stack : undefined,
+      }))
       reply = demoReply({
         userText: content,
         speaker,
@@ -330,7 +509,6 @@ export const useAppStore = create<Store>((set, get) => ({
       ooc: get().combat.oocWhisper,
     }
 
-    const memory = get().connectors.find((c) => c.id === 'text-memory')
     const newCards = [...get().cards]
     if (content.length > 40) {
       newCards.unshift({
@@ -344,10 +522,10 @@ export const useAppStore = create<Store>((set, get) => ({
         knownBy: [],
       })
     }
-    void memory
 
+    const chat = { ...currentChat(get()), messages: [...get().messages, assistant], updatedAt: Date.now() }
     set({
-      messages: [...get().messages, assistant],
+      ...withChat(get(), chat),
       cards: newCards.slice(0, 40),
       busy: false,
       activeSpeakerId: get().autoDirector ? speaker?.id ?? null : get().activeSpeakerId,
@@ -362,10 +540,21 @@ export const useAppStore = create<Store>((set, get) => ({
 
   applyImportedCards: (cards) => {
     const characters = cards.filter((card) => card.kind !== 'persona').map((card) => cardToCharacter(card))
-    const personas = cards.filter((card) => card.kind === 'persona')
+    const personas = cards.filter((card) => card.kind === 'persona').map((card) => ({
+      ...defaultPersona(crypto.randomUUID(), card.name),
+      description: card.fields.description ?? '',
+      personality: card.fields.personality ?? '',
+      appearance: card.fields.appearance ?? '',
+      greeting: card.greetings[0] ?? '',
+      exampleDialogue: card.fields.exampleDialogue ?? '',
+      systemPrompt: card.fields.systemPrompt ?? '',
+      tags: card.tags,
+      portrait: card.avatar,
+    }))
     const lore = cards.flatMap(loreToCards)
     set({
       characters: [...characters, ...get().characters],
+      personas: [...personas, ...get().personas],
       cards: [...lore, ...get().cards],
       importQueue: [],
       modal: null,
@@ -417,7 +606,7 @@ export const useAppStore = create<Store>((set, get) => ({
     set({
       worlds: [pack.world, ...get().worlds.filter((w) => w.id !== pack.world.id)],
       activeWorldId: pack.world.id,
-      characters: pack.characters.length ? pack.characters : get().characters,
+      characters: pack.characters.length ? pack.characters.map((character) => ({ ...character, gameStats: ensureGameStats(character.gameStats) })) : get().characters,
       cards: pack.cards.length ? pack.cards : get().cards,
       homebrew: [...pack.homebrew, ...get().homebrew],
       toast: `Activated world pack “${pack.name}”.`,
@@ -431,11 +620,273 @@ export const useAppStore = create<Store>((set, get) => ({
   resetSample: () => {
     const sample = createSampleSnapshot()
     document.documentElement.dataset.theme = sample.theme
-    set({ ...sample, hydrated: true, modal: null, composer: '', busy: false, importQueue: [], toast: 'Sample campaign restored.' })
+    set({ ...sample, hydrated: true, modal: null, composer: '', busy: false, imageBusy: false, importQueue: [], toast: 'Sample campaign restored.', editingCard: null, imageDraft: null })
     void get().persist()
     void seedLibraryFromCast()
   },
+
+  createChat: (input) => {
+    const chat = createChatSession({ input, characters: get().characters, personas: get().personas })
+    const persona = get().personas.find((item) => item.id === chat.personaId)
+    set({
+      chats: [chat, ...get().chats],
+      activeChatId: chat.id,
+      messages: chat.messages,
+      viewMode: chat.mode,
+      studioView: 'play',
+      sceneTitle: chat.sceneTitle,
+      sceneBackdrop: chat.sceneBackdrop,
+      activePersonaId: chat.personaId,
+      personaName: persona?.name ?? get().personaName,
+      selectedSheetOwnerId: chat.personaId,
+      modal: null,
+      toast: `Created ${chat.title}.`,
+      characters: get().characters.map((character) => ({ ...character, inScene: chat.characterIds.includes(character.id) })),
+    })
+    void get().persist()
+  },
+  switchChat: (id) => {
+    const chat = get().chats.find((item) => item.id === id)
+    if (!chat) return
+    const persona = get().personas.find((item) => item.id === chat.personaId)
+    const ensured = ensureChatSheets(chat, get().characters, get().personas)
+    set({
+      chats: get().chats.map((item) => (item.id === id ? ensured : item)),
+      activeChatId: ensured.id,
+      messages: ensured.messages,
+      viewMode: ensured.mode,
+      studioView: 'play',
+      sceneTitle: ensured.sceneTitle,
+      sceneBackdrop: ensured.portraitUrl || ensured.sceneBackdrop,
+      activePersonaId: ensured.personaId,
+      personaName: persona?.name ?? get().personaName,
+      selectedSheetOwnerId: ensured.personaId,
+      characters: get().characters.map((character) => ({ ...character, inScene: ensured.characterIds.includes(character.id) })),
+    })
+    void get().persist()
+  },
+  renameChat: (id, title) => {
+    const chats = get().chats.map((chat) => (chat.id === id ? { ...chat, title, sceneTitle: title, updatedAt: Date.now() } : chat))
+    const active = chats.find((chat) => chat.id === get().activeChatId)
+    set({ chats, sceneTitle: active?.sceneTitle ?? get().sceneTitle })
+    void get().persist()
+  },
+  deleteChat: (id) => {
+    const remaining = get().chats.filter((chat) => chat.id !== id)
+    if (!remaining.length) {
+      get().createChat({
+        title: 'New Novel',
+        mode: 'novel',
+        premise: '',
+        personaId: get().activePersonaId,
+        characterIds: get().characters.filter((c) => c.inScene).map((c) => c.id),
+        ruleset: 'story-light',
+      })
+      return
+    }
+    set({ chats: remaining })
+    if (get().activeChatId === id) get().switchChat(remaining[0].id)
+    else void get().persist()
+  },
+  setSelectedSheetOwner: (selectedSheetOwnerId) => {
+    set({ selectedSheetOwnerId, layout: { ...get().layout, rightTab: 'sheet', rightCollapsed: false } })
+  },
+  updateSheet: (ownerId, patch) => {
+    const chat = currentChat(get())
+    const current = chat.sheets[ownerId]
+    if (!current) return
+    const nextSheet = { ...current, ...patch }
+    const sheets = { ...chat.sheets, [ownerId]: nextSheet }
+    const trackerByOwner = patch.trackerFields ? { ...chat.trackerByOwner, [ownerId]: patch.trackerFields } : chat.trackerByOwner
+    const nextChat = { ...chat, sheets, trackerByOwner, updatedAt: Date.now() }
+    const characters = get().characters.map((character) => (character.id === ownerId ? syncCharacterFromSheet(character, nextSheet) : character))
+    set({ ...withChat(get(), nextChat), characters })
+    void get().persist()
+  },
+  updateChatTracker: (ownerId, fields) => {
+    const chat = currentChat(get())
+    const sheet = chat.sheets[ownerId]
+    const nextChat = {
+      ...chat,
+      trackerByOwner: { ...chat.trackerByOwner, [ownerId]: fields },
+      sheets: sheet ? { ...chat.sheets, [ownerId]: { ...sheet, trackerFields: fields } } : chat.sheets,
+      updatedAt: Date.now(),
+    }
+    set(withChat(get(), nextChat))
+    void get().persist()
+  },
+  openCardEditor: (kind, id) => set({ editingCard: { kind, id }, modal: 'card' }),
+  saveStartingSheet: (kind, id, ruleset, sheet) => {
+    if (kind === 'character') {
+      const character = get().characters.find((item) => item.id === id)
+      if (!character) return
+      const stats = ensureGameStats(character.gameStats)
+      get().updateCharacter(id, { gameStats: { ...stats, startingSheets: { ...stats.startingSheets, [ruleset]: cloneSheet(sheet) } } })
+    } else {
+      const persona = get().personas.find((item) => item.id === id)
+      if (!persona) return
+      const stats = ensureGameStats(persona.gameStats)
+      get().updatePersona(id, { gameStats: { ...stats, startingSheets: { ...stats.startingSheets, [ruleset]: cloneSheet(sheet) } } })
+    }
+  },
+  saveSrdOverride: (collection, id, data, custom) => {
+    set({ srdOverrides: editSrdEntry(get().srdOverrides, collection, id, data, custom) })
+    void get().persist()
+  },
+  resetSrd: (collection, id) => {
+    set({ srdOverrides: resetSrdEntry(get().srdOverrides, collection, id) })
+    void get().persist()
+  },
+  duplicateSrd: (entry) => {
+    const result = duplicateSrdEntry(get().srdOverrides, entry)
+    set({ srdOverrides: result.overrides, toast: `Duplicated ${entry.name} as homebrew.` })
+    void get().persist()
+    return result.entry
+  },
+  deleteSrd: (collection, id) => {
+    set({ srdOverrides: deleteCustomSrdEntry(get().srdOverrides, collection, id) })
+    void get().persist()
+  },
+  applySrdToSheet: (entry, ownerId) => {
+    const targetId = ownerId ?? get().selectedSheetOwnerId
+    const chat = currentChat(get())
+    let sheet: FiveESheet | undefined = chat.sheets[targetId]
+    if (!sheet) {
+      const character = get().characters.find((item) => item.id === targetId)
+      const persona = get().personas.find((item) => item.id === targetId)
+      sheet = character ? sheetFromCharacter(character) : persona ? sheetFromPersona(persona) : undefined
+    }
+    if (!sheet) {
+      set({ toast: 'Open a 5e sheet before applying SRD content.' })
+      return
+    }
+    let next = sheet
+    if (entry.collection === 'species') next = applySpeciesToSheet(sheet, entry.name)
+    else if (entry.collection === 'classes') next = applyClassToSheet(sheet, entry.name)
+    else if (entry.collection === 'subclasses') next = applySubclassToSheet(sheet, entry.name)
+    else if (entry.collection === 'backgrounds') next = applyBackgroundToSheet(sheet, entry.name)
+    else if (entry.collection === 'spells') next = addSpellToSheet(sheet, { name: entry.name, level: Number(entry.level ?? 0) })
+    else if (entry.collection === 'equipment') next = addInventoryToSheet(sheet, entry.name, String(entry.cost ?? ''))
+    else if (entry.collection === 'feats') next = addFeatureToSheet(sheet, entry.name)
+    else if (entry.collection === 'conditions') next = addConditionToSheet(sheet, entry.name)
+    else if (entry.collection === 'monsters') {
+      get().addMonsterToCombat(entry)
+      return
+    }
+    const nextChat = { ...chat, sheets: { ...chat.sheets, [targetId]: next }, updatedAt: Date.now() }
+    set({ ...withChat(get(), nextChat), selectedSheetOwnerId: targetId, toast: `Applied ${entry.name} to the sheet.` })
+    void get().persist()
+  },
+  addMonsterToCombat: (entry) => {
+    const monster = getSrdEntry('monsters', entry.id, get().srdOverrides) ?? entry
+    const combatant = {
+      id: crypto.randomUUID(),
+      name: monster.name,
+      initiative: 10,
+      hp: Number(monster.hp ?? 10),
+      maxHp: Number(monster.hp ?? 10),
+      ac: Number(monster.ac ?? 10),
+      enemy: true,
+      conditions: [] as string[],
+    }
+    set({
+      combat: { ...get().combat, active: true, order: [...get().combat.order, combatant] },
+      layout: { ...get().layout, rightTab: 'combat' },
+      toast: `${monster.name} joined combat.`,
+    })
+    void get().persist()
+  },
+  openImageDraft: (draft) => {
+    const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
+    const settings = connector ? ensureImageSettings(connector) : null
+    set({
+      imageDraft: draft,
+      modal: 'image',
+      imageWidth: settings?.width ?? get().imageWidth,
+      imageHeight: settings?.height ?? get().imageHeight,
+    })
+  },
+  generateDraftImage: async () => {
+    const state = get()
+    const draft = state.imageDraft
+    if (!draft || state.imageBusy) return
+    const connector = state.connectors.find((item) => item.id === 'image-primary') ?? state.connectors.find((item) => item.kind === 'image')
+    if (!connector) {
+      set({ toast: 'Add an image connector first.' })
+      return
+    }
+    set({ imageBusy: true })
+    try {
+      const chat = currentChat(state)
+      const result = await generateImage({
+        prompt: draft.prompt,
+        negative: draft.negative,
+        connector,
+        characterCount: chat.characterIds.length,
+        width: state.imageWidth,
+        height: state.imageHeight,
+      })
+      const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Generated image', draft.prompt)
+      if (draft.source === 'backdrop') {
+        get().setSceneImage('backdrop', result.dataUrl || saved.url)
+      } else if (draft.source === 'portrait') {
+        get().setSceneImage('portrait', result.dataUrl || saved.url)
+      } else {
+        const message: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          speakerName: 'Illustration',
+          content: draft.source === 'message' ? 'Illustrated message.' : 'Generated scene.',
+          createdAt: Date.now(),
+          imageUrl: result.dataUrl || saved.url,
+          imageId: saved.id,
+          imagePrompt: draft.prompt,
+        }
+        const nextChat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
+        set(withChat(get(), nextChat))
+      }
+      set({ imageBusy: false, modal: null, imageDraft: null, toast: result.detail })
+      void get().persist()
+    } catch (error) {
+      set({ imageBusy: false, toast: error instanceof Error ? error.message : 'Image generation failed.' })
+    }
+  },
+  setSceneImage: (kind, url) => {
+    const chat = currentChat(get())
+    const next = kind === 'portrait'
+      ? { ...chat, portraitUrl: url, updatedAt: Date.now() }
+      : { ...chat, sceneBackdrop: url, updatedAt: Date.now() }
+    set(withChat(get(), next))
+    void get().persist()
+  },
 }))
+
+export function draftPromptForComposer(): ImageDraft {
+  const state = useAppStore.getState()
+  const connector = state.connectors.find((item) => item.id === 'image-primary')
+  const settings = ensureImageSettings(connector ?? { id: 'image-primary', kind: 'image', provider: 'novelai-image', label: 'Image', baseUrl: '', apiKey: '', model: '', enabled: true })
+  const persona = state.personas.find((item) => item.id === state.activePersonaId)
+  const assembled = assembleImagePrompt({
+    scene: state.composer || state.messages.slice(-3).map((message) => message.content).join(' '),
+    characters: state.characters.filter((character) => currentChat(state).characterIds.includes(character.id)),
+    persona,
+    settings,
+  })
+  return { source: 'composer', prompt: assembled.prompt, negative: assembled.negative }
+}
+
+export function draftPromptForMessage(message: ChatMessage, source: ImageDraft['source'] = 'message'): ImageDraft {
+  const state = useAppStore.getState()
+  const connector = state.connectors.find((item) => item.id === 'image-primary')
+  const settings = ensureImageSettings(connector ?? { id: 'image-primary', kind: 'image', provider: 'novelai-image', label: 'Image', baseUrl: '', apiKey: '', model: '', enabled: true })
+  const persona = state.personas.find((item) => item.id === state.activePersonaId)
+  const assembled = promptFromMessage(message, {
+    characters: state.characters.filter((character) => currentChat(state).characterIds.includes(character.id)),
+    persona,
+    settings,
+  })
+  return { source, messageId: message.id, prompt: assembled.prompt, negative: assembled.negative }
+}
 
 async function dataUrlToBlob(dataUrl: string): Promise<Blob | undefined> {
   if (!dataUrl.startsWith('data:')) return undefined
@@ -454,16 +905,24 @@ async function seedLibraryFromCast(): Promise<void> {
       meta: { ...character },
     })
   }
-  const existingPersonas = await listLibrary('personas')
-  if (!existingPersonas.length) {
+  const existingPersonas = new Set((await listLibrary('personas')).map((item) => item.id))
+  for (const persona of state.personas) {
+    if (existingPersonas.has(persona.id)) continue
     await saveLibraryItem('personas', {
-      id: state.activePersonaId || 'persona-wanderer',
-      name: state.personaName || 'Wanderer',
-      meta: {
-        name: state.personaName || 'Wanderer',
-        description: 'A traveler standing before the Ashen Gate.',
-        personality: 'Curious and decisive.',
-      },
+      id: persona.id,
+      name: persona.name,
+      meta: { ...persona },
+    })
+  }
+  const existingImages = await listLibrary('images')
+  if (!existingImages.length) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#12182c"/><text x="32" y="190" fill="#d4b06a" font-size="28">Ashen Gate demo image</text></svg>`
+    await saveLibraryItem('images', {
+      id: 'demo-ashen-gate',
+      name: 'Ashen Gate demo',
+      meta: { name: 'Ashen Gate demo', imageKind: 'demo', mime: 'image/svg+xml' },
+      blob: new Blob([svg], { type: 'image/svg+xml' }),
+      imageName: 'image.svg',
     })
   }
 }
@@ -471,7 +930,7 @@ async function seedLibraryFromCast(): Promise<void> {
 async function persistImportedCards(
   cards: ParsedCard[],
   characters: Character[],
-  personas: ParsedCard[],
+  personas: Persona[],
 ): Promise<void> {
   for (const character of characters) {
     const blob = character.portrait ? await dataUrlToBlob(character.portrait) : undefined
@@ -484,16 +943,11 @@ async function persistImportedCards(
     })
   }
   for (const persona of personas) {
-    const blob = persona.avatar ? await dataUrlToBlob(persona.avatar) : undefined
+    const blob = persona.portrait ? await dataUrlToBlob(persona.portrait) : undefined
     await saveLibraryItem('personas', {
+      id: persona.id,
       name: persona.name,
-      meta: {
-        name: persona.name,
-        description: persona.fields.description ?? '',
-        personality: persona.fields.personality ?? '',
-        appearance: persona.fields.appearance ?? '',
-        greeting: persona.greetings[0] ?? '',
-      },
+      meta: { ...persona, portrait: undefined },
       blob,
       imageName: blob ? 'portrait.png' : undefined,
     })

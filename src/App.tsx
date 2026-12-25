@@ -1,18 +1,25 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import {
-  BookOpen, Dices, Download, Library, MessageSquare, MonitorPlay, Plus, Search, Send,
+  BookOpen, Dices, Download, Image as ImageIcon, Library, MessageSquare, MonitorPlay, Plus, Search, Send,
   Settings, Shield, Sparkles, Swords, Upload, Users, Wand2, X,
 } from 'lucide-react'
-import { useAppStore } from './store'
-import type { Character, ConnectorConfig, StoryCard, ThemeId, ViewMode } from './types'
-import { formatModifier } from './lib/dice'
-import { IMAGE_PROVIDERS, TEXT_PROVIDERS, VIDEO_PROVIDERS, fetchPackUrl, searchWeb, testConnector } from './lib/ai'
+import { draftPromptForComposer, draftPromptForMessage, useAppStore } from './store'
+import type { Character, StoryCard, ThemeId, ViewMode } from './types'
 import { parseCardFile, type ParsedCard } from './lib/cards'
 import { downloadJson, parseWorldPack } from './lib/packs'
-import { loadSrdCompendium, RULESET_PRESETS, searchSrd } from './lib/srd'
+import { RULESET_PRESETS } from './lib/srd'
 import { promptInstall, subscribeInstallPrompt } from './lib/pwa'
 import { APP_VERSION } from './version'
 import { LibraryView } from './ui/LibraryView'
+import { CompendiumModal, CompendiumDock } from './ui/CompendiumDock'
+import { MarinaraCard } from './ui/MarinaraCard'
+import { ConnectorsModal } from './ui/ConnectorsModal'
+import { CreateChatModal } from './ui/CreateChatModal'
+import { ImageGenModal } from './ui/ImageGenModal'
+import { FiveESheetEditor } from './ui/FiveESheet'
+import { chatModeLabel } from './lib/chats'
+import { fetchPackUrl, searchWeb } from './lib/ai'
+import { ZoomableImage } from './ui/Lightbox'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -30,10 +37,23 @@ export default function App() {
   const setToast = useAppStore((s) => s.setToast)
   const combat = useAppStore((s) => s.combat)
   const studioView = useAppStore((s) => s.studioView)
+  const editingCard = useAppStore((s) => s.editingCard)
+  const setCompendiumDock = useAppStore((s) => s.setCompendiumDock)
 
   useEffect(() => {
     void hydrate()
   }, [hydrate])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey && event.key.toLowerCase() === 'c') {
+        event.preventDefault()
+        setCompendiumDock(!useAppStore.getState().compendiumDockOpen)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setCompendiumDock])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -62,28 +82,90 @@ export default function App() {
     return <div className="app-shell" style={{ placeItems: 'center', display: 'grid' }}>Lighting the studio…</div>
   }
 
+  if (editingCard) {
+    return (
+      <div className="app-shell card-mode">
+        <CompendiumSplit>
+          <MarinaraCard />
+        </CompendiumSplit>
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    )
+  }
+
   const left = layout.leftCollapsed ? 0 : layout.leftWidth
   const right = layout.rightCollapsed ? 0 : layout.rightWidth
 
   return (
     <div className="app-shell">
       <TopBar />
-      <div
-        className={`workspace ${layout.leftCollapsed ? 'left-collapsed' : ''} ${layout.rightCollapsed ? 'right-collapsed' : ''}`}
-        style={{ gridTemplateColumns: `${left}px ${layout.leftCollapsed ? 0 : 6}px 1fr ${layout.rightCollapsed ? 0 : 6}px ${right}px` }}
-      >
-        <LeftDock hidden={layout.leftCollapsed} />
-        <ResizeHandle side="left" hidden={layout.leftCollapsed} />
-        <main className="stage">
-          {combat.active && studioView === 'play' && <CombatBar />}
-          <Stage />
-        </main>
-        <ResizeHandle side="right" hidden={layout.rightCollapsed} />
-        <RightDock hidden={layout.rightCollapsed} />
-      </div>
+      <CompendiumSplit>
+        <div
+          className={`workspace ${layout.leftCollapsed ? 'left-collapsed' : ''} ${layout.rightCollapsed ? 'right-collapsed' : ''}`}
+          style={{ gridTemplateColumns: `${left}px ${layout.leftCollapsed ? 0 : 6}px 1fr ${layout.rightCollapsed ? 0 : 6}px ${right}px` }}
+        >
+          <LeftDock hidden={layout.leftCollapsed} />
+          <ResizeHandle side="left" hidden={layout.leftCollapsed} />
+          <main className="stage">
+            {combat.active && studioView === 'play' && <CombatBar />}
+            <Stage />
+          </main>
+          <ResizeHandle side="right" hidden={layout.rightCollapsed} />
+          <RightDock hidden={layout.rightCollapsed} />
+        </div>
+      </CompendiumSplit>
       <Modals />
       {toast && <div className="toast">{toast}</div>}
     </div>
+  )
+}
+
+function CompendiumSplit({ children }: { children: ReactNode }) {
+  const dockOpen = useAppStore((s) => s.compendiumDockOpen)
+  const dockWidth = useAppStore((s) => s.compendiumDockWidth)
+  const fullView = useAppStore((s) => s.compendiumFullView)
+  const split = dockOpen && !fullView
+  return (
+    <div
+      className={`compendium-split ${split ? 'open' : ''}`}
+      style={split ? { gridTemplateColumns: `minmax(0, 1fr) 6px ${dockWidth}px` } : undefined}
+    >
+      <div className="compendium-split-main">{children}</div>
+      {split && <CompendiumResizeHandle />}
+      {split && (
+        <aside className="compendium-side" style={{ width: dockWidth }}>
+          <CompendiumDock docked />
+        </aside>
+      )}
+      {dockOpen && fullView && (
+        <aside className="compendium-side full">
+          <CompendiumDock docked />
+        </aside>
+      )}
+    </div>
+  )
+}
+
+function CompendiumResizeHandle() {
+  const width = useAppStore((s) => s.compendiumDockWidth)
+  const setCompendiumDockWidth = useAppStore((s) => s.setCompendiumDockWidth)
+  return (
+    <div
+      className="resize compendium-handle"
+      title="Drag to resize Compendium"
+      onMouseDown={(event) => {
+        const startX = event.clientX
+        const start = width
+        const move = (ev: MouseEvent) => setCompendiumDockWidth(start + (startX - ev.clientX))
+        const up = () => {
+          window.removeEventListener('mousemove', move)
+          window.removeEventListener('mouseup', up)
+          void useAppStore.getState().persist()
+        }
+        window.addEventListener('mousemove', move)
+        window.addEventListener('mouseup', up)
+      }}
+    />
   )
 }
 
@@ -106,13 +188,14 @@ function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <img src="./assets/vespera-quill-icon.jpg" alt="Vespera Quill" />
+        <ZoomableImage src="./assets/vespera-quill-icon.jpg" alt="Vespera Quill" title="Vespera Quill" />
         <div>
           <strong>Vespera Quill</strong>
           <span>Open, Modular AI Roleplay Studio · v{APP_VERSION}</span>
         </div>
       </div>
       <button className="icon-btn" onClick={() => toggleDock('left')} title="Toggle left dock"><Users size={16} /></button>
+      <button className="gold-btn" onClick={() => setModal('new-chat')}><Plus size={14} /> New Story / Chat</button>
       <div className="mode-switch">
         <ModeChip mode="novel" current={viewMode} onClick={setViewMode} icon={<BookOpen size={14} />} label="Novel" />
         <ModeChip mode="visual" current={viewMode} onClick={setViewMode} icon={<MonitorPlay size={14} />} label="Visual Novel" />
@@ -130,6 +213,8 @@ function TopBar() {
         <button className="icon-btn" onClick={() => setModal('search')} title="Search & packs"><Search size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('import')} title="Import cards"><Upload size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('connectors')} title="Connectors"><Wand2 size={16} /></button>
+        <button className="icon-btn" onClick={() => setModal('compendium')} title="SRD 5.2.1"><BookOpen size={16} /></button>
+        <button className="chip" onClick={() => useAppStore.getState().setCompendiumDock(!useAppStore.getState().compendiumDockOpen)}>Compendium</button>
         <button className="icon-btn" onClick={() => setModal('settings')} title="Settings"><Settings size={16} /></button>
         <button className="icon-btn" onClick={() => toggleDock('right')} title="Toggle right dock"><Shield size={16} /></button>
       </div>
@@ -170,13 +255,19 @@ function ResizeHandle({ side, hidden }: { side: 'left' | 'right'; hidden?: boole
 function LeftDock({ hidden }: { hidden?: boolean }) {
   const layout = useAppStore((s) => s.layout)
   const setLeftTab = useAppStore((s) => s.setLeftTab)
+  const setModal = useAppStore((s) => s.setModal)
   return (
     <aside className={`dock ${hidden ? 'collapsed' : ''}`}>
+      <button className="gold-btn" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }} onClick={() => setModal('new-chat')}>
+        <Plus size={14} /> New Story / Chat
+      </button>
       <div className="pill-row">
+        <button className={`chip ${layout.leftTab === 'chats' ? 'active' : ''}`} onClick={() => setLeftTab('chats')}>Chats</button>
         <button className={`chip ${layout.leftTab === 'cast' ? 'active' : ''}`} onClick={() => setLeftTab('cast')}>Cast</button>
         <button className={`chip ${layout.leftTab === 'bible' ? 'active' : ''}`} onClick={() => setLeftTab('bible')}>Story Bible</button>
         <button className={`chip ${layout.leftTab === 'packs' ? 'active' : ''}`} onClick={() => setLeftTab('packs')}>Worlds</button>
       </div>
+      {layout.leftTab === 'chats' && <ChatListPanel />}
       {layout.leftTab === 'cast' && <CastPanel />}
       {layout.leftTab === 'bible' && <BiblePanel />}
       {layout.leftTab === 'packs' && <WorldPanel />}
@@ -184,13 +275,44 @@ function LeftDock({ hidden }: { hidden?: boolean }) {
   )
 }
 
+function ChatListPanel() {
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const switchChat = useAppStore((s) => s.switchChat)
+  const renameChat = useAppStore((s) => s.renameChat)
+  const deleteChat = useAppStore((s) => s.deleteChat)
+  return (
+    <>
+      <div className="section-label">Chats / Stories</div>
+      {chats.map((chat) => (
+        <div key={chat.id} className={`list-card chat-list-card ${chat.id === activeChatId ? 'active' : ''}`}>
+          <button className="ghost" style={{ flex: 1, textAlign: 'left', padding: 0, border: 0, background: 'transparent' }} onClick={() => switchChat(chat.id)}>
+            <b>{chat.title}</b>
+            <div className="small muted">{chatModeLabel(chat.mode)} · {chat.ruleset}</div>
+          </button>
+          <div className="toolbar">
+            <button className="chip" onClick={() => {
+              const title = window.prompt('Rename chat', chat.title)
+              if (title) renameChat(chat.id, title)
+            }}>Rename</button>
+            <button className="chip" onClick={() => deleteChat(chat.id)}>Delete</button>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function CastPanel() {
   const characters = useAppStore((s) => s.characters)
+  const personas = useAppStore((s) => s.personas)
   const campaigns = useAppStore((s) => s.campaigns)
   const worlds = useAppStore((s) => s.worlds)
   const cueSpeaker = useAppStore((s) => s.cueSpeaker)
   const activeSpeakerId = useAppStore((s) => s.activeSpeakerId)
   const updateCharacter = useAppStore((s) => s.updateCharacter)
+  const openCardEditor = useAppStore((s) => s.openCardEditor)
+  const setSelectedSheetOwner = useAppStore((s) => s.setSelectedSheetOwner)
   const world = worlds[0]
 
   return (
@@ -207,18 +329,30 @@ function CastPanel() {
           <div><b>{campaign.name}</b><div className="small muted">{campaign.status}</div></div>
         </div>
       ))}
+      <div className="section-label">Personas</div>
+      {personas.map((persona) => (
+        <div key={persona.id} className="list-card">
+          <button className="avatar" style={{ ['--hue' as string]: persona.avatarHue, border: 0 }} onClick={() => setSelectedSheetOwner(persona.id)} title="5e Sheet">{persona.name[0]}</button>
+          <div style={{ flex: 1 }}>
+            <b>{persona.name}</b>
+            <div className="small muted">{persona.title}</div>
+          </div>
+          <button className="chip" onClick={() => openCardEditor('persona', persona.id)}>Edit</button>
+        </div>
+      ))}
       <div className="section-label">Cast · tap to cue</div>
       {characters.map((character) => (
-        <button
+        <div
           key={character.id}
           className={`list-card ${activeSpeakerId === character.id ? 'active' : ''}`}
           onClick={() => cueSpeaker(character.id)}
         >
-          <div className="avatar" style={{ ['--hue' as string]: character.avatarHue }}>{character.name[0]}</div>
+          <button className="avatar" style={{ ['--hue' as string]: character.avatarHue, border: 0 }} onClick={(e) => { e.stopPropagation(); setSelectedSheetOwner(character.id) }} title="5e Sheet">{character.name[0]}</button>
           <div style={{ flex: 1 }}>
             <b>{character.name}</b>
             <div className="small muted">{character.title}</div>
           </div>
+          <button className="chip" onClick={(e) => { e.stopPropagation(); openCardEditor('character', character.id) }}>Edit</button>
           <input
             type="checkbox"
             checked={character.inScene}
@@ -229,7 +363,7 @@ function CastPanel() {
             onClick={(e) => e.stopPropagation()}
             title="In scene"
           />
-        </button>
+        </div>
       ))}
     </>
   )
@@ -338,15 +472,35 @@ function useStickToBottom(dep: number) {
   return ref
 }
 
+function MessageImage({ url }: { url?: string }) {
+  if (!url) return null
+  return <ZoomableImage className="chat-image" src={url} alt="Generated illustration" title="Generated illustration" />
+}
+
+function MessageActions({ messageId }: { messageId: string }) {
+  const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
+  const openImageDraft = useAppStore((s) => s.openImageDraft)
+  if (!message) return null
+  return (
+    <div className="toolbar message-actions">
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'message'))}><ImageIcon size={14} /> Illustrate message</button>
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'backdrop'))}>Set VN backdrop</button>
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'portrait'))}>Set VN portrait</button>
+    </div>
+  )
+}
+
 function NovelStage() {
-  const campaign = useAppStore((s) => s.campaigns.find((c) => c.id === s.activeCampaignId)!)
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const chat = chats.find((item) => item.id === activeChatId)
   const messages = useAppStore((s) => s.messages)
   const streamRef = useStickToBottom(messages.length)
   return (
     <>
       <div className="stage-head">
-        <h1>{campaign.chapter}</h1>
-        <p>— {campaign.act} —</p>
+        <h1>{chat?.title ?? 'Novel'}</h1>
+        <p>— {chatModeLabel(chat?.mode ?? 'novel')} —</p>
       </div>
       <div className="stream" ref={streamRef}>
         {messages.map((message) => (
@@ -355,7 +509,9 @@ function NovelStage() {
               <div className="speaker-label">{message.speakerName}</div>
             ) : null}
             <div className={`prose ${message.role === 'user' ? 'player-line' : ''}`}>{message.content}</div>
+            <MessageImage url={message.imageUrl} />
             {message.roll && <RollCard messageId={message.id} />}
+            <MessageActions messageId={message.id} />
           </article>
         ))}
       </div>
@@ -367,23 +523,36 @@ function NovelStage() {
 function VisualStage() {
   const messages = useAppStore((s) => s.messages)
   const characters = useAppStore((s) => s.characters)
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
   const activeSpeakerId = useAppStore((s) => s.activeSpeakerId)
+  const chat = chats.find((item) => item.id === activeChatId)
   const last = [...messages].reverse().find((m) => m.role === 'assistant' || m.role === 'gm') ?? messages[messages.length - 1]
   const speaker = characters.find((c) => c.id === (last?.speakerId ?? activeSpeakerId)) ?? characters[1]
+  const backdrop = chat?.sceneBackdrop?.startsWith('data:') || chat?.sceneBackdrop?.startsWith('blob:') || chat?.sceneBackdrop?.includes('/api/library')
+    ? chat.sceneBackdrop
+    : undefined
   return (
-    <div className="visual-stage">
-      <div className="moon-city" />
+    <div className="visual-stage" style={backdrop ? { backgroundImage: `url(${backdrop})`, backgroundSize: 'cover' } : undefined}>
+      {backdrop && <ZoomableImage className="vn-backdrop-hit" src={backdrop} alt="Scene backdrop" title="Scene backdrop" />}
+      {!backdrop && <div className="moon-city" />}
       <div className="portrait-frame" style={{ ['--hue' as string]: speaker?.avatarHue ?? 260 }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="avatar" style={{ width: 84, height: 84, margin: '0 auto 8px', ['--hue' as string]: speaker?.avatarHue ?? 260 }}>{speaker?.name[0]}</div>
-          <b>{speaker?.name}</b>
-        </div>
+        {chat?.portraitUrl ? <ZoomableImage src={chat.portraitUrl} alt="" title={speaker?.name ?? 'Portrait'} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 24 }} /> : (
+          <div style={{ textAlign: 'center' }}>
+            <div className="avatar" style={{ width: 84, height: 84, margin: '0 auto 8px', ['--hue' as string]: speaker?.avatarHue ?? 260 }}>{speaker?.name[0]}</div>
+            <b>{speaker?.name}</b>
+          </div>
+        )}
       </div>
       <div className="dialogue-box">
         <div className="small" style={{ color: 'var(--violet-2)', letterSpacing: '0.14em' }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
         <div className="small muted">{speaker?.title}</div>
         <p className="prose" style={{ fontSize: 16 }}>{last?.content}</p>
-        <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
+        <MessageImage url={last?.imageUrl} />
+        {last && <MessageActions messageId={last.id} />}
+        <div className="vn-composer-pin">
+          <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
+        </div>
       </div>
     </div>
   )
@@ -399,7 +568,9 @@ function MessengerStage() {
           <div key={message.id} className={`bubble ${message.role === 'user' ? 'user' : ''}`}>
             <div className="small muted">{message.speakerName} · {new Date(message.createdAt).toLocaleTimeString()}</div>
             <div>{message.content}</div>
+            <MessageImage url={message.imageUrl} />
             {message.roll && <RollCard messageId={message.id} />}
+            <MessageActions messageId={message.id} />
           </div>
         ))}
       </div>
@@ -436,6 +607,7 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
   const attackTarget = useAppStore((s) => s.attackTarget)
   const combat = useAppStore((s) => s.combat)
   const setOoc = useAppStore((s) => s.setOoc)
+  const openImageDraft = useAppStore((s) => s.openImageDraft)
 
   return (
     <div className="composer" style={compact ? { margin: '10px 0 0', background: 'transparent', border: 0, padding: 0 } : undefined}>
@@ -458,6 +630,7 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
       <div className="toolbar" style={{ marginTop: 8 }}>
         <button className="chip" onClick={() => rollExpression('1d20', 'd20')}><Dices size={14} /> Roll</button>
         <button className="chip" onClick={() => void continueStory()} disabled={busy}><Sparkles size={14} /> AI Continue</button>
+        <button className="chip" onClick={() => openImageDraft(draftPromptForComposer())}><ImageIcon size={14} /> Generate Scene / Image</button>
         <button className="chip" onClick={attackTarget}><Swords size={14} /> Attack</button>
         <button className={`chip ${combat.oocWhisper ? 'active' : ''}`} onClick={() => setOoc(!combat.oocWhisper)}>OOC Whisper</button>
         <button className="violet-btn" style={{ marginLeft: 'auto' }} onClick={() => void sendMessage()} disabled={busy}><Send size={14} /> Send</button>
@@ -489,7 +662,7 @@ function RightDock({ hidden }: { hidden?: boolean }) {
   return (
     <aside className={`dock right ${hidden ? 'collapsed' : ''}`}>
       <div className="pill-row">
-        <button className={`chip ${layout.rightTab === 'sheet' ? 'active' : ''}`} onClick={() => setRightTab('sheet')}>Sheet</button>
+        <button className={`chip ${layout.rightTab === 'sheet' ? 'active' : ''}`} onClick={() => setRightTab('sheet')}>5e Sheet</button>
         <button className={`chip ${layout.rightTab === 'combat' ? 'active' : ''}`} onClick={() => setRightTab('combat')}>Dice</button>
         <button className={`chip ${layout.rightTab === 'director' ? 'active' : ''}`} onClick={() => setRightTab('director')}>Director</button>
         <button className={`chip ${layout.rightTab === 'dials' ? 'active' : ''}`} onClick={() => setRightTab('dials')}>Dials</button>
@@ -503,57 +676,40 @@ function RightDock({ hidden }: { hidden?: boolean }) {
 }
 
 function SheetPanel() {
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const personas = useAppStore((s) => s.personas)
   const characters = useAppStore((s) => s.characters)
-  const activeSpeakerId = useAppStore((s) => s.activeSpeakerId)
-  const updateCharacter = useAppStore((s) => s.updateCharacter)
-  const character = characters.find((c) => c.id === activeSpeakerId) ?? characters[0]
-  const hpPct = Math.round((character.hp / character.maxHp) * 100)
+  const selectedSheetOwnerId = useAppStore((s) => s.selectedSheetOwnerId)
+  const setSelectedSheetOwner = useAppStore((s) => s.setSelectedSheetOwner)
+  const updateSheet = useAppStore((s) => s.updateSheet)
+  const chat = chats.find((item) => item.id === activeChatId)
+  const persona = personas.find((item) => item.id === chat?.personaId)
+  const cast = characters.filter((character) => chat?.characterIds.includes(character.id))
+  const sheet = chat?.sheets[selectedSheetOwnerId] ?? (persona ? chat?.sheets[persona.id] : undefined) ?? Object.values(chat?.sheets ?? {})[0]
 
   return (
     <>
-      <div className="section-label">Character Sheet</div>
-      <div className="widget">
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <div>
-            <b>{character.name}</b>
-            <div className="small muted">Level {character.level} {character.className}</div>
-          </div>
-          <div className="die" style={{ width: 46, height: 46 }}>{character.ac}</div>
-        </div>
-        <div className="small" style={{ margin: '8px 0 4px' }}>HP {character.hp} / {character.maxHp} {character.tempHp ? `+${character.tempHp} temp` : ''}</div>
-        <div className="hp"><span style={{ width: `${hpPct}%` }} /></div>
-        <div className="stats" style={{ marginTop: 10 }}>
-          {(['str', 'dex', 'con', 'int', 'wis', 'cha'] as const).map((ability) => (
-            <label key={ability} className="stat">
-              {ability.toUpperCase()}
-              <input
-                type="number"
-                value={character.abilities[ability]}
-                onChange={(e) => updateCharacter(character.id, { abilities: { ...character.abilities, [ability]: Number(e.target.value) } })}
-                style={{ width: '100%', background: 'transparent', border: 0, textAlign: 'center' }}
-              />
-              <b>{formatModifier(character.abilities[ability])}</b>
-            </label>
-          ))}
-        </div>
-        <div className="field" style={{ marginTop: 10 }}>
-          <span className="small muted">HP</span>
-          <input type="number" value={character.hp} onChange={(e) => updateCharacter(character.id, { hp: Number(e.target.value) })} />
-        </div>
-        {character.spellSlots.length > 0 && (
-          <>
-            <div className="section-label">Spell slots</div>
-            {character.spellSlots.map((slot) => (
-              <div key={slot.level} className="small">Level {slot.level}: {slot.max - slot.used} / {slot.max}</div>
-            ))}
-          </>
+      <div className="section-label">5e Sheet</div>
+      <div className="participant-bar">
+        {persona && (
+          <button className={`chip ${selectedSheetOwnerId === persona.id ? 'active' : ''}`} onClick={() => setSelectedSheetOwner(persona.id)}>
+            {persona.name} · Persona
+          </button>
         )}
-        <div className="section-label">Inventory</div>
-        {character.inventory.map((item) => (
-          <div key={item.id} className="small">{item.name} ×{item.qty}{item.equipped ? ' · equipped' : ''}</div>
+        {cast.map((character) => (
+          <button key={character.id} className={`chip ${selectedSheetOwnerId === character.id ? 'active' : ''}`} onClick={() => setSelectedSheetOwner(character.id)}>
+            {character.name.split(' ')[0]}
+          </button>
         ))}
-        {character.conditions.length > 0 && <div className="small" style={{ color: 'var(--danger)' }}>{character.conditions.join(', ')}</div>}
       </div>
+      {sheet ? (
+        <div className="widget">
+          <FiveESheetEditor sheet={sheet} liveRolls onChange={(next) => updateSheet(sheet.ownerId, next)} />
+        </div>
+      ) : (
+        <div className="widget small muted">This chat uses a story-light ruleset. Create a D&D 5e chat to copy starting sheets, or pick a participant after switching rulesets.</div>
+      )}
       <PinnedBible />
     </>
   )
@@ -681,6 +837,7 @@ function DialsPanel() {
 function Modals() {
   const modal = useAppStore((s) => s.modal)
   const setModal = useAppStore((s) => s.setModal)
+  const fullView = useAppStore((s) => s.compendiumFullView)
   useEffect(() => {
     if (!modal) return
     const onKey = (event: KeyboardEvent) => {
@@ -690,9 +847,10 @@ function Modals() {
     return () => window.removeEventListener('keydown', onKey)
   }, [modal, setModal])
   if (!modal) return null
+  const wide = modal === 'connectors' || modal === 'compendium' || modal === 'card'
   return (
     <div className="modal-backdrop" onClick={() => setModal(null)}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className={`modal ${wide ? 'wide' : ''} ${modal === 'compendium' && fullView ? 'full-view' : ''}`} onClick={(e) => e.stopPropagation()}>
         <div className="toolbar" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
           <b style={{ fontFamily: 'var(--display)' }}>{modalTitle(modal)}</b>
           <button className="icon-btn" onClick={() => setModal(null)}><X size={16} /></button>
@@ -705,6 +863,9 @@ function Modals() {
         {modal === 'settings' && <SettingsModal />}
         {modal === 'search' && <SearchModal />}
         {modal === 'power' && <PowerModal />}
+        {modal === 'new-chat' && <CreateChatModal />}
+        {modal === 'card' && null}
+        {modal === 'image' && <ImageGenModal />}
       </div>
     </div>
   )
@@ -720,51 +881,10 @@ function modalTitle(modal: string) {
     settings: 'Studio Settings',
     search: 'Web Search & Pack Loader',
     power: 'Power-User Drawer',
+    'new-chat': 'Create New Chat',
+    card: 'Character & Persona Card',
+    image: 'Generate Image',
   }[modal] ?? 'Studio'
-}
-
-function ConnectorsModal() {
-  const connectors = useAppStore((s) => s.connectors)
-  const updateConnector = useAppStore((s) => s.updateConnector)
-  const [status, setStatus] = useState<Record<string, string>>({})
-  return (
-    <div className="grid-2">
-      {connectors.map((connector) => (
-        <ConnectorEditor
-          key={connector.id}
-          connector={connector}
-          status={status[connector.id]}
-          onChange={(patch) => updateConnector(connector.id, patch)}
-          onTest={async () => {
-            const result = await testConnector(connector)
-            setStatus((prev) => ({ ...prev, [connector.id]: result.detail }))
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
-function ConnectorEditor({ connector, onChange, onTest, status }: { connector: ConnectorConfig; onChange: (patch: Partial<ConnectorConfig>) => void; onTest: () => void; status?: string }) {
-  const providers = connector.kind === 'text' ? TEXT_PROVIDERS : connector.kind === 'image' ? IMAGE_PROVIDERS : VIDEO_PROVIDERS
-  return (
-    <div className="widget">
-      <b>{connector.label}</b>
-      <div className="field"><span className="small muted">Provider</span>
-        <select value={connector.provider} onChange={(e) => {
-          const provider = providers.find((p) => p.id === e.target.value)
-          onChange({ provider: e.target.value, baseUrl: provider && 'defaultUrl' in provider ? provider.defaultUrl : connector.baseUrl, model: provider && 'defaultModel' in provider ? String(provider.defaultModel) : connector.model })
-        }}>
-          {providers.map((provider) => <option key={provider.id} value={provider.id}>{provider.label}</option>)}
-        </select>
-      </div>
-      <div className="field"><span className="small muted">Base URL</span><input value={connector.baseUrl} onChange={(e) => onChange({ baseUrl: e.target.value })} /></div>
-      <div className="field"><span className="small muted">API key</span><input type="password" value={connector.apiKey} onChange={(e) => onChange({ apiKey: e.target.value })} /></div>
-      <div className="field"><span className="small muted">Model</span><input value={connector.model} onChange={(e) => onChange({ model: e.target.value })} /></div>
-      <button className="chip" onClick={onTest}>Test connection</button>
-      {status && <div className="small muted" style={{ marginTop: 6 }}>{status}</div>}
-    </div>
-  )
 }
 
 function ImportModal() {
@@ -875,26 +995,6 @@ function HomebrewModal() {
   )
 }
 
-function CompendiumModal() {
-  const data = useMemo(() => loadSrdCompendium(), [])
-  const [query, setQuery] = useState('')
-  const hits = query ? searchSrd(query, 24) : data.species
-  return (
-    <>
-      <p className="small muted">{data.meta.attribution}</p>
-      <input className="search" placeholder="Search species, spells, monsters…" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <div className="small muted" style={{ margin: '8px 0' }}>
-        {data.meta.counts.species} species · {data.meta.counts.classes} classes · {data.meta.counts.spells} spells · {data.meta.counts.monsters} sample monsters
-      </div>
-      {hits.map((item) => (
-        <div key={`${'collection' in item ? item.collection : 'species'}-${item.id}`} className="list-card">
-          <div><b>{item.name}</b><div className="small muted">{item.description?.slice(0, 160)}</div></div>
-        </div>
-      ))}
-    </>
-  )
-}
-
 function SettingsModal() {
   const worlds = useAppStore((s) => s.worlds)
   const presets = useAppStore((s) => s.presets)
@@ -924,9 +1024,42 @@ function SettingsModal() {
       {presets.map((preset) => (
         <button key={preset.id} className="list-card" onClick={() => applyPreset(preset.id)}>{preset.name} · {preset.viewMode} · {preset.theme}</button>
       ))}
+      <CompendiumSearchSettings />
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
       <InstallSettings />
       <p className="small muted" style={{ marginTop: 16 }}>Vespera Quill v{APP_VERSION}</p>
+    </>
+  )
+}
+
+function CompendiumSearchSettings() {
+  const settings = useAppStore((s) => s.compendiumSearch)
+  const setCompendiumSearch = useAppStore((s) => s.setCompendiumSearch)
+  return (
+    <>
+      <div className="section-label">Compendium web search</div>
+      <label className="field">Search engine
+        <select value={settings.engine} onChange={(e) => setCompendiumSearch({ engine: e.target.value as typeof settings.engine })}>
+          <option value="google">Google</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="bing">Bing</option>
+          <option value="brave">Brave</option>
+          <option value="kagi">Kagi</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      {settings.engine === 'custom' && (
+        <label className="field">Custom search URL
+          <input value={settings.customUrl} onChange={(e) => setCompendiumSearch({ customUrl: e.target.value })} placeholder="https://example.com/search?q={query}" />
+        </label>
+      )}
+      <label className="field">Lil / Assistant webhook URL
+        <input value={settings.lilWebhookUrl} onChange={(e) => setCompendiumSearch({ lilWebhookUrl: e.target.value })} placeholder="https://example.com/lil-prompt" />
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={settings.lilUseTextConnector} onChange={(e) => setCompendiumSearch({ lilUseTextConnector: e.target.checked })} />
+        Use the active Text AI connector for Lil auto-roundtrip
+      </label>
     </>
   )
 }

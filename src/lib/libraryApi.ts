@@ -1,19 +1,28 @@
 import { isSafeLibraryId, libraryFolderName, type LibraryKind } from './libraryPaths'
 import { idbDelete, idbGetBlob, idbList, idbPut, type LibraryRecord } from './libraryStore'
+import { reportError } from './errorReport'
 
 export type { LibraryRecord }
 
 let bridgeAvailable: boolean | null = null
+let bridgeCheckedAt = 0
 
-async function detectBridge(): Promise<boolean> {
-  if (bridgeAvailable !== null) return bridgeAvailable
+async function detectBridge(force = false): Promise<boolean> {
+  const stale = Date.now() - bridgeCheckedAt > 4000
+  if (!force && bridgeAvailable !== null && !(bridgeAvailable === false && stale)) return bridgeAvailable
   try {
     const res = await fetch('./api/library/status')
     const json = (await res.json()) as { ok?: boolean; bridge?: string }
     bridgeAvailable = Boolean(res.ok && json.ok && json.bridge === 'filesystem')
-  } catch {
+  } catch (error) {
     bridgeAvailable = false
+    reportError({
+      source: 'library',
+      message: error instanceof Error ? error.message : 'Library bridge unavailable',
+      details: { fallback: 'indexeddb' },
+    })
   }
+  bridgeCheckedAt = Date.now()
   return bridgeAvailable
 }
 
@@ -45,24 +54,42 @@ async function attachPreview(record: LibraryRecord): Promise<LibraryRecord> {
   return { ...record, imageUrl: URL.createObjectURL(blob) }
 }
 
-export async function listLibrary(kind: LibraryKind): Promise<LibraryRecord[]> {
-  if (await detectBridge()) {
-    const res = await fetch(`./api/library/${kind}`)
-    if (!res.ok) throw new Error(`Library list failed: ${res.status}`)
-    const json = (await res.json()) as { items: Array<{ id: string; kind: LibraryKind; folder: string; meta: Record<string, unknown>; imageName?: string | null }> }
-    const records = json.items.map((item) => ({
-      id: item.id,
-      kind: item.kind,
-      name: String(item.meta.name ?? item.id),
-      folder: item.folder,
-      meta: item.meta,
-      imageName: item.imageName ?? undefined,
-      updatedAt: Number(item.meta.updatedAt ?? Date.now()),
-    }))
-    return Promise.all(records.map(attachPreview))
-  }
+async function listFromIndexedDb(kind: LibraryKind): Promise<LibraryRecord[]> {
   const records = await idbList(kind)
   return Promise.all(records.map(attachPreview))
+}
+
+export async function listLibrary(kind: LibraryKind): Promise<LibraryRecord[]> {
+  if (await detectBridge()) {
+    try {
+      const res = await fetch(`./api/library/${kind}`)
+      if (!res.ok) throw new Error(`Library list failed: ${res.status}`)
+      const json = (await res.json()) as { items: Array<{ id: string; kind: LibraryKind; folder: string; meta: Record<string, unknown>; imageName?: string | null }> }
+      const records = json.items.map((item) => ({
+        id: item.id,
+        kind: item.kind,
+        name: String(item.meta.name ?? item.id),
+        folder: item.folder,
+        meta: item.meta,
+        imageName: item.imageName ?? undefined,
+        updatedAt: Number(item.meta.updatedAt ?? Date.now()),
+      }))
+      const disk = await Promise.all(records.map(attachPreview))
+      if (disk.length) return disk
+      const local = await listFromIndexedDb(kind)
+      return local.length ? local : disk
+    } catch (error) {
+      reportError({
+        source: 'library',
+        message: error instanceof Error ? error.message : 'Library list failed',
+        details: { kind, fallback: 'indexeddb' },
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+      bridgeAvailable = false
+      return listFromIndexedDb(kind)
+    }
+  }
+  return listFromIndexedDb(kind)
 }
 
 export async function saveLibraryItem(
@@ -82,18 +109,28 @@ export async function saveLibraryItem(
   }
 
   if (await detectBridge()) {
-    const payload: Record<string, unknown> = { meta: record.meta }
-    if (input.blob) {
-      payload.imageBase64 = await blobToBase64(input.blob)
-      payload.imageName = input.imageName || 'image.bin'
-      record.imageName = String(payload.imageName)
+    try {
+      const payload: Record<string, unknown> = { meta: record.meta }
+      if (input.blob) {
+        payload.imageBase64 = await blobToBase64(input.blob)
+        payload.imageName = input.imageName || 'image.bin'
+        record.imageName = String(payload.imageName)
+      }
+      const res = await fetch(`./api/library/${kind}/${folder}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (!res.ok) throw new Error(`Library save failed: ${res.status}`)
+    } catch (error) {
+      reportError({
+        source: 'library',
+        message: error instanceof Error ? error.message : 'Library disk save failed',
+        details: { kind, id: folder, fallback: 'indexeddb' },
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+      bridgeAvailable = false
     }
-    const res = await fetch(`./api/library/${kind}/${folder}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    if (!res.ok) throw new Error(`Library save failed: ${res.status}`)
   }
 
   await idbPut(record, input.blob)
@@ -102,12 +139,21 @@ export async function saveLibraryItem(
 
 export async function deleteLibraryItem(kind: LibraryKind, id: string): Promise<void> {
   if (await detectBridge()) {
-    const res = await fetch(`./api/library/${kind}/${id}`, { method: 'DELETE' })
-    if (!res.ok) throw new Error(`Library delete failed: ${res.status}`)
+    try {
+      const res = await fetch(`./api/library/${kind}/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error(`Library delete failed: ${res.status}`)
+    } catch (error) {
+      reportError({
+        source: 'library',
+        message: error instanceof Error ? error.message : 'Library disk delete failed',
+        details: { kind, id },
+      })
+    }
   }
   await idbDelete(kind, id)
 }
 
 export function resetLibraryBridgeCache(): void {
   bridgeAvailable = null
+  bridgeCheckedAt = 0
 }

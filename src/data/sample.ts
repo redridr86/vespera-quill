@@ -1,5 +1,7 @@
-import type { AppSnapshot, Character, StoryCard } from '../types'
+import type { AppSnapshot, Character, ChatSession, Persona, StoryCard } from '../types'
 import { defaultConnectors } from '../lib/ai'
+import { emptyGameStats } from '../lib/gameStats'
+import { sheetFromCharacter, sheetFromPersona } from '../lib/sheets'
 
 const abilities = (str: number, dex: number, con: number, int: number, wis: number, cha: number) => ({
   str, dex, con, int, wis, cha,
@@ -279,7 +281,126 @@ export const SAMPLE_CARDS: StoryCard[] = [
   },
 ]
 
+export const SAMPLE_PERSONA_SCRIBE: Persona = {
+  id: 'persona-scribe',
+  name: 'Ashen Scribe',
+  title: 'Player Persona',
+  tags: ['scribe', 'archive'],
+  description: 'A quiet scribe recording what the gate remembers.',
+  personality: 'Careful, literate, unwilling to invent what the stones do not say.',
+  appearance: 'Ink-dark sleeves, a brass nib, ash on the cuff.',
+  greeting: 'I will write what we find, even if the gate objects.',
+  alternateGreetings: [],
+  exampleDialogue: 'Scribe: Say it again. I want the true wording.',
+  systemPrompt: 'Speak as the Ashen Scribe: precise, observant, archival.',
+  loreIds: ['card-gate'],
+  outfits: [],
+  avatarHue: 200,
+  gameStats: emptyGameStats(),
+}
+
+export const SAMPLE_PERSONA: Persona = {
+  id: 'persona-wanderer',
+  name: 'Wanderer',
+  title: 'Player Persona',
+  tags: ['traveler', 'northmarch'],
+  description: 'A traveler standing before the Ashen Gate.',
+  personality: 'Curious and decisive.',
+  appearance: 'Weathered cloak, travel-stained boots, a lantern that never quite goes out.',
+  greeting: 'I came to see what still burns under the gate.',
+  alternateGreetings: ['Tell me what the banners were hiding.'],
+  exampleDialogue: 'Wanderer: We go in together, or not at all.',
+  systemPrompt: 'Speak as the Wanderer: observant, brave, unwilling to abandon companions.',
+  loreIds: ['card-gate'],
+  outfits: [],
+  avatarHue: 42,
+  gameStats: {
+    ...emptyGameStats(),
+    enabled: true,
+    tree: 'auto',
+    trackerFields: [{ id: 'tf-hope', key: 'Hope', value: '3' }],
+  },
+}
+
+function sampleChat(): ChatSession {
+  const characters = SAMPLE_CHARACTERS.filter((character) => character.inScene)
+  const sheets: ChatSession['sheets'] = {
+    [SAMPLE_PERSONA.id]: sheetFromPersona(SAMPLE_PERSONA, 'dnd-5.2.1'),
+  }
+  const trackerByOwner: ChatSession['trackerByOwner'] = {
+    [SAMPLE_PERSONA.id]: SAMPLE_PERSONA.gameStats.trackerFields.map((field) => ({ ...field })),
+  }
+  for (const character of SAMPLE_CHARACTERS) {
+    sheets[character.id] = sheetFromCharacter({ ...character, gameStats: character.gameStats ?? emptyGameStats() }, 'dnd-5.2.1')
+    trackerByOwner[character.id] = []
+  }
+  return {
+    id: 'chat-ashen-gate',
+    title: 'The Ashen Gate',
+    mode: 'novel',
+    premise: '',
+    personaId: SAMPLE_PERSONA.id,
+    characterIds: characters.map((character) => character.id),
+    ruleset: 'dnd-5.2.1',
+    messages: SAMPLE_MESSAGES,
+    sheets,
+    trackerByOwner,
+    sceneTitle: 'The Ashen Gate',
+    sceneBackdrop: 'northmarch',
+    createdAt: Date.now() - 1000 * 60 * 20,
+    updatedAt: Date.now(),
+  }
+}
+
+const SAMPLE_MESSAGES = [
+  {
+    id: 'msg-1',
+    role: 'assistant' as const,
+    speakerName: 'Narrator',
+    createdAt: Date.now() - 1000 * 60 * 12,
+    content:
+      'The wind carried the scent of soot and rain as you approached the Ashen Gate. Once a proud bastion of the Northmarch, now it stood a blackened wound against the mountain, its iron teeth broken and its banners long burned.',
+  },
+  {
+    id: 'msg-2',
+    role: 'assistant' as const,
+    speakerId: 'pc-garrick',
+    speakerName: 'Garrick of Thornvale',
+    createdAt: Date.now() - 1000 * 60 * 10,
+    content: 'Garrick tightened his cloak, his eyes scanning the shadows.\n\n“I don’t like this,” he muttered. “Too quiet. The dead are never this quiet.”',
+  },
+  {
+    id: 'msg-3',
+    role: 'assistant' as const,
+    speakerId: 'ally-lyria',
+    speakerName: 'Lyria Ashenwood',
+    createdAt: Date.now() - 1000 * 60 * 8,
+    content:
+      'Lyria’s fingers glowed faintly with frost-lit magic, casting a pale blue sheen on the wet stones.\n\n“The dead are not the only thing that lingers here,” she said softly. “Something ancient watches. And it knows we’re here.”',
+  },
+  {
+    id: 'msg-4',
+    role: 'system' as const,
+    speakerName: 'Table',
+    createdAt: Date.now() - 1000 * 60 * 6,
+    content: 'You stand before the gate. The choice is yours.',
+    roll: {
+      expression: '1d20+2',
+      rolls: [{ sides: 20, value: 14, kept: true }],
+      modifier: 2,
+      total: 16,
+      mode: 'normal' as const,
+      natural: 14,
+      critical: false,
+      fumble: false,
+      detail: '1d20+2: [14] + 2 = 16',
+      label: 'Perception Check',
+    },
+  },
+]
+
 export function createSampleSnapshot(): AppSnapshot {
+  const chat = sampleChat()
   return {
     worlds: [
       {
@@ -306,55 +427,23 @@ export function createSampleSnapshot(): AppSnapshot {
     ],
     activeWorldId: 'world-eldoria',
     activeCampaignId: 'camp-north',
-    characters: SAMPLE_CHARACTERS,
+    characters: SAMPLE_CHARACTERS.map((character) => ({ ...character, gameStats: character.gameStats ?? emptyGameStats() })),
+    personas: [SAMPLE_PERSONA, SAMPLE_PERSONA_SCRIBE],
     cards: SAMPLE_CARDS,
-    messages: [
-      {
-        id: 'msg-1',
-        role: 'assistant',
-        speakerName: 'Narrator',
-        createdAt: Date.now() - 1000 * 60 * 12,
-        content:
-          'The wind carried the scent of soot and rain as you approached the Ashen Gate. Once a proud bastion of the Northmarch, now it stood a blackened wound against the mountain, its iron teeth broken and its banners long burned.',
-      },
-      {
-        id: 'msg-2',
-        role: 'assistant',
-        speakerId: 'pc-garrick',
-        speakerName: 'Garrick of Thornvale',
-        createdAt: Date.now() - 1000 * 60 * 10,
-        content: 'Garrick tightened his cloak, his eyes scanning the shadows.\n\n“I don’t like this,” he muttered. “Too quiet. The dead are never this quiet.”',
-      },
-      {
-        id: 'msg-3',
-        role: 'assistant',
-        speakerId: 'ally-lyria',
-        speakerName: 'Lyria Ashenwood',
-        createdAt: Date.now() - 1000 * 60 * 8,
-        content:
-          'Lyria’s fingers glowed faintly with frost-lit magic, casting a pale blue sheen on the wet stones.\n\n“The dead are not the only thing that lingers here,” she said softly. “Something ancient watches. And it knows we’re here.”',
-      },
-      {
-        id: 'msg-4',
-        role: 'system',
-        speakerName: 'Table',
-        createdAt: Date.now() - 1000 * 60 * 6,
-        content: 'You stand before the gate. The choice is yours.',
-        roll: {
-          expression: '1d20+2',
-          rolls: [{ sides: 20, value: 14, kept: true }],
-          modifier: 2,
-          total: 16,
-          mode: 'normal',
-          natural: 14,
-          critical: false,
-          fumble: false,
-          detail: '1d20+2: [14] + 2 = 16',
-          label: 'Perception Check',
-        },
-      },
-    ],
+    messages: chat.messages,
+    chats: [chat],
+    activeChatId: chat.id,
     homebrew: [],
+    srdOverrides: [],
+    compendiumArt: {},
+    compendiumDockOpen: false,
+    compendiumDockWidth: 560,
+    compendiumSearch: {
+      engine: 'google',
+      customUrl: 'https://www.google.com/search?q={query}',
+      lilWebhookUrl: '',
+      lilUseTextConnector: false,
+    },
     viewMode: 'novel',
     theme: 'midnight',
     layout: {
@@ -362,7 +451,7 @@ export function createSampleSnapshot(): AppSnapshot {
       rightWidth: 320,
       leftCollapsed: false,
       rightCollapsed: false,
-      leftTab: 'cast',
+      leftTab: 'chats',
       rightTab: 'sheet',
     },
     presets: [
@@ -371,7 +460,7 @@ export function createSampleSnapshot(): AppSnapshot {
         name: 'Novel Desk',
         viewMode: 'novel',
         theme: 'midnight',
-        layout: { leftWidth: 280, rightWidth: 320, leftCollapsed: false, rightCollapsed: false, leftTab: 'cast', rightTab: 'sheet' },
+        layout: { leftWidth: 280, rightWidth: 320, leftCollapsed: false, rightCollapsed: false, leftTab: 'chats', rightTab: 'sheet' },
       },
       {
         id: 'preset-vn',
@@ -413,6 +502,7 @@ export function createSampleSnapshot(): AppSnapshot {
     autoDirector: true,
     personaName: 'Wanderer',
     activePersonaId: 'persona-wanderer',
+    selectedSheetOwnerId: 'persona-wanderer',
     studioView: 'play',
     libraryTab: 'characters',
     sceneTitle: 'The Ashen Gate',

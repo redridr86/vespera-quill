@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handleLibraryRequest } from './scripts/library-fs.mjs'
+import { handleProxyRequest } from './scripts/proxy.mjs'
+import { handleLogErrorRequest } from './scripts/log-error.mjs'
+import { handleWebSearchRequest } from './scripts/web-search.mjs'
+import { handleCompendiumPromptRequest } from './scripts/compendium-prompt.mjs'
+import { seedDemoLibrary } from './scripts/seed-library.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
@@ -11,7 +16,24 @@ function libraryBridgePlugin(): Plugin {
   const attach = (server: { middlewares: { use: (fn: (req: unknown, res: unknown, next: () => void) => void) => void } }) => {
     server.middlewares.use((req, res, next) => {
       const request = req as { url?: string }
-      if (!request.url?.startsWith('/api/library')) {
+      const url = request.url ?? ''
+      if (url.startsWith('/api/log-error')) {
+        void handleLogErrorRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/web-search')) {
+        void handleWebSearchRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/compendium/incoming-prompt')) {
+        void handleCompendiumPromptRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/proxy')) {
+        void handleProxyRequest(req, res)
+        return
+      }
+      if (!url.startsWith('/api/library')) {
         next()
         return
       }
@@ -20,8 +42,14 @@ function libraryBridgePlugin(): Plugin {
   }
   return {
     name: 'vespera-library-bridge',
-    configureServer: attach,
-    configurePreviewServer: attach,
+    configureServer: (server) => {
+      void seedDemoLibrary(root)
+      attach(server)
+    },
+    configurePreviewServer: (server) => {
+      void seedDemoLibrary(root)
+      attach(server)
+    },
   }
 }
 

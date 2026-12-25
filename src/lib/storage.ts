@@ -95,7 +95,7 @@ export class SupabaseSyncAdapter implements StorageAdapter {
 }
 
 export const storage: StorageAdapter = new IndexedDbAdapter()
-export const SNAPSHOT_KEY = 'vespera.snapshot.v1'
+export const SNAPSHOT_KEY = 'vespera.snapshot.v2'
 
 export async function loadSnapshot(): Promise<AppSnapshot | null> {
   return storage.get<AppSnapshot>(SNAPSHOT_KEY)

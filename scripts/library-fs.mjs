@@ -87,6 +87,16 @@ export async function deleteLibraryItem(appRoot, kind, id) {
   await rm(dir, { recursive: true, force: true })
 }
 
+export function mimeTypeFor(filename) {
+  const lower = String(filename || '').toLowerCase()
+  if (lower.endsWith('.png')) return 'image/png'
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg'
+  if (lower.endsWith('.webp')) return 'image/webp'
+  if (lower.endsWith('.gif')) return 'image/gif'
+  if (lower.endsWith('.svg')) return 'image/svg+xml'
+  return 'application/octet-stream'
+}
+
 export async function readLibraryImage(appRoot, kind, id) {
   const item = await readLibraryItem(appRoot, kind, id)
   if (!item.imageName) return null
@@ -141,7 +151,7 @@ export async function handleLibraryRequest(req, res, appRoot) {
         return true
       }
       res.statusCode = 200
-      res.setHeader('content-type', 'application/octet-stream')
+      res.setHeader('content-type', mimeTypeFor(image.name))
       res.end(image.bytes)
       return true
     }
@@ -166,6 +176,13 @@ export async function handleLibraryRequest(req, res, appRoot) {
     sendJson(res, 404, { error: 'Unknown library route' })
     return true
   } catch (error) {
+    const { printErrorBlock } = await import('./error-log.mjs')
+    printErrorBlock({
+      source: 'library',
+      message: error instanceof Error ? error.message : 'Library bridge failed',
+      status: error.status ?? 500,
+      stack: error instanceof Error ? error.stack : '',
+    })
     sendJson(res, error.status ?? 500, { error: error instanceof Error ? error.message : 'Library bridge failed' })
     return true
   }
