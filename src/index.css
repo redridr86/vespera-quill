@@ -538,6 +538,43 @@ img { max-width: 100%; }
 .messenger .bubble .chat-image { max-width: 100%; }
 .visual-stage .chat-image { height: 88px; }
 .vn-composer-pin { position: sticky; bottom: 0; background: color-mix(in srgb, #161326 92%, transparent); padding-top: 6px; }
+
+.marinara-shell { height: 100%; display: grid; grid-template-rows: auto 1fr; background: #0b0b10; }
+.marinara-top { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.marinara-id { display: flex; gap: 10px; align-items: center; }
+.marinara-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; }
+.marinara-nav { overflow: auto; padding: 12px; border-right: 1px solid var(--line); }
+.marinara-nav-row { width: 100%; display: flex; justify-content: space-between; gap: 8px; background: transparent; border: 0; color: var(--text); padding: 8px; border-radius: 10px; }
+.marinara-nav-row.active { background: color-mix(in srgb, var(--violet) 18%, transparent); }
+.marinara-pane { overflow: auto; padding: 18px 22px 40px; }
+.marinara-section { margin-bottom: 28px; }
+.marinara-section-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+.marinara-section h2 { margin: 0; color: #ff6b8a; font-size: 22px; }
+.basics-grid, .form-grid-4 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+.form-grid-4 { grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+.avatar-frame { height: 180px; border: 1px dashed var(--line); border-radius: 16px; display: grid; place-items: center; overflow: hidden; margin-bottom: 8px; }
+.avatar-frame img, .chat-preview img { width: 100%; height: 100%; object-fit: cover; }
+.chat-preview { display: flex; gap: 10px; margin-top: 8px; }
+.preview-bubble { background: color-mix(in srgb, var(--violet) 22%, var(--panel)); border-radius: 14px; padding: 8px 10px; margin: 6px 0; }
+.story-field { border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px; background: var(--panel); }
+.story-field textarea { width: 100%; background: transparent; border: 0; resize: vertical; }
+.more-wrap { position: relative; }
+.more-menu { position: absolute; right: 0; top: 110%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: grid; gap: 6px; z-index: 5; min-width: 180px; }
+.more-menu button, .more-menu label { text-align: left; background: transparent; border: 0; color: var(--text); }
+.marinara-preview { position: fixed; right: 16px; bottom: 16px; width: 280px; z-index: 8; }
+.compendium-side { position: fixed; top: 58px; right: 0; bottom: 0; background: #0d0d14; border-left: 1px solid var(--line); z-index: 18; overflow: auto; padding: 12px; }
+.compendium-hero { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.compendium-layout { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 12px; }
+.compendium-dock.docked .compendium-layout { grid-template-columns: 1fr; }
+.compendium-dock.docked .compendium-cards { max-height: 34vh; grid-template-columns: 1fr 1fr; }
+.compendium-cards { display: grid; gap: 8px; max-height: 70vh; overflow: auto; }
+.compendium-card { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+.compendium-card.active { border-color: var(--gold); }
+.art-plate { width: 100%; height: auto; border-radius: 12px; display: block; }
+.linked-text { white-space: pre-wrap; line-height: 1.55; }
+.term-link { background: transparent; border: 0; color: var(--gold-2); padding: 0; text-decoration: underline; }
+.hover-pop { background: var(--panel-2); border: 1px solid var(--gold); border-radius: 10px; padding: 8px; margin: 8px 0; }
+.cheat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .library-hero { object-fit: contain; background: var(--bg-2); }
 .message-actions { margin-top: 6px; }
 .participant-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }

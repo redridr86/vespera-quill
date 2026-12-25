@@ -1,0 +1,1112 @@
+[
+  {
+    "id": "ability-score-and-modifier",
+    "name": "Ability Score and Modifier",
+    "tag": "",
+    "description": "A creature has six ability scores—Strength, Dexterity, Constitution, Intelligence, Wisdom, and\nCharisma—each of which has a corresponding modifier. Add the modifier when you make a D20 Test\nwith the corresponding ability or when a rule asks\nyou to do so. See also “Playing the Game” (“The Six\nAbilities”)."
+  },
+  {
+    "id": "acid",
+    "name": "Acid",
+    "tag": "",
+    "description": "Corrosive liquids, digestive enzymes\nBludgeoning\nBlunt objects, constriction, falling"
+  },
+  {
+    "id": "action",
+    "name": "Action",
+    "tag": "",
+    "description": "On your turn, you can take one action. Choose which\naction to take from those below or from the special\nactions provided by your features. See also “Playing\nthe Game” (“Actions”). These actions are defined\nelsewhere in this glossary:\nAttack\nDash\nDisengage\nDodge\nHelp\nHide\nInfluence\nMagic\nReady\nSearch\nStudy\nUtilize"
+  },
+  {
+    "id": "advantage",
+    "name": "Advantage",
+    "tag": "",
+    "description": "If you have Advantage on a D20 Test, roll two d20s,\nand use the higher roll. A roll can’t be affected by\nmore than one Advantage, and Advantage and Disadvantage on the same roll cancel each other. See\nalso “Playing the Game” (“D20 Tests”)."
+  },
+  {
+    "id": "adventure",
+    "name": "Adventure",
+    "tag": "",
+    "description": "An adventure is a series of encounters. A\nstory emerges through playing them. See also\n“Encounter.”"
+  },
+  {
+    "id": "alignment",
+    "name": "Alignment",
+    "tag": "",
+    "description": "A creature’s alignment broadly describes its ethical\nattitudes and ideals. Alignment is a combination of\ntwo factors: one identifies morality (good, evil, or\nneutral), and the other describes attitudes toward\norder (lawful, chaotic, or neutral). These factors allow for nine possible combinations, such as Lawful\nGood and Neutral Evil. See also “Character Creation”\n(“Create Your Character”)."
+  },
+  {
+    "id": "ally",
+    "name": "Ally",
+    "tag": "",
+    "description": "A creature is your ally if it is a member of your adventuring party, your friend, on your side in combat,\nor a creature that the rules or the GM designates as\nyour ally."
+  },
+  {
+    "id": "arcana",
+    "name": "Arcana",
+    "tag": "",
+    "description": "Spells, magic items, eldritch symbols,\nmagical traditions, planes of existence,\nand certain creatures (Aberrations,\nConstructs, Elementals, Fey, and\nMonstrosities)"
+  },
+  {
+    "id": "area-of-effect",
+    "name": "Area of Effect",
+    "tag": "",
+    "description": "The descriptions of many spells and other features\nspecify that they have an area of effect, which typically has one of six shapes. These shapes are defined elsewhere in this glossary:\nCone\nCube\nCylinder\nEmanation\nLine"
+  },
+  {
+    "id": "armor-class",
+    "name": "Armor Class",
+    "tag": "",
+    "description": "An Armor Class (AC) is the target number for an\nattack roll. AC represents how difficult it is to hit a\ntarget.\nYour base AC calculation is 10 plus your Dexterity\nmodifier. If a rule gives you another base AC calculation, you choose which calculation to use; you can’t\nuse more than one. See also “Attack Roll.”"
+  },
+  {
+    "id": "armor-training",
+    "name": "Armor Training",
+    "tag": "",
+    "description": "Armor training allows you to use armor of a certain\ncategory without the following drawbacks. If you\nwear Light, Medium, or Heavy armor and lack training with it, you have Disadvantage on any D20 Test\nthat involves Strength or Dexterity, and you can’t\ncast spells. If you use a Shield and lack training with\nit, you don’t gain its AC bonus. See also “Disadvantage” and “Equipment” (“Armor”)."
+  },
+  {
+    "id": "attack",
+    "name": "Attack",
+    "tag": "Action",
+    "description": "When you take the Attack action, you can make one\nattack roll with a weapon or an Unarmed Strike."
+  },
+  {
+    "id": "attack-roll",
+    "name": "Attack Roll",
+    "tag": "",
+    "description": "An attack roll is a D20 Test that represents making\nan attack with a weapon, an Unarmed Strike, or a\nspell. See also “Playing the Game” (“D20 Tests”)."
+  },
+  {
+    "id": "attitude",
+    "name": "Attitude",
+    "tag": "",
+    "description": "A monster has a starting attitude toward a player\ncharacter: Friendly, Hostile, or Indifferent. See also\n“Friendly,” “Hostile,” “Indifferent,” and “Influence.”"
+  },
+  {
+    "id": "attunement",
+    "name": "Attunement",
+    "tag": "",
+    "description": "Some magic items require a creature to form a\nbond—called Attunement—with them before the\ncreature can use an item’s magical properties. A\ncreature can have Attunement with no more than\nthree magic items at a time. See also “Equipment”\n(“Magic Items”)."
+  },
+  {
+    "id": "blinded",
+    "name": "Blinded",
+    "tag": "Condition",
+    "description": "While you have the Blinded condition, you experience the following effects.\nCan’t See. You can’t see and automatically fail any\nability check that requires sight."
+  },
+  {
+    "id": "blindsight",
+    "name": "Blindsight",
+    "tag": "",
+    "description": "If you have Blindsight, you can see within a specific\nrange without relying on physical sight. Within that\nrange, you can see anything that isn’t behind Total\nCover even if you have the Blinded condition or are\nin Darkness. Moreover, in that range, you can see\nsomething that has the Invisible condition."
+  },
+  {
+    "id": "bloodied",
+    "name": "Bloodied",
+    "tag": "",
+    "description": "A creature is Bloodied while it has half its Hit Points\nor fewer remaining."
+  },
+  {
+    "id": "bonus-action",
+    "name": "Bonus Action",
+    "tag": "",
+    "description": "A Bonus Action is a special action that you can take\non the same turn that you take an action. You can’t\ntake more than one Bonus Action on a turn, and you\nhave a Bonus Action to take only if a rule explicitly\nsays so. See also “Playing the Game” (“Actions”)."
+  },
+  {
+    "id": "breaking-objects",
+    "name": "Breaking Objects",
+    "tag": "",
+    "description": "Objects can be harmed by attacks and by some\nspells, using the rules below. If an object is exceedingly fragile, the GM may allow a creature to break\nit automatically with the Attack or Utilize action.\nArmor Class. The Object Armor Class table suggests ACs for various substances.\nObject Armor Class\nAC\nSubstance\nAC\nSubstance\nCloth, paper, rope\nIron, steel\nCrystal, glass, ice\nMithral\nWood\nAdamantine"
+  },
+  {
+    "id": "bright-light",
+    "name": "Bright Light",
+    "tag": "",
+    "description": "Bright Light is normal illumination. See also “Playing the Game” (“Exploration”)."
+  },
+  {
+    "id": "burning",
+    "name": "Burning",
+    "tag": "Hazard",
+    "description": "A burning creature or object takes 1d4 Fire damage\nat the start of each of its turns. As an action, you\ncan extinguish fire on yourself by giving yourself\nthe Prone condition and rolling on the ground.\nThe fire also goes out if it is doused, submerged, or\nsuffocated."
+  },
+  {
+    "id": "burrow-speed",
+    "name": "Burrow Speed",
+    "tag": "",
+    "description": "A creature that has a Burrow Speed can use that\nspeed to move through sand, earth, mud, or ice. The\ncreature can’t burrow through solid rock unless the\ncreature has a trait that allows it to do so. See also\n“Speed.”"
+  },
+  {
+    "id": "campaign",
+    "name": "Campaign",
+    "tag": "",
+    "description": "A campaign is a series of adventures. See also\n“Adventure.”"
+  },
+  {
+    "id": "cantrip",
+    "name": "Cantrip",
+    "tag": "",
+    "description": "A cantrip is a level 0 spell, which is cast without a\nspell slot. See also “Spells.”"
+  },
+  {
+    "id": "carrying-capacity",
+    "name": "Carrying Capacity",
+    "tag": "",
+    "description": "Your size and Strength score determine the maximum weight in pounds that you can carry, as shown\nin the Carrying Capacity table. The table also shows\nthe maximum weight you can drag, lift, or push.\nWhile dragging, lifting, or pushing weight in excess of the maximum weight you can carry, your\nSpeed can be no more than 5 feet.\nCarrying Capacity\nCreature Size\nCarry\nDrag/Lift/Push\nTiny\nStr. × 7.5 lb.\nStr. × 15 lb.\nSmall/Medium\nStr. × 15 lb.\nStr. × 30 lb.\nLarge\nStr. × 30 lb.\nStr. × 60 lb.\nHuge\nStr. × 60 lb.\nStr. × 120 lb.\nGargantuan\nStr. × 120 lb.\nStr. × 240 lb."
+  },
+  {
+    "id": "challenge-rating",
+    "name": "Challenge Rating",
+    "tag": "",
+    "description": "Challenge Rating (CR) summarizes the threat a\nmonster poses to a group of four player characters.\nCompare a monster’s CR to the characters’ level. If\nthe CR is higher, the monster is likely a danger. If the\nCR is lower, the monster likely poses little threat.\nBut circumstances and the number of player characters can significantly alter how threatening a monster is in actual play. “Gameplay Toolbox” (“Combat\nEncounters”) provides guidance to the GM on using\nCR while planning potential combat encounters. See\nalso “Stat Block.”"
+  },
+  {
+    "id": "character-sheet",
+    "name": "Character Sheet",
+    "tag": "",
+    "description": "A character sheet is a paper or digital record that\nyou use to track your character’s information. See\nalso “Character Creation.”"
+  },
+  {
+    "id": "charmed",
+    "name": "Charmed",
+    "tag": "Condition",
+    "description": "While you have the Charmed condition, you experience the following effects."
+  },
+  {
+    "id": "climb-speed",
+    "name": "Climb Speed",
+    "tag": "",
+    "description": "A Climb Speed can be used in place of Speed to traverse a vertical surface without expending the extra\nmovement normally associated with climbing. See\nalso “Climbing” and “Speed.”"
+  },
+  {
+    "id": "climbing",
+    "name": "Climbing",
+    "tag": "",
+    "description": "While you’re climbing, each foot of movement costs\n1 extra foot (2 extra feet in Difficult Terrain). You\nignore this extra cost if you have a Climb Speed and\nuse it to climb.\nAt the GM’s option, climbing a slippery surface or\none with few handholds might require a successful\nDC 15 Strength (Athletics) check."
+  },
+  {
+    "id": "cold",
+    "name": "Cold",
+    "tag": "",
+    "description": "Freezing water, icy blasts\nFire\nFlames, unbearable heat\nForce\nPure magical energy\nLightning\nElectricity\nType\nExamples\nNecrotic\nLife-draining energy"
+  },
+  {
+    "id": "concentration",
+    "name": "Concentration",
+    "tag": "",
+    "description": "Some spells and other effects require Concentration\nto remain active, as specified in their descriptions.\nIf the effect’s creator loses Concentration, the effect\nends. If the effect has a maximum duration, the effect’s description specifies how long the creator can\nconcentrate on it: up to 1 minute, 1 hour, or some\nother duration. The creator can end Concentration\nat any time (no action required). The following factors break Concentration.\nAnother Concentration Effect. You lose Concentration on an effect the moment you start casting\na spell that requires Concentration or activate another effect that requires Concentration."
+  },
+  {
+    "id": "condition",
+    "name": "Condition",
+    "tag": "",
+    "description": "A condition is a temporary game state. The definition of a condition says how it affects its recipient,\nand various rules define how to end a condition.\nThis glossary defines these conditions:\nBlinded\nCharmed\nDeafened\nExhaustion\nFrightened\nGrappled\nIncapacitated\nInvisible\nParalyzed\nPetrified\nPoisoned\nProne\nRestrained\nStunned"
+  },
+  {
+    "id": "cone",
+    "name": "Cone",
+    "tag": "Area of Effect",
+    "description": "A Cone is an area of effect that extends in straight\nlines from a point of origin in a direction its creator\nchooses. A Cone’s width at any point along its length\nis equal to that point’s distance from the point of\norigin. For example, a Cone is 15 feet wide at a point\nalong its length that is 15 feet from the point of\norigin. The effect that creates a Cone specifies its\nmaximum length.\nA Cone’s point of origin isn’t included in the area\nof effect unless its creator decides otherwise."
+  },
+  {
+    "id": "cover",
+    "name": "Cover",
+    "tag": "",
+    "description": "Cover provides a degree of protection to a target\nbehind it. There are three degrees of cover, each of\nwhich provides a different benefit to a target: Half\nCover (+2 bonus to AC and Dexterity saving throws),\nThree-Quarters Cover (+5 bonus to AC and Dexterity saving throws), and Total Cover (can’t be targeted directly). If behind more than one degree of\ncover, a target benefits only from the most protective degree. See also “Playing the Game” (“Combat”)."
+  },
+  {
+    "id": "crawling",
+    "name": "Crawling",
+    "tag": "",
+    "description": "While you’re crawling, each foot of movement costs\n1 extra foot (2 extra feet in Difficult Terrain). See\nalso “Speed.”"
+  },
+  {
+    "id": "creating-a-background",
+    "name": "Creating a Background",
+    "tag": "",
+    "description": "A character’s background represents what the character did prior to becoming an adventurer. Creating\na unique background or customizing an existing\none can reflect the particular theme of your campaign or elements of your world. You can also create\na background to help a player craft the story they\nhave in mind for their character.\nThis section describes, step by step, how you can\ncreate backgrounds tailored for your world and the\nheroes in it.\n1: Choose Abilities\nChoose three abilities that seem appropriate for the\nbackground:\nStrength or Dexterity. These abilities are ideal for\na background involving physical exertion.\nConstitution. This ability is ideal for a background\nthat involves endurance or long hours of activity.\nTravel Terrain\nTerrain\nMaximum Pace\nEncounter Distance\nForaging DC\nNavigation DC\nSearch DC\nArctic\nFast*\n6d6 × 10 feet\nCoastal\nNormal\n2d10 × 10 feet\nDesert\nNormal\n6d6 × 10 feet\nForest\nNormal\n2d8 × 10 feet\nGrassland\nFast\n6d6 × 10 feet\nHill\nNormal\n2d10 × 10 feet\nMountain\nSlow\n4d10 × 10 feet\nSwamp\nSlow\n2d8 × 10 feet\nUnderdark\nNormal\n2d6 × 10 feet\nUrban\nNormal\n2d6 × 10 feet\nWaterborne\nSpecial†\n6d6 × 10 feet\n*Appropriate equipment (such as skis) is necessary to keep up a Fast pace in Arctic terrain.\n†Characters’ rate of travel while waterborne depends on the vehicle carrying them; see “Vehicles.”"
+  },
+  {
+    "id": "creature",
+    "name": "Creature",
+    "tag": "",
+    "description": "Any being in the game, including a player’s character, is a creature. See also “Creature Type.”"
+  },
+  {
+    "id": "creature-type",
+    "name": "Creature Type",
+    "tag": "",
+    "description": "Every creature, including every player character,\nhas a tag in the rules that identifies the type of creature it is. Most player characters are of the Humanoid type. These are the game’s creature types:\nAberration\nBeast\nCelestial\nConstruct\nDragon\nElemental\nFey\nFiend\nGiant\nHumanoid\nMonstrosity\nOoze\nPlant"
+  },
+  {
+    "id": "critical-hit",
+    "name": "Critical Hit",
+    "tag": "",
+    "description": "If you roll a 20 on the d20 for an attack roll, you\nscore a Critical Hit, and the attack hits regardless of\nany modifiers or the target’s AC. A Critical Hit lets\nyou roll extra dice for the attack’s damage against\nthe target. Roll all of the attack’s damage dice twice\nand add them together. Then add any relevant modifiers. See also “Playing the Game” (“Damage and\nHealing”)."
+  },
+  {
+    "id": "cube",
+    "name": "Cube",
+    "tag": "Area of Effect",
+    "description": "A Cube is an area of effect that extends in straight\nlines from a point of origin located anywhere on a\nface of the Cube. The effect that creates a Cube specifies its size, which is the length of each side.\nA Cube’s point of origin isn’t included in the area\nof effect unless its creator decides otherwise."
+  },
+  {
+    "id": "curses",
+    "name": "Curses",
+    "tag": "",
+    "description": "Some game effects curse a creature or an object.\nThe effect that confers a curse defines what the\ncurse does. Curses can be removed by the Remove\nCurse and Greater Restoration spells or other magic\nthat explicitly ends curses."
+  },
+  {
+    "id": "cylinder",
+    "name": "Cylinder",
+    "tag": "Area of Effect",
+    "description": "A Cylinder is an area of effect that extends in\nstraight lines from a point of origin located at the\ncenter of the circular top or bottom of the Cylinder.\nThe effect that creates a Cylinder specifies the radius of the Cylinder’s base and the Cylinder’s height.\nA Cylinder’s point of origin is included in the area\nof effect."
+  },
+  {
+    "id": "d20-test",
+    "name": "D20 Test",
+    "tag": "",
+    "description": "D20 Tests encompass the three main d20 rolls of\nthe game: ability checks, attack rolls, and saving\nthrows. If something in the game affects D20 Tests,\nit affects all three of these rolls. The GM determines\nwhether a D20 Test is warranted in a given circumstance. See also “Playing the Game” (“D20 Tests”)."
+  },
+  {
+    "id": "damage",
+    "name": "Damage",
+    "tag": "",
+    "description": "Damage represents harm that causes a creature or\nan object to lose Hit Points."
+  },
+  {
+    "id": "damage-roll",
+    "name": "Damage Roll",
+    "tag": "",
+    "description": "A damage roll is a die roll, adjusted by any applicable modifiers, that deals damage to a target. See also\n“Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "damage-threshold",
+    "name": "Damage Threshold",
+    "tag": "",
+    "description": "A creature or an object that has a damage threshold has Immunity to all damage unless it takes an\namount of damage from a single attack or effect\nequal to or greater than its damage threshold, in\nwhich case it takes that entire instance of damage. Any damage that fails to meet or exceed the\ndamage threshold is superficial and doesn’t reduce\nHit Points. For example, if an object has a damage\nthreshold of 10, the object takes no damage if 9\ndamage is dealt to it, since that damage fails to\nexceed the threshold. If the same object is dealt 11\ndamage, it takes all of that damage."
+  },
+  {
+    "id": "damage-types",
+    "name": "Damage Types",
+    "tag": "",
+    "description": "Attacks and other harmful effects deal different\ntypes of damage. Damage types have no rules of\ntheir own, but other rules, such as Resistance, rely\non the types. The Damage Types table offers examples to help a GM assign a type to a new effect.\nDamage Types\nType\nExamples"
+  },
+  {
+    "id": "darkness",
+    "name": "Darkness",
+    "tag": "",
+    "description": "An area of Darkness is Heavily Obscured. See\nalso “Heavily Obscured” and “Playing the Game”\n(“Exploration”)."
+  },
+  {
+    "id": "darkvision",
+    "name": "Darkvision",
+    "tag": "",
+    "description": "If you have Darkvision, you can see in Dim Light\nwithin a specified range as if it were Bright Light\nand in Darkness within that range as if it were"
+  },
+  {
+    "id": "dash",
+    "name": "Dash",
+    "tag": "Action",
+    "description": "When you take the Dash action, you gain extra\nmovement for the current turn. The increase equals\nyour Speed after applying any modifiers. With a\nSpeed of 30 feet, for example, you can move up to\n60 feet on your turn if you Dash. If your Speed of 30\nfeet is reduced to 15 feet, you can move up to 30 feet\nthis turn if you Dash.\nIf you have a special speed, such as a Fly Speed or\nSwim Speed, you can use that speed instead of your\nSpeed when you take this action. You choose which\nspeed to use each time you take it. See also “Speed.”"
+  },
+  {
+    "id": "dead",
+    "name": "Dead",
+    "tag": "",
+    "description": "A dead creature has no Hit Points and can’t regain\nthem unless it is first revived by magic such as the\nRaise Dead or Revivify spell. When such a spell is\ncast, the spirit knows who is casting it and can refuse. The spirit of a dead creature has left the body\nand departed for the Outer Planes, and reviving the\ncreature requires calling the spirit back.\nIf the creature returns to life, the revival effect\ndetermines the creature’s current Hit Points. Unless otherwise stated, the creature returns to life\nwith any conditions, magical contagions, or curses\nthat were affecting it at death if the durations of\nthose effects are still ongoing. If the creature died\nwith any Exhaustion levels, it returns with 1 fewer\nlevel. If the creature had Attunement to one or more\nmagic items, it is no longer attuned to them."
+  },
+  {
+    "id": "deafened",
+    "name": "Deafened",
+    "tag": "Condition",
+    "description": "While you have the Deafened condition, you experience the following effect.\nCan’t Hear. You can’t hear and automatically fail\nany ability check that requires hearing."
+  },
+  {
+    "id": "death-saving-throw",
+    "name": "Death Saving Throw",
+    "tag": "",
+    "description": "A player character must make a Death Saving\nThrow (also called a Death Save) if they start their\nturn with 0 Hit Points. See also “Playing the Game”\n(“Damage and Healing”)."
+  },
+  {
+    "id": "dehydration",
+    "name": "Dehydration",
+    "tag": "Hazard",
+    "description": "A creature requires an amount of water per day\nbased on its size, as shown in the Water Needs per\nDay table. A creature that drinks less than half the\nrequired water for a day gains 1 Exhaustion level\nat the day’s end. Exhaustion caused by dehydration can’t be removed until the creature drinks the\nfull amount of water required for a day. See also\n“Exhaustion.”\nWater Needs per Day\nSize\nWater\nTiny\n1/4 gallon\nSmall\n1 gallon\nMedium\n1 gallon\nSize\nWater\nLarge\n4 gallons\nHuge\n16 gallons\nGargantuan\n64 gallons"
+  },
+  {
+    "id": "difficult-terrain",
+    "name": "Difficult Terrain",
+    "tag": "",
+    "description": "If a space is Difficult Terrain, every foot of movement in that space costs 1 extra foot. For example,\nmoving 5 feet through Difficult Terrain costs 10 feet\nof movement. Difficult Terrain isn’t cumulative; either a space is Difficult Terrain or it isn’t.\nA space is Difficult Terrain if the space contains\nany of the following or something similar:\n•\tA creature that isn’t Tiny or your ally\n•\tFurniture that is sized for creatures of your size or\nlarger\n•\tHeavy snow, ice, rubble, or undergrowth\n•\tLiquid that’s between shin- and waist-deep\n•\tA narrow opening sized for a creature one size\nsmaller than you\n•\tA slope of 20 degrees or more"
+  },
+  {
+    "id": "difficulty-class",
+    "name": "Difficulty Class",
+    "tag": "",
+    "description": "A Difficulty Class (DC) is the target number for an\nability check or a saving throw. See also “Playing the\nGame” (“D20 Tests”)."
+  },
+  {
+    "id": "dim-light",
+    "name": "Dim Light",
+    "tag": "",
+    "description": "An area with Dim Light is Lightly Obscured. See\nalso “Lightly Obscured” and “Playing the Game”\n(“Exploration”)."
+  },
+  {
+    "id": "disadvantage",
+    "name": "Disadvantage",
+    "tag": "",
+    "description": "If you have Disadvantage on a D20 Test, roll two\nd20s and use the lower roll. A roll can’t be affected\nby more than one Disadvantage, and Advantage and\nDisadvantage on the same roll cancel each other. See\nalso “Playing the Game” (“D20 Tests”)."
+  },
+  {
+    "id": "disengage",
+    "name": "Disengage",
+    "tag": "Action",
+    "description": "If you take the Disengage action, your movement\ndoesn’t provoke Opportunity Attacks for the rest of\nthe current turn."
+  },
+  {
+    "id": "dodge",
+    "name": "Dodge",
+    "tag": "Action",
+    "description": "If you take the Dodge action, you gain the following\nbenefits: until the start of your next turn, any attack\nroll made against you has Disadvantage if you can\nsee the attacker, and you make Dexterity saving\nthrows with Advantage.\nYou lose these benefits if you have the Incapacitated condition or if your Speed is 0."
+  },
+  {
+    "id": "emanation",
+    "name": "Emanation",
+    "tag": "Area of Effect",
+    "description": "An Emanation is an area of effect that extends in\nstraight lines from a creature or an object in all directions. The effect that creates an Emanation specifies the distance it extends."
+  },
+  {
+    "id": "encounter",
+    "name": "Encounter",
+    "tag": "",
+    "description": "An encounter is a scene in an adventure that is part\nof at least one of the game’s three pillars: social interaction, exploration, or combat. See also “Playing\nthe Game” (“Social Interaction,” “Exploration,” and\n“Combat”)."
+  },
+  {
+    "id": "enemy",
+    "name": "Enemy",
+    "tag": "",
+    "description": "A creature is your enemy if it fights against you in\ncombat, actively works to harm you, or is designated as your enemy by the rules or GM."
+  },
+  {
+    "id": "equipping-and-unequipping-weapons-you-can",
+    "name": "Equipping and Unequipping Weapons. You can",
+    "tag": "",
+    "description": "either equip or unequip one weapon when you make\nan attack as part of this action. You do so either\nbefore or after the attack. If you equip a weapon\nbefore an attack, you don’t need to use it for that attack. Equipping a weapon includes drawing it from\na sheath or picking it up. Unequipping a weapon includes sheathing, stowing, or dropping it."
+  },
+  {
+    "id": "exhaustion",
+    "name": "Exhaustion",
+    "tag": "Condition",
+    "description": "While you have the Exhaustion condition, you\nexperience the following effects.\nExhaustion Levels. This condition is cumulative."
+  },
+  {
+    "id": "experience-points",
+    "name": "Experience Points",
+    "tag": "",
+    "description": "As they overcome challenges and complete adventures, characters earn Experience Points (XP),\nwhich are awarded by the Game Master. When a\ncharacter’s XP total crosses certain thresholds,\nthe character’s level increases. See also “Level\nAdvancement.”"
+  },
+  {
+    "id": "expertise",
+    "name": "Expertise",
+    "tag": "",
+    "description": "Expertise is a feature that enhances your use of a\nskill proficiency. When you make an ability check\nwith a skill proficiency in which you have Expertise,\nyour Proficiency Bonus is doubled for that check unless the bonus is doubled by another feature.\nIf you gain Expertise, you gain it in one skill in\nwhich you have proficiency. You can’t have Expertise in the same skill proficiency more than once.\nSee also “Playing the Game” (“Proficiency”)."
+  },
+  {
+    "id": "extended-travel",
+    "name": "Extended Travel",
+    "tag": "",
+    "description": "Characters can push themselves to travel for more\nthan 8 hours per day, at the risk of tiring. At the end\nof each additional hour of travel beyond 8 hours,\neach character must succeed on a Constitution saving throw or gain 1 Exhaustion level. The DC is 10\nplus 1 for each hour past 8 hours."
+  },
+  {
+    "id": "falling",
+    "name": "Falling",
+    "tag": "Hazard",
+    "description": "A creature that falls takes 1d6 Bludgeoning damage at the end of the fall for every 10 feet it fell, to\na maximum of 20d6. When the creature lands, it\nhas the Prone condition unless it avoids taking any\ndamage from the fall.\nA creature that falls into water or another liquid\ncan use its Reaction to make a DC 15 Strength (Athletics) or Dexterity (Acrobatics) check to hit the\nsurface head or feet first. On a successful check, any\ndamage resulting from the fall is halved."
+  },
+  {
+    "id": "first-you-decide-what-perceivable-circumstance",
+    "name": "First, you decide what perceivable circumstance",
+    "tag": "",
+    "description": "will trigger your Reaction. Then, you choose the\naction you will take in response to that trigger, or\nyou choose to move up to your Speed in response\nto it. Examples include “If the cultist steps on the\ntrapdoor, I’ll pull the lever that opens it,” and “If the\nzombie steps next to me, I move away.”\nWhen the trigger occurs, you can either take your\nReaction right after the trigger finishes or ignore\nthe trigger.\nWhen you Ready a spell, you cast it as normal (expending any resources used to cast it) but hold its\nenergy, which you release with your Reaction when\nthe trigger occurs. To be readied, a spell must have\na casting time of an action, and holding on to the\nspell’s magic requires Concentration, which you can\nmaintain up to the start of your next turn. If your\nConcentration is broken, the spell dissipates without taking effect."
+  },
+  {
+    "id": "fly-speed",
+    "name": "Fly Speed",
+    "tag": "",
+    "description": "A Fly Speed can be used to travel through the air.\nWhile you have a Fly Speed, you can stay aloft until\nyou land, fall, or die. See also “Flying” and “Speed.”"
+  },
+  {
+    "id": "flying",
+    "name": "Flying",
+    "tag": "",
+    "description": "A variety of effects allow a creature to fly. While flying, you fall if you have the Incapacitated or Prone\ncondition or your Fly Speed is reduced to 0. You can\nstay aloft in those circumstances if you can hover.\nSee also “Falling” and “Fly Speed.”"
+  },
+  {
+    "id": "friendly",
+    "name": "Friendly",
+    "tag": "Attitude",
+    "description": "A Friendly creature views you favorably. You\nhave Advantage on an ability check to influence a\nFriendly creature. See also “Influence.”"
+  },
+  {
+    "id": "frightened",
+    "name": "Frightened",
+    "tag": "Condition",
+    "description": "While you have the Frightened condition, you experience the following effects."
+  },
+  {
+    "id": "good-roads",
+    "name": "Good Roads",
+    "tag": "",
+    "description": "The presence of a good road increases the group’s\nmaximum pace by one step (from Slow to Normal or\nfrom Normal to Fast)."
+  },
+  {
+    "id": "grappled",
+    "name": "Grappled",
+    "tag": "Condition",
+    "description": "While you have the Grappled condition, you experience the following effects.\nSpeed 0. Your Speed is 0 and can’t increase.\nAttacks Affected. You have Disadvantage on attack rolls against any target other than the grappler."
+  },
+  {
+    "id": "grappled-condition-successfully-grappling-a",
+    "name": "Grappled Condition. Successfully grappling a",
+    "tag": "",
+    "description": "creature gives it the Grappled condition."
+  },
+  {
+    "id": "grappling",
+    "name": "Grappling",
+    "tag": "",
+    "description": "A creature can grapple another creature. Characters typically grapple by using an Unarmed Strike."
+  },
+  {
+    "id": "hazard",
+    "name": "Hazard",
+    "tag": "",
+    "description": "A hazard is an environmental danger. See also\n“Burning,” “Dehydration,” “Falling,” “Malnutrition,”\nand “Suffocation.”"
+  },
+  {
+    "id": "healing",
+    "name": "Healing",
+    "tag": "",
+    "description": "Healing is how you regain Hit Points. See also “Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "heavily-obscured",
+    "name": "Heavily Obscured",
+    "tag": "",
+    "description": "You have the Blinded condition while trying to see\nsomething in a Heavily Obscured space. See also\n“Blinded,” “Darkness,” and “Playing the Game”\n(“Exploration”)."
+  },
+  {
+    "id": "help",
+    "name": "Help",
+    "tag": "Action",
+    "description": "When you take the Help action, you do one of the\nfollowing."
+  },
+  {
+    "id": "heroic-inspiration",
+    "name": "Heroic Inspiration",
+    "tag": "",
+    "description": "If you (a player character) have Heroic Inspiration,\nyou can expend it to reroll any die immediately after rolling it, and you must use the new roll.\nIf you gain Heroic Inspiration but already have it,\nit’s lost unless you give it to a player character who\nlacks it."
+  },
+  {
+    "id": "hide",
+    "name": "Hide",
+    "tag": "Action",
+    "description": "With the Hide action, you try to hide yourself. To do\nso, you must succeed on a DC 15 Dexterity (Stealth)\ncheck while you’re Heavily Obscured or behind\nThree-Quarters Cover or Total Cover, and you must\nbe out of any enemy’s line of sight; if you can see a\ncreature, you can discern whether it can see you.\nOn a successful check, you have the Invisible condition while hidden. Make note of your check’s total,\nwhich is the DC for a creature to find you with a\nWisdom (Perception) check."
+  },
+  {
+    "id": "high-jump",
+    "name": "High Jump",
+    "tag": "",
+    "description": "When you make a High Jump, you leap into the\nair a number of feet equal to 3 plus your Strength\nmodifier (minimum of 0 feet) if you move at least\n10 feet on foot immediately before the jump. When\nyou make a standing High Jump, you can jump only\nhalf that distance. Either way, each foot of the jump\ncosts a foot of movement."
+  },
+  {
+    "id": "history",
+    "name": "History",
+    "tag": "",
+    "description": "Historic events and people, ancient\ncivilizations, wars, and certain creatures\n(Giants and Humanoids)"
+  },
+  {
+    "id": "hit-point-dice",
+    "name": "Hit Point Dice",
+    "tag": "",
+    "description": "Hit Point Dice, or Hit Dice for short, help determine\na player character’s Hit Point maximum, as explained in “Character Creation.” Most monsters also\nhave Hit Dice. A creature can spend Hit Dice during\na Short Rest to regain Hit Points. See also “Short\nRest.”"
+  },
+  {
+    "id": "hit-points",
+    "name": "Hit Points",
+    "tag": "",
+    "description": "Hit Points (HP) are a measure of how difficult it is\nto kill or destroy a creature or an object. Damage\nreduces Hit Points, and healing restores them.\nYou can’t have more Hit Points than your Hit Point\nmaximum, and you can’t have less than 0. See also\n“Breaking Objects” and “Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "hostile",
+    "name": "Hostile",
+    "tag": "Attitude",
+    "description": "A Hostile creature views you unfavorably. You have\nDisadvantage on an ability check to influence a Hostile creature. See also “Influence.”"
+  },
+  {
+    "id": "hover",
+    "name": "Hover",
+    "tag": "",
+    "description": "Some creatures can hover, as noted in their stat\nblocks, and some spells and other effects grant the\nability to hover. Hovering while flying prevents\nyou from falling in certain circumstances. See also\n“Flying.”"
+  },
+  {
+    "id": "illusions",
+    "name": "Illusions",
+    "tag": "",
+    "description": "Spells and other effects sometimes create magical illusions. Such an effect defines what the illusion does\nand which senses or mental faculties it deceives.\nIf an illusion manifests in space, the illusion is\ninsubstantial and weightless, yet it seems to be\naffected by the environment as if the illusion were\nreal unless the effect that created it specifies otherwise. For example, a visual illusion of a creature\ncasts shadows and reflections, and wind appears\nto affect the illusory creature. Similarly, an audible\nillusion echoes in an echoey space."
+  },
+  {
+    "id": "immunities-this-section-lists-the-monster-s",
+    "name": "Immunities. This section lists the monster’s",
+    "tag": "",
+    "description": "damage and condition Immunities, if any. See also\n“Immunity.”"
+  },
+  {
+    "id": "immunity",
+    "name": "Immunity",
+    "tag": "",
+    "description": "If you have Immunity to a damage type or a condition, it doesn’t affect you in any way."
+  },
+  {
+    "id": "improvised-weapons",
+    "name": "Improvised Weapons",
+    "tag": "",
+    "description": "An improvised weapon is an object wielded as a\nmakeshift weapon, such as broken glass, a table leg,\nor a frying pan. A Simple or Martial weapon also\ncounts as an improvised weapon if it’s wielded in\na way contrary to its design; if you use a Ranged\nweapon to make a melee attack or throw a Melee weapon that lacks the Thrown property, the\nweapon counts as an improvised weapon. An improvised weapon follows the rules below.\nProficiency. Don’t add your Proficiency Bonus to\nattack rolls with an improvised weapon."
+  },
+  {
+    "id": "incapacitated",
+    "name": "Incapacitated",
+    "tag": "Condition",
+    "description": "While you have the Incapacitated condition, you experience the following effects.\nInactive. You can’t take any action, Bonus Action,\nor Reaction.\nNo Concentration. Your Concentration is broken.\nSpeechless. You can’t speak.\nSurprised. If you’re Incapacitated when you roll\nInitiative, you have Disadvantage on the roll."
+  },
+  {
+    "id": "incapacitated-or-dead-your-concentration-ends",
+    "name": "Incapacitated or Dead. Your Concentration ends",
+    "tag": "",
+    "description": "if you have the Incapacitated condition or you die."
+  },
+  {
+    "id": "indifferent",
+    "name": "Indifferent",
+    "tag": "Attitude",
+    "description": "An Indifferent creature has no desire to help or hinder you. Indifferent is the default attitude of a monster. See also “Influence.”"
+  },
+  {
+    "id": "influence",
+    "name": "Influence",
+    "tag": "Action",
+    "description": "With the Influence action, you urge a monster to\ndo something. Describe or roleplay how you’re\ncommunicating with the monster. Are you trying to\ndeceive, intimidate, amuse, or gently persuade? The\nGM then determines whether the monster feels willing, unwilling, or hesitant due to your interaction;\nthis determination establishes whether an ability\ncheck is necessary, as explained below.\nWilling. If your urging aligns with the monster’s\ndesires, no ability check is necessary; the monster\nfulfills your request in a way it prefers.\nUnwilling. If your urging is repugnant to the monster or counter to its alignment, no ability check is\nnecessary; it doesn’t comply.\nHesitant. If you urge the monster to do something\nthat it is hesitant to do, you must make an ability\ncheck, which is affected by the monster’s attitude:\nIndifferent, Friendly, or Hostile, each of which is\ndefined in this glossary. The Influence Checks table suggests which ability check to make based on\nhow you’re interacting with the monster. The GM\nchooses the check, which has a default DC equal to\n15 or the monster’s Intelligence score, whichever\nis higher. On a successful check, the monster does\nas urged. On a failed check, you must wait 24 hours\n(or a duration set by the GM) before urging it in the\nsame way again.\nInfluence Checks\nAbility Check\nInteraction\nCharisma (Deception)\nDeceiving a monster\nthat understands you\nCharisma (Intimidation)\nIntimidating a monster\nCharisma (Performance)\nAmusing a monster\nCharisma (Persuasion)\nPersuading a monster\nthat understands you\nWisdom (Animal Handling)\nGently coaxing a Beast\nor Monstrosity"
+  },
+  {
+    "id": "initiative",
+    "name": "Initiative",
+    "tag": "",
+    "description": "Initiative determines the order of turns during combat. The combat rules in “Playing the Game” explain\nhow to roll Initiative."
+  },
+  {
+    "id": "investigation",
+    "name": "Investigation",
+    "tag": "",
+    "description": "Traps, ciphers, riddles, and gadgetry\nNature"
+  },
+  {
+    "id": "invisible",
+    "name": "Invisible",
+    "tag": "Condition",
+    "description": "While you have the Invisible condition, you experience the following effects.\nSurprise. If you’re Invisible when you roll Initiative, you have Advantage on the roll.\nConcealed. You aren’t affected by any effect that\nrequires its target to be seen unless the effect’s creator can somehow see you. Any equipment you are\nwearing or carrying is also concealed."
+  },
+  {
+    "id": "jumping",
+    "name": "Jumping",
+    "tag": "",
+    "description": "When you jump, you make either a Long Jump (horizontal) or a High Jump (vertical). See also “Long\nJump” and “High Jump.”"
+  },
+  {
+    "id": "knocking-out-a-creature",
+    "name": "Knocking Out a Creature",
+    "tag": "",
+    "description": "When you would reduce a creature to 0 Hit Points\nwith a melee attack, you can instead reduce the\ncreature to 1 Hit Point. The creature then has the\nUnconscious condition and starts a Short Rest.\nThe creature remains Unconscious until it regains\nany Hit Points or until someone uses an action to\nadminister first aid to it, which requires a successful DC 10 Wisdom (Medicine) check."
+  },
+  {
+    "id": "lightly-obscured",
+    "name": "Lightly Obscured",
+    "tag": "",
+    "description": "You have Disadvantage on Wisdom (Perception)\nchecks to see something in a Lightly Obscured\nspace. See also “Dim Light” and “Playing the Game”\n(“Exploration”)."
+  },
+  {
+    "id": "line",
+    "name": "Line",
+    "tag": "Area of Effect",
+    "description": "A Line is an area of effect that extends from a point\nof origin in a straight path along its length and covers an area defined by its width. The effect that creates a Line specifies its length and width.\nA Line’s point of origin isn’t included in the area of\neffect unless its creator decides otherwise."
+  },
+  {
+    "id": "long-jump",
+    "name": "Long Jump",
+    "tag": "",
+    "description": "When you make a Long Jump, you leap horizontally\na number of feet up to your Strength score if you\nmove at least 10 feet immediately before the jump.\nWhen you make a standing Long Jump, you can leap\nonly half that distance. Either way, each foot you\njump costs a foot of movement.\nIf you land in Difficult Terrain, you must succeed\non a DC 10 Dexterity (Acrobatics) check or have the\nProne condition."
+  },
+  {
+    "id": "long-rest",
+    "name": "Long Rest",
+    "tag": "",
+    "description": "A Long Rest is a period of extended downtime—at\nleast 8 hours—available to any creature. During a\nLong Rest, you sleep for at least 6 hours and perform no more than 2 hours of light activity, such as\nreading, talking, eating, or standing watch.\nDuring sleep, you have the Unconscious condition.\nAfter you finish a Long Rest, you must wait at least\n16 hours before starting another one."
+  },
+  {
+    "id": "magic",
+    "name": "Magic",
+    "tag": "Action",
+    "description": "When you take the Magic action, you cast a spell\nthat has a casting time of an action or use a feature\nor magic item that requires a Magic action to be\nactivated.\nIf you cast a spell that has a casting time of 1 minute or longer, you must take the Magic action on\neach turn of that casting, and you must maintain\nConcentration while you do so. If your Concentration is broken, the spell fails, but you don’t expend a\nspell slot. See also “Concentration.”"
+  },
+  {
+    "id": "magical-effect",
+    "name": "Magical Effect",
+    "tag": "",
+    "description": "An effect is magical if it is created by a spell, a magic\nitem, or a phenomenon that a rule labels as magical."
+  },
+  {
+    "id": "malnutrition",
+    "name": "Malnutrition",
+    "tag": "Hazard",
+    "description": "A creature needs an amount of food per day based\non its size, as shown in the Food Needs per Day table. A creature that eats but consumes less than half\nthe required food for a day must succeed on a DC\n10 Constitution saving throw or gain 1 Exhaustion\nlevel at the day’s end. A creature that eats nothing\nfor 5 days automatically gains 1 Exhaustion level at\nthe end of the fifth day as well as an additional level\nat the end of each subsequent day without food.\nExhaustion caused by malnutrition can’t be removed until the creature eats the full amount of\nfood required for a day. See also “Exhaustion.”\nFood Needs per Day\nSize\nFood\nSize\nFood\nTiny\n1/4 pound\nLarge\n4 pounds\nSmall\n1 pound\nHuge\n16 pounds\nMedium\n1 pound\nGargantuan\n64 pounds"
+  },
+  {
+    "id": "medicine",
+    "name": "Medicine",
+    "tag": "",
+    "description": "Creature’s ailment or cause of death\nPerception\nConcealed creature or object\nSurvival\nTracks or food"
+  },
+  {
+    "id": "monster",
+    "name": "Monster",
+    "tag": "",
+    "description": "A monster is a creature controlled by the GM, even\nif the creature is benevolent. See also “Creature” and\n“NPC.”"
+  },
+  {
+    "id": "nonplayer-character",
+    "name": "Nonplayer Character",
+    "tag": "",
+    "description": "A nonplayer character (NPC) is a monster that has\na personal name and a distinct personality. See also\n“Monster.”"
+  },
+  {
+    "id": "object",
+    "name": "Object",
+    "tag": "",
+    "description": "An object is a nonliving, distinct thing. Composite\nthings, like buildings, comprise more than one object. See also “Breaking Objects.”"
+  },
+  {
+    "id": "occupied-space",
+    "name": "Occupied Space",
+    "tag": "",
+    "description": "A space is occupied if a creature is in it or if it is\ncompletely filled by objects."
+  },
+  {
+    "id": "opportunity-attacks",
+    "name": "Opportunity Attacks",
+    "tag": "",
+    "description": "You can make an Opportunity Attack when a creature that you can see leaves your reach using its\naction, its Bonus Action, its Reaction, or one of its\nspeeds. To make the Opportunity Attack, take a Reaction to make one melee attack with a weapon or\nan Unarmed Strike against the provoking creature.\nThe attack occurs right before the creature leaves\nyour reach. See also “Playing the Game” (“Combat”)."
+  },
+  {
+    "id": "paralyzed",
+    "name": "Paralyzed",
+    "tag": "Condition",
+    "description": "While you have the Paralyzed condition, you experience the following effects.\nIncapacitated. You have the Incapacitated\ncondition.\nSpeed 0. Your Speed is 0 and can’t increase."
+  },
+  {
+    "id": "passive-perception",
+    "name": "Passive Perception",
+    "tag": "",
+    "description": "Passive Perception is a score that reflects a creature’s general awareness of its surroundings. The"
+  },
+  {
+    "id": "per-day",
+    "name": "Per Day",
+    "tag": "",
+    "description": "If a rule says you can use something a certain number of times per day, that means you must finish a\nLong Rest to use it again after you run out of uses."
+  },
+  {
+    "id": "petrified",
+    "name": "Petrified",
+    "tag": "Condition",
+    "description": "While you have the Petrified condition, you experience the following effects.\nTurned to Inanimate Substance. You are transformed, along with any nonmagical objects you are\nwearing and carrying, into a solid inanimate substance (usually stone). Your weight increases by a\nfactor of ten, and you cease aging.\nIncapacitated. You have the Incapacitated\ncondition.\nSpeed 0. Your Speed is 0 and can’t increase.\nAttacks Affected. Attack rolls against you have\nAdvantage."
+  },
+  {
+    "id": "piercing",
+    "name": "Piercing",
+    "tag": "",
+    "description": "Fangs, puncturing objects\nPoison\nToxic gas, venom\nPsychic\nMind-rending energy"
+  },
+  {
+    "id": "player-character",
+    "name": "Player Character",
+    "tag": "",
+    "description": "A player character is a character controlled by a\nplayer. See also “Character Creation.”"
+  },
+  {
+    "id": "poisoned",
+    "name": "Poisoned",
+    "tag": "Condition",
+    "description": "While you have the Poisoned condition, you experience the following effect."
+  },
+  {
+    "id": "possession",
+    "name": "Possession",
+    "tag": "",
+    "description": "Some effects cause a creature to be possessed by\nanother creature or entity. A possessing effect defines how the possession operates. Possession can\nbe prevented by the Protection from Evil and Good\nspell and ended by the Dispel Evil and Good spell."
+  },
+  {
+    "id": "proficiency",
+    "name": "Proficiency",
+    "tag": "",
+    "description": "If you have proficiency with something, you can add\nyour Proficiency Bonus to any D20 Test you make\nusing that thing. A creature might have proficiency\nin a skill or saving throw or with a weapon or tool.\nSee also “Playing the Game” (“Proficiency”)."
+  },
+  {
+    "id": "prone",
+    "name": "Prone",
+    "tag": "Condition",
+    "description": "While you have the Prone condition, you experience\nthe following effects.\nRestricted Movement. Your only movement options are to crawl or to spend an amount of movement equal to half your Speed (round down) to\nright yourself and thereby end the condition. If your\nSpeed is 0, you can’t right yourself.\nAttacks Affected. You have Disadvantage on attack rolls. An attack roll against you has Advantage\nif the attacker is within 5 feet of you. Otherwise,\nthat attack roll has Disadvantage."
+  },
+  {
+    "id": "radiant",
+    "name": "Radiant",
+    "tag": "",
+    "description": "Holy energy, searing radiation\nSlashing\nClaws, cutting objects\nThunder\nConcussive sound"
+  },
+  {
+    "id": "reach",
+    "name": "Reach",
+    "tag": "",
+    "description": "A creature has a reach of 5 feet unless a rule says\notherwise."
+  },
+  {
+    "id": "reaction",
+    "name": "Reaction",
+    "tag": "",
+    "description": "A Reaction is a special action taken in response to\na trigger defined in the Reaction’s description. You\ncan take a Reaction on another creature’s turn, and\nif you take it on your turn, you can do so even if you\nalso take an action, a Bonus Action, or both. Once\nyou take a Reaction, you can’t take another one\nuntil the start of your next turn. The Opportunity\nAttack is a Reaction available to all creatures. See\nalso “Opportunity Attacks” and “Playing the Game”\n(“Actions”)."
+  },
+  {
+    "id": "ready",
+    "name": "Ready",
+    "tag": "Action",
+    "description": "You take the Ready action to wait for a particular\ncircumstance before you act. To do so, you take this\naction on your turn, which lets you act by taking a\nReaction before the start of your next turn."
+  },
+  {
+    "id": "religion",
+    "name": "Religion",
+    "tag": "",
+    "description": "Deities, religious hierarchies and rites,\nholy symbols, cults, and certain creatures (Celestials, Fiends, and Undead)"
+  },
+  {
+    "id": "removing-exhaustion-levels-finishing-a-long",
+    "name": "Removing Exhaustion Levels. Finishing a Long",
+    "tag": "",
+    "description": "Rest removes 1 of your Exhaustion levels. When\nyour Exhaustion level reaches 0, the condition ends."
+  },
+  {
+    "id": "resistance",
+    "name": "Resistance",
+    "tag": "",
+    "description": "If you have Resistance to a damage type, damage\nof that type is halved against you (round down).\nResistance is applied only once to an instance of\ndamage. See also “Playing the Game” (“Damage and\nHealing”)."
+  },
+  {
+    "id": "resistances-and-vulnerabilities-these-entries",
+    "name": "Resistances and Vulnerabilities. These entries",
+    "tag": "",
+    "description": "list the monster’s Resistances and Vulnerabilities, if\nany. See also “Resistance” and “Vulnerability.”"
+  },
+  {
+    "id": "restrained",
+    "name": "Restrained",
+    "tag": "Condition",
+    "description": "While you have the Restrained condition, you experience the following effects.\nSpeed 0. Your Speed is 0 and can’t increase."
+  },
+  {
+    "id": "round-down",
+    "name": "Round Down",
+    "tag": "",
+    "description": "Whenever you divide or multiply a number in the\ngame, round down if you end up with a fraction,\neven if the fraction is one-half or greater. Some\nrules make an exception and tell you to round up."
+  },
+  {
+    "id": "rules-definitions",
+    "name": "Rules Definitions",
+    "tag": "",
+    "description": "Here are definitions of various rules.\nAbility Check\nAn ability check is a D20 Test that represents using\none of the six abilities—or a specific skill associated\nwith an ability—to overcome a challenge. See also\n“Playing the Game” (“D20 Tests” and “Proficiency”)."
+  },
+  {
+    "id": "save",
+    "name": "Save",
+    "tag": "",
+    "description": "Save is another name for a saving throw. See also\n“Saving Throw.”"
+  },
+  {
+    "id": "saving-throw",
+    "name": "Saving Throw",
+    "tag": "",
+    "description": "A saving throw—also called a save—represents an\nattempt to avoid or resist a threat. You normally\nmake a saving throw only when a rule requires you\nto do so, but you can decide to fail the save without\nrolling. The result of a save is detailed in the effect\nthat allowed it. If a target is forced to make a save\nand lacks the ability score used by it, the target automatically fails. See also “Playing the Game” (“D20\nTests”)."
+  },
+  {
+    "id": "saving-throws-affected-you-automatically-fail",
+    "name": "Saving Throws Affected. You automatically fail",
+    "tag": "",
+    "description": "Strength and Dexterity saving throws.\nAttacks Affected. Attack rolls against you have\nAdvantage.\nAutomatic Critical Hits. Any attack roll that hits\nyou is a Critical Hit if the attacker is within 5 feet of\nyou."
+  },
+  {
+    "id": "saving-throws-affected-you-have-disadvantage",
+    "name": "Saving Throws Affected. You have Disadvantage",
+    "tag": "",
+    "description": "on Dexterity saving throws.\nRitual\nIf you have a spell prepared that has the Ritual tag,\nyou can cast that spell as a Ritual. The Ritual version of a spell takes 10 minutes longer to cast than\nnormal. It also doesn’t expend a spell slot, which\nmeans the ritual version of a spell can’t be cast at a\nhigher level. See also “Spells.”"
+  },
+  {
+    "id": "search",
+    "name": "Search",
+    "tag": "Action",
+    "description": "When you take the Search action, you make a Wisdom check to discern something that isn’t obvious.\nThe Search table suggests which skills are applicable when you take this action, depending on what\nyou’re trying to detect.\nSearch\nSkill\nThing to Detect\nInsight\nCreature’s state of mind"
+  },
+  {
+    "id": "shape-shifting",
+    "name": "Shape-Shifting",
+    "tag": "",
+    "description": "If an effect, such as Wild Shape or the Polymorph\nspell, lets you shape-shift, its description specifies\nwhat happens to you. Unless that description says\notherwise, any ongoing effects on you—conditions,\nspells, curses, and the like—carry over from one\nform to the other. You revert to your true form if\nyou die."
+  },
+  {
+    "id": "short-rest",
+    "name": "Short Rest",
+    "tag": "",
+    "description": "A Short Rest is a 1-hour period of downtime, during\nwhich a creature does nothing more strenuous than\nreading, talking, eating, or standing watch. To start\na Short Rest, you must have at least 1 Hit Point.\nBenefits of the Rest. When you finish the rest, you\ngain the following benefits:"
+  },
+  {
+    "id": "simultaneous-effects",
+    "name": "Simultaneous Effects",
+    "tag": "",
+    "description": "If two or more things happen at the same time on a\nturn, the person at the game table—player or GM—\nwhose turn it is decides the order in which those\nthings happen. For example, if two effects occur at\nthe start of a player character’s turn, the player decides which of the effects happens first."
+  },
+  {
+    "id": "size",
+    "name": "Size",
+    "tag": "",
+    "description": "A creature or an object belongs to a size category:\nTiny, Small, Medium, Large, Huge, or Gargantuan."
+  },
+  {
+    "id": "skill",
+    "name": "Skill",
+    "tag": "",
+    "description": "A skill is an area of specialization associated with\nan ability check. If you have proficiency in a skill,\nyou can add your Proficiency Bonus when you make\nan ability check associated with that skill. See also\n“Playing the Game” (“Proficiency”)."
+  },
+  {
+    "id": "slower-travelers",
+    "name": "Slower Travelers",
+    "tag": "",
+    "description": "The group must move at a Slow pace if any group\nmember’s Speed is reduced to half or less of normal."
+  },
+  {
+    "id": "special-movement",
+    "name": "Special Movement",
+    "tag": "",
+    "description": "If a party can travel at a high Speed for an extended\ntime, as with a spell such as Wind Walk or a magic\nitem such as a Carpet of Flying, translate the party’s"
+  },
+  {
+    "id": "special-speeds-some-creatures-have-special",
+    "name": "Special Speeds. Some creatures have special",
+    "tag": "",
+    "description": "speeds, such as a Burrow Speed, Climb Speed, Fly"
+  },
+  {
+    "id": "speed",
+    "name": "Speed",
+    "tag": "",
+    "description": "A creature has a Speed, which is the distance in feet\nthe creature can cover when it moves on its turn.\nSee also “Climbing,” “Crawling,” “Flying,” “Jumping,”\n“Swimming” and “Playing the Game” (“Combat”)."
+  },
+  {
+    "id": "spell",
+    "name": "Spell",
+    "tag": "",
+    "description": "A spell is a magical effect that has the characteristics described in “Spells.”"
+  },
+  {
+    "id": "spell-attack",
+    "name": "Spell Attack",
+    "tag": "",
+    "description": "A spell attack is an attack roll made as part of a spell\nor another magical effect. See also “Spells” (“Casting\nSpells”)."
+  },
+  {
+    "id": "spellcasting-focus",
+    "name": "Spellcasting Focus",
+    "tag": "",
+    "description": "A Spellcasting Focus is an object that certain creatures can use in place of a spell’s Material components if those materials aren’t consumed by the\nspell and don’t have a cost specified. Some classes\nallow its members to use certain types of Spellcasting Focuses. See also “Spells” (“Casting Spells”)."
+  },
+  {
+    "id": "sphere",
+    "name": "Sphere",
+    "tag": "",
+    "description": "An area of effect has a point of origin, a location\nfrom which the effect’s energy erupts. The rules for\neach shape specify how to position its point of origin. If all straight lines extending from the point of\norigin to a location in the area of effect are blocked,\nthat location isn’t included in the area of effect.\nTo block a line, an obstruction must provide Total\nCover. See also “Cover.”\nIf the creator of an area of effect places it at an\nunseen point and an obstruction—such as a wall—\nis between the creator and that point, the point\nof origin comes into being on the near side of the\nobstruction."
+  },
+  {
+    "id": "stable",
+    "name": "Stable",
+    "tag": "",
+    "description": "A creature is Stable if it has 0 Hit Points but isn’t\nrequired to make Death Saving Throws. See also\n“Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "stat-block",
+    "name": "Stat Block",
+    "tag": "",
+    "description": "A stat block contains the game statistics of a monster. Each stat block includes the following information presented after the monster’s name."
+  },
+  {
+    "id": "stone",
+    "name": "Stone",
+    "tag": "",
+    "description": "Hit Points. An object is destroyed when it has 0\nHit Points. The Object Hit Points table suggests Hit\nPoints for fragile and resilient objects that are Large\nor smaller. To track Hit Points for a Huge or Gargantuan object, divide it into Large or smaller sections,\nand track each section’s Hit Points separately. The\nGM determines whether destroying part of an object causes the whole thing to collapse.\nObject Hit Points\nSize\nFragile\nResilient\nTiny (bottle, lock)\n2 (1d4)\n5 (2d4)\nSmall (chest, lute)\n3 (1d6)\n10 (3d6)\nMedium (barrel, chandelier)\n4 (1d8)\n18 (4d8)\nLarge (cart, dining table)\n5 (1d10)\n27 (5d10)\nDamage Types and Objects. Objects have Immunity to Poison and Psychic damage. The GM might\ndecide that some damage types are more or less effective against an object. For example, Bludgeoning\ndamage works well for smashing things but not for\ncutting. Paper or cloth objects might have Vulnerability to Fire damage."
+  },
+  {
+    "id": "study",
+    "name": "Study",
+    "tag": "Action",
+    "description": "When you take the Study action, you make an Intelligence check to study your memory, a book, a clue,\nor another source of knowledge and call to mind an\nimportant piece of information about it."
+  },
+  {
+    "id": "stunned",
+    "name": "Stunned",
+    "tag": "Condition",
+    "description": "While you have the Stunned condition, you experience the following effects.\nIncapacitated. You have the Incapacitated\ncondition."
+  },
+  {
+    "id": "suffocation",
+    "name": "Suffocation",
+    "tag": "Hazard",
+    "description": "A creature can hold its breath for a number of\nminutes equal to 1 plus its Constitution modifier\n(minimum of 30 seconds) before suffocation begins.\nWhen a creature runs out of breath or is choking,\nit gains 1 Exhaustion level at the end of each of\nits turns. When a creature can breathe again, it\nremoves all levels of Exhaustion it gained from\nsuffocating."
+  },
+  {
+    "id": "surprise",
+    "name": "Surprise",
+    "tag": "",
+    "description": "If a creature is caught unawares by the start of\ncombat, that creature is surprised, which causes it\nto have Disadvantage on its Initiative roll. See also\n“Playing the Game” (“Combat”)."
+  },
+  {
+    "id": "swim-speed",
+    "name": "Swim Speed",
+    "tag": "",
+    "description": "A Swim Speed can be used to swim without expending the extra movement normally associated with\nswimming. See also “Swimming” and “Speed.”"
+  },
+  {
+    "id": "swimming",
+    "name": "Swimming",
+    "tag": "",
+    "description": "While you’re swimming, each foot of movement\ncosts 1 extra foot (2 extra feet in Difficult Terrain).\nYou ignore this extra cost if you have a Swim Speed\nand use it to swim. At the GM’s option, moving any\ndistance in rough water might require a successful\nDC 15 Strength (Athletics) check."
+  },
+  {
+    "id": "target",
+    "name": "Target",
+    "tag": "",
+    "description": "A target is the creature or object targeted by an\nattack roll, forced to make a saving throw by an\neffect, or selected to receive the effects of a spell or\nanother phenomenon."
+  },
+  {
+    "id": "telepathy",
+    "name": "Telepathy",
+    "tag": "",
+    "description": "Telepathy is a magical ability that allows a creature\nto communicate mentally with another creature\nwithin a specified range. Unless a rule states otherwise, the contacted creature doesn’t need to share a\nlanguage with the telepath to understand this communication, but the contacted creature must be able\nto understand at least one language or be telepathic\nitself to understand.\nA telepath doesn’t need to see a contacted creature, and the telepath can start or end the telepathic\ncontact at any time (no action required). Telepathic\ncontact can’t be initiated and is immediately broken\nif either the telepath or the other creature has the\nIncapacitated condition. Telepathic contact is also\nbroken if the contacted creature is no longer within\nthe telepathy’s range or if the telepath contacts a\ndifferent creature within range.\nA creature without telepathy can receive telepathic messages but can’t initiate a telepathic conversation. Once a telepathic conversation starts,\nthe non-telepath can communicate mentally to the\ntelepath until the telepathic connection ends."
+  },
+  {
+    "id": "teleportation",
+    "name": "Teleportation",
+    "tag": "",
+    "description": "Teleportation is a special kind of magical transportation. If you teleport, you disappear and reappear\nelsewhere instantly, without moving through the\nintervening space. This transportation doesn’t expend movement unless a rule tells you otherwise,\nand teleportation never provokes Opportunity\nAttacks."
+  },
+  {
+    "id": "temporary-hit-points",
+    "name": "Temporary Hit Points",
+    "tag": "",
+    "description": "Temporary Hit Points are granted by certain effects\nand act as a buffer against losing real Hit Points. See\nalso “Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "terrain-flora-weather-and-certain",
+    "name": "Terrain, flora, weather, and certain",
+    "tag": "",
+    "description": "creatures (Beasts, Dragons, Oozes, and\nPlants)"
+  },
+  {
+    "id": "the-glossary-uses-the-following-conventions",
+    "name": "The glossary uses the following conventions:",
+    "tag": "",
+    "description": "Tags in Brackets. Some entries have a tag in brackets after the entry’s name, as in “Attack [Action].”\nA tag—Action, Area of Effect, Attitude, Condition,\nor Hazard—indicates that a rule is part of a family\nof rules. The tags also have glossary entries.\n“You.” The game’s rules—in this glossary and elsewhere—often talk about something happening\nto you in the game world. That “you” refers to\nthe creature or object that the rule applies to in a\nparticular moment of play. For example, the “you”\nin the Prone condition is a creature that currently\nhas that condition.\n“See Also.” Some glossary entries include a See also\nsection that points to other entries in the glossary,\nto other parts of this document, or both.\nNo Obsolete Terms. The glossary contains definitions of current rules terms only. If you’re looking\nfor a term from an earlier version of the fifth edition rules, consult the index.\nAbbreviations. The abbreviations listed below appear in this glossary and elsewhere in the rules.\nAC\nArmor Class\nC\nConcentration\nCE\nChaotic Evil\nCG\nChaotic Good\nCha.\nCharisma\nCN\nChaotic Neutral\nCon. Constitution\nCP\nCopper Piece(s)\nCR\nChallenge Rating\nDC\nDifficulty Class\nDex.\nDexterity\nEP\nElectrum Piece(s)\nGM\nGame Master\nGP\nGold Piece(s)\nHP\nHit Point(s)\nInt.\nIntelligence\nLE\nLawful Evil\nLG\nLawful Good\nLN\nLawful Neutral\nM\nMaterial\ncomponent\nN\nNeutral\nNE\nNeutral Evil\nNG\nNeutral Good\nNPC Nonplayer\ncharacter\nPB\nProficiency Bonus\nPP\nPlatinum Piece(s)\nR\nRitual\nS\nSomatic\ncomponent\nSP\nSilver Piece(s)\nStr.\nStrength\nV\nVerbal\ncomponent\nWis.\nWisdom\nXP\nExperience\nPoint(s)"
+  },
+  {
+    "id": "travel-pace",
+    "name": "Travel Pace",
+    "tag": "",
+    "description": "A group of characters can travel overland at a Normal, Fast, or Slow pace, as described in “Playing the\nGame.” During any journey stage, the predominant\nterrain determines the characters’ maximum travel\npace, as shown in the Maximum Pace column of the\nTravel Terrain table. Certain factors can affect a\ngroup’s travel pace."
+  },
+  {
+    "id": "tremorsense",
+    "name": "Tremorsense",
+    "tag": "",
+    "description": "A creature with Tremorsense can pinpoint the location of creatures and moving objects within a specific range, provided that the creature with Tremorsense and anything it is detecting are both in\ncontact with the same surface (such as the ground,\na wall, or a ceiling) or the same liquid.\nTremorsense can’t detect creatures or objects in\nthe air, and it doesn’t count as a form of sight."
+  },
+  {
+    "id": "truesight",
+    "name": "Truesight",
+    "tag": "",
+    "description": "If you have Truesight, your vision is enhanced\nwithin a specified range. Within that range, your\nvision pierces through the following:\nDarkness. You can see in normal and magical\nDarkness.\nInvisibility. You see creatures and objects that have\nthe Invisible condition.\nVisual Illusions. Visual illusions appear transparent to you, and you automatically succeed on saving throws against them.\nTransformations. You discern the true form of any\ncreature or object you see that has been transformed by magic.\nEthereal Plane. You see into the Ethereal Plane."
+  },
+  {
+    "id": "unarmed-strike",
+    "name": "Unarmed Strike",
+    "tag": "",
+    "description": "Instead of using a weapon to make a melee attack,\nyou can use a punch, kick, headbutt, or similar\nforceful blow. In game terms, this is an Unarmed\nStrike—a melee attack that involves you using your\nbody to damage, grapple, or shove a target within 5\nfeet of you."
+  },
+  {
+    "id": "unconscious",
+    "name": "Unconscious",
+    "tag": "",
+    "description": "A condition doesn’t stack with itself; a recipient\neither has a condition or doesn’t. The Exhaustion\ncondition is an exception to that rule."
+  },
+  {
+    "id": "undead",
+    "name": "Undead",
+    "tag": "",
+    "description": "The types don’t have rules themselves, but some\nrules in the game affect creatures of certain types\nin different ways."
+  },
+  {
+    "id": "unoccupied-space",
+    "name": "Unoccupied Space",
+    "tag": "",
+    "description": "A space is unoccupied if no creatures are in it and it\nisn’t completely filled by objects."
+  },
+  {
+    "id": "utilize",
+    "name": "Utilize",
+    "tag": "Action",
+    "description": "You normally interact with an object while doing\nsomething else, such as when you draw a sword as\npart of the Attack action. When an object requires\nan action for its use, you take the Utilize action."
+  },
+  {
+    "id": "vehicles",
+    "name": "Vehicles",
+    "tag": "",
+    "description": "Characters traveling in a vehicle use the vehicle’s\nspeed in miles per hour (as shown in “Equipment”)\nto determine their rate of travel, and they don’t\nchoose a travel pace."
+  },
+  {
+    "id": "vulnerability",
+    "name": "Vulnerability",
+    "tag": "",
+    "description": "If you have Vulnerability to a damage type, damage\nof that type is doubled against you. Vulnerability is\napplied only once to an instance of damage. See also\n“Playing the Game” (“Damage and Healing”)."
+  },
+  {
+    "id": "weapon",
+    "name": "Weapon",
+    "tag": "",
+    "description": "A weapon is an object that is in the Simple or\nMartial weapon category. See also “Equipment”\n(“Weapons”)."
+  },
+  {
+    "id": "weapon-attack",
+    "name": "Weapon Attack",
+    "tag": "",
+    "description": "A weapon attack is an attack roll made with a\nweapon. See also “Weapon.”\nGameplay Toolbox"
+  },
+  {
+    "id": "weapon-equivalents-if-an-improvised-weapon",
+    "name": "Weapon Equivalents. If an improvised weapon",
+    "tag": "",
+    "description": "resembles a Simple or Martial weapon, the GM may\nsay it functions as that weapon and uses that weapon’s rules. For example, the GM could treat a table\nleg as a Club."
+  }
+]

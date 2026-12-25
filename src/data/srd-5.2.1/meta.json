@@ -2,7 +2,7 @@
   "id": "srd-5.2.1",
   "name": "System Reference Document 5.2.1",
   "license": "CC-BY-4.0",
-  "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "attribution": "This work includes material from the System Reference Document 5.2.1 (\u201cSRD 5.2.1\u201d) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
   "source": "https://www.dndbeyond.com/srd",
   "counts": {
     "species": 9,
@@ -12,7 +12,11 @@
     "feats": 17,
     "spells": 339,
     "equipment": 227,
-    "monsters": 60,
-    "conditions": 15
-  }
+    "monsters": 275,
+    "conditions": 15,
+    "magicItems": 254,
+    "glossary": 185,
+    "rules": 51
+  },
+  "pdf": "SRD_CC_v5.2.1.pdf"
 }

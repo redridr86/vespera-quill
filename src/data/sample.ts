@@ -435,6 +435,9 @@ export function createSampleSnapshot(): AppSnapshot {
     activeChatId: chat.id,
     homebrew: [],
     srdOverrides: [],
+    compendiumArt: {},
+    compendiumDockOpen: false,
+    compendiumDockWidth: 560,
     viewMode: 'novel',
     theme: 'midnight',
     layout: {

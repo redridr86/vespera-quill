@@ -11,8 +11,8 @@ import { RULESET_PRESETS } from './lib/srd'
 import { promptInstall, subscribeInstallPrompt } from './lib/pwa'
 import { APP_VERSION } from './version'
 import { LibraryView } from './ui/LibraryView'
-import { CardMaker } from './ui/CardMaker'
-import { CompendiumModal } from './ui/Compendium'
+import { CompendiumModal, CompendiumDock } from './ui/CompendiumDock'
+import { MarinaraCard } from './ui/MarinaraCard'
 import { ConnectorsModal } from './ui/ConnectorsModal'
 import { CreateChatModal } from './ui/CreateChatModal'
 import { ImageGenModal } from './ui/ImageGenModal'
@@ -36,10 +36,25 @@ export default function App() {
   const setToast = useAppStore((s) => s.setToast)
   const combat = useAppStore((s) => s.combat)
   const studioView = useAppStore((s) => s.studioView)
+  const editingCard = useAppStore((s) => s.editingCard)
+  const dockOpen = useAppStore((s) => s.compendiumDockOpen)
+  const dockWidth = useAppStore((s) => s.compendiumDockWidth)
+  const setCompendiumDock = useAppStore((s) => s.setCompendiumDock)
 
   useEffect(() => {
     void hydrate()
   }, [hydrate])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey && event.key.toLowerCase() === 'c') {
+        event.preventDefault()
+        setCompendiumDock(!useAppStore.getState().compendiumDockOpen)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [setCompendiumDock])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -68,6 +83,16 @@ export default function App() {
     return <div className="app-shell" style={{ placeItems: 'center', display: 'grid' }}>Lighting the studio…</div>
   }
 
+  if (editingCard) {
+    return (
+      <div className="app-shell">
+        <MarinaraCard />
+        {dockOpen && <aside className="compendium-side" style={{ width: dockWidth }}><CompendiumDock docked /></aside>}
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    )
+  }
+
   const left = layout.leftCollapsed ? 0 : layout.leftWidth
   const right = layout.rightCollapsed ? 0 : layout.rightWidth
 
@@ -87,6 +112,7 @@ export default function App() {
         <ResizeHandle side="right" hidden={layout.rightCollapsed} />
         <RightDock hidden={layout.rightCollapsed} />
       </div>
+      {dockOpen && <aside className="compendium-side" style={{ width: dockWidth }}><CompendiumDock docked /></aside>}
       <Modals />
       {toast && <div className="toast">{toast}</div>}
     </div>
@@ -138,6 +164,7 @@ function TopBar() {
         <button className="icon-btn" onClick={() => setModal('import')} title="Import cards"><Upload size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('connectors')} title="Connectors"><Wand2 size={16} /></button>
         <button className="icon-btn" onClick={() => setModal('compendium')} title="SRD 5.2.1"><BookOpen size={16} /></button>
+        <button className="chip" onClick={() => useAppStore.getState().setCompendiumDock(!useAppStore.getState().compendiumDockOpen)}>Compendium</button>
         <button className="icon-btn" onClick={() => setModal('settings')} title="Settings"><Settings size={16} /></button>
         <button className="icon-btn" onClick={() => toggleDock('right')} title="Toggle right dock"><Shield size={16} /></button>
       </div>
@@ -785,7 +812,7 @@ function Modals() {
         {modal === 'search' && <SearchModal />}
         {modal === 'power' && <PowerModal />}
         {modal === 'new-chat' && <CreateChatModal />}
-        {modal === 'card' && <CardMaker />}
+        {modal === 'card' && null}
         {modal === 'image' && <ImageGenModal />}
       </div>
     </div>

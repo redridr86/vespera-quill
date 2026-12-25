@@ -144,17 +144,21 @@ type Store = AppSnapshot &
     setSceneImage: (kind: 'backdrop' | 'portrait', url: string) => void
     setSelectedConnectorId: (id: string) => void
     activeChat: () => ChatSession | undefined
+    setCompendiumDock: (open: boolean) => void
+    setCompendiumDockWidth: (width: number) => void
+    saveCompendiumArt: (key: string, image: { id: string; url: string; prompt: string; createdAt: number }) => void
+    setCompendiumCover: (key: string, imageId: string) => void
   }
 
 function snapshotOf(state: Store): AppSnapshot {
   const {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
-    homebrew, srdOverrides, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
+    homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
-    homebrew, srdOverrides, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
+    homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
   }
 }
@@ -317,6 +321,23 @@ export const useAppStore = create<Store>((set, get) => ({
     void get().persist()
   },
   setSelectedConnectorId: (selectedConnectorId) => set({ selectedConnectorId }),
+  setCompendiumDock: (compendiumDockOpen) => {
+    set({ compendiumDockOpen })
+    void get().persist()
+  },
+  setCompendiumDockWidth: (width) => set({ compendiumDockWidth: Math.min(640, Math.max(320, width)) }),
+  saveCompendiumArt: (key, image) => {
+    const current = get().compendiumArt[key] ?? { key, images: [] }
+    const next = { ...current, images: [image, ...current.images], coverId: current.coverId ?? image.id }
+    set({ compendiumArt: { ...get().compendiumArt, [key]: next } })
+    void get().persist()
+  },
+  setCompendiumCover: (key, imageId) => {
+    const current = get().compendiumArt[key]
+    if (!current) return
+    set({ compendiumArt: { ...get().compendiumArt, [key]: { ...current, coverId: imageId } } })
+    void get().persist()
+  },
 
   rollExpression: (expression, label) => {
     const roll = rollDice(expression)

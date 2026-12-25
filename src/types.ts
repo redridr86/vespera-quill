@@ -12,6 +12,7 @@ export type GameIconMode = 'avatar' | 'custom' | 'initials'
 export type RpgTreeId = 'auto' | 'blade' | 'guard' | 'scout' | 'marksman' | 'channeler' | 'hexer' | 'mender' | 'herald'
 export type SheetRulesetId = 'dnd-5.2.1' | 'dnd-5.1'
 export type SrdCollection =
+  | 'rules'
   | 'species'
   | 'classes'
   | 'subclasses'
@@ -19,8 +20,10 @@ export type SrdCollection =
   | 'feats'
   | 'spells'
   | 'equipment'
+  | 'magicItems'
   | 'monsters'
   | 'conditions'
+  | 'glossary'
 export type TransparentBackgrounds = 'automatic' | 'off' | 'always'
 export type CardEditorTab = 'profile' | 'game-stats' | 'sheets'
 
@@ -153,6 +156,17 @@ export interface Character {
   inScene: boolean
   relationship?: number
   gameStats?: GameStats
+  creator?: string
+  talkativeness?: number
+  otherNames?: string[]
+  summary?: string
+  colors?: { primary: string; secondary: string; accent: string }
+  voice?: string
+  playerSetup?: string
+  conversation?: string
+  alternativeFields?: Array<{ id: string; label: string; value: string }>
+  cardVersion?: string
+  images?: string[]
 }
 
 export interface Persona {
@@ -172,6 +186,31 @@ export interface Persona {
   portrait?: string
   avatarHue: number
   gameStats: GameStats
+  creator?: string
+  talkativeness?: number
+  otherNames?: string[]
+  summary?: string
+  colors?: { primary: string; secondary: string; accent: string }
+  voice?: string
+  playerSetup?: string
+  conversation?: string
+  scenario?: string
+  alternativeFields?: Array<{ id: string; label: string; value: string }>
+  cardVersion?: string
+  images?: string[]
+}
+
+export interface CompendiumArtImage {
+  id: string
+  url: string
+  prompt: string
+  createdAt: number
+}
+
+export interface CompendiumArtRecord {
+  key: string
+  coverId?: string
+  images: CompendiumArtImage[]
 }
 
 export interface SecretFact {
@@ -396,6 +435,9 @@ export interface AppSnapshot {
   activeChatId: string
   homebrew: HomebrewEntry[]
   srdOverrides: SrdOverride[]
+  compendiumArt: Record<string, CompendiumArtRecord>
+  compendiumDockOpen: boolean
+  compendiumDockWidth: number
   viewMode: ViewMode
   theme: ThemeId
   layout: LayoutState

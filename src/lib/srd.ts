@@ -8,6 +8,9 @@ import spells from '../data/srd-5.2.1/spells.json'
 import equipment from '../data/srd-5.2.1/equipment.json'
 import monsters from '../data/srd-5.2.1/monsters.json'
 import conditions from '../data/srd-5.2.1/conditions.json'
+import magicItems from '../data/srd-5.2.1/magic-items.json'
+import glossary from '../data/srd-5.2.1/glossary.json'
+import rules from '../data/srd-5.2.1/rules.json'
 import type { RulesetId } from '../types'
 
 export interface SrdMeta {
@@ -36,6 +39,9 @@ export interface SrdCompendium {
   equipment: SrdNamed[]
   monsters: Array<SrdNamed & { cr: string; hp: number; ac: number }>
   conditions: SrdNamed[]
+  magicItems: Array<SrdNamed & { rarity?: string; category?: string }>
+  glossary: SrdNamed[]
+  rules: SrdNamed[]
 }
 
 let cache: SrdCompendium | null = null
@@ -53,6 +59,9 @@ export function loadSrdCompendium(): SrdCompendium {
     equipment: equipment as SrdNamed[],
     monsters: monsters as Array<SrdNamed & { cr: string; hp: number; ac: number }>,
     conditions: conditions as SrdNamed[],
+    magicItems: magicItems as Array<SrdNamed & { rarity?: string; category?: string }>,
+    glossary: glossary as SrdNamed[],
+    rules: rules as SrdNamed[],
   }
   return cache
 }
@@ -71,6 +80,9 @@ export function searchSrd(query: string, limit = 20): Array<SrdNamed & { collect
     ['equipment', data.equipment],
     ['monsters', data.monsters],
     ['conditions', data.conditions],
+    ['magicItems', data.magicItems],
+    ['glossary', data.glossary],
+    ['rules', data.rules],
   ]
   const hits: Array<SrdNamed & { collection: string }> = []
   for (const [collection, items] of collections) {

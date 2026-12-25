@@ -9,8 +9,11 @@ export const SRD_COLLECTIONS: Array<{ id: SrdCollection; label: string }> = [
   { id: 'spells', label: 'Spells' },
   { id: 'equipment', label: 'Equipment / Items' },
   { id: 'feats', label: 'Feats' },
+  { id: 'magicItems', label: 'Magic Items' },
   { id: 'monsters', label: 'Monsters' },
   { id: 'conditions', label: 'Conditions' },
+  { id: 'glossary', label: 'Rules Glossary' },
+  { id: 'rules', label: 'Playing the Game' },
 ]
 
 export interface SrdCatalogEntry extends SrdNamed {
@@ -128,6 +131,7 @@ export function applyActionFor(collection: SrdCollection): 'sheet' | 'inventory'
   if (collection === 'equipment') return 'inventory'
   if (collection === 'spells') return 'spell'
   if (collection === 'monsters') return 'combat'
+  if (collection === 'magicItems') return 'inventory'
   if (collection === 'feats' || collection === 'classes' || collection === 'subclasses') return 'feature'
   if (collection === 'conditions') return 'condition'
   return 'sheet'
