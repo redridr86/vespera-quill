@@ -508,5 +508,13 @@ export function createSampleSnapshot(): AppSnapshot {
     sceneTitle: 'The Ashen Gate',
     sceneBackdrop: 'northmarch',
     demoMode: true,
+    lorebooks: [],
+    lorebookBindings: [],
+    chatPresets: [],
+    activeChatPresetId: '',
+    sheetDockOpen: false,
+    sheetDockWidth: 520,
+    sheetFullView: false,
+    sheetOwnerId: 'persona-wanderer',
   }
 }

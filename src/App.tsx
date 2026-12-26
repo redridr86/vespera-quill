@@ -20,6 +20,10 @@ import { FiveESheetEditor } from './ui/FiveESheet'
 import { chatModeLabel } from './lib/chats'
 import { fetchPackUrl, searchWeb } from './lib/ai'
 import { ZoomableImage } from './ui/Lightbox'
+import { Avatar, avatarPositionCss } from './ui/Avatar'
+import { LorebooksPanel } from './ui/LorebooksPanel'
+import { ChatPresetsPanel } from './ui/ChatPresetsPanel'
+import { namePaintStyle, speakerColors, splitDialogue } from './lib/colors'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -74,7 +78,8 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return
-    const id = window.setTimeout(() => setToast(null), 2800)
+    const hold = /fail|error|could not|unable|demo mode is off|connect a live/i.test(toast) ? 12000 : 2800
+    const id = window.setTimeout(() => setToast(null), hold)
     return () => window.clearTimeout(id)
   }, [toast, setToast])
 
@@ -100,6 +105,7 @@ export default function App() {
     <div className="app-shell">
       <TopBar />
       <CompendiumSplit>
+        <SheetDockSplit>
         <div
           className={`workspace ${layout.leftCollapsed ? 'left-collapsed' : ''} ${layout.rightCollapsed ? 'right-collapsed' : ''}`}
           style={{ gridTemplateColumns: `${left}px ${layout.leftCollapsed ? 0 : 6}px 1fr ${layout.rightCollapsed ? 0 : 6}px ${right}px` }}
@@ -113,6 +119,7 @@ export default function App() {
           <ResizeHandle side="right" hidden={layout.rightCollapsed} />
           <RightDock hidden={layout.rightCollapsed} />
         </div>
+        </SheetDockSplit>
       </CompendiumSplit>
       <Modals />
       {toast && <div className="toast">{toast}</div>}
@@ -222,6 +229,86 @@ function TopBar() {
   )
 }
 
+function SheetDockSplit({ children }: { children: ReactNode }) {
+  const open = useAppStore((s) => s.sheetDockOpen)
+  const width = useAppStore((s) => s.sheetDockWidth)
+  const full = useAppStore((s) => s.sheetFullView)
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const selected = useAppStore((s) => s.selectedSheetOwnerId)
+  const updateSheet = useAppStore((s) => s.updateSheet)
+  const chat = chats.find((item) => item.id === activeChatId)
+  const sheet = chat?.sheets[selected]
+  if (!open) return <>{children}</>
+  return (
+    <div className={`compendium-split open ${full ? 'sheet-full' : ''}`} style={full ? undefined : { gridTemplateColumns: `minmax(0, 1fr) 6px ${width}px` }}>
+      <div className="compendium-split-main">{full ? null : children}</div>
+      {!full && <div className="resize" onMouseDown={(event) => {
+        const startX = event.clientX
+        const start = width
+        const move = (ev: MouseEvent) => useAppStore.getState().setSheetDockWidth(start + (startX - ev.clientX))
+        const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up) }
+        window.addEventListener('mousemove', move)
+        window.addEventListener('mouseup', up)
+      }} />}
+      <aside className={`compendium-side ${full ? 'full' : ''}`} style={{ width: full ? undefined : width }}>
+        <div className="toolbar">
+          <b>5e Sheet</b>
+          <button className="chip" onClick={() => useAppStore.getState().setSheetFullView(!full)}>{full ? 'Exit Full View' : 'Full View'}</button>
+          <button className="chip" onClick={() => useAppStore.getState().setSheetDock(false)}>Close</button>
+        </div>
+        {sheet ? <FiveESheetEditor sheet={sheet} liveRolls layout="game" onChange={(next) => updateSheet(sheet.ownerId, next)} /> : <p className="small muted">No sheet for this participant.</p>}
+      </aside>
+    </div>
+  )
+}
+
+function MessageSpeaker({ messageSpeakerId, speakerName, role }: { messageSpeakerId?: string; speakerName: string; role: string }) {
+  const characters = useAppStore((s) => s.characters)
+  const personas = useAppStore((s) => s.personas)
+  const owner = characters.find((item) => item.id === messageSpeakerId) ?? personas.find((item) => item.id === messageSpeakerId || item.name === speakerName)
+  if (role === 'system') return <div className="speaker-label">{speakerName}</div>
+  if (!(role === 'user' || (role === 'assistant' && speakerName !== 'Narrator'))) return null
+  return (
+    <div className="speaker-label toolbar">
+      <Avatar src={owner?.portrait} name={speakerName} hue={owner?.avatarHue} position={owner?.avatarPosition} size={28} />
+      <span style={namePaintStyle(owner?.colors?.nameColor)}>{speakerName}</span>
+      {(owner?.otherNames ?? []).slice(0, 2).map((alias) => <span key={alias} className="small" style={namePaintStyle(owner?.colors?.nameColor)}>{alias}</span>)}
+    </div>
+  )
+}
+
+function StyledMessage({ speakerId, content, player }: { speakerId?: string; content: string; player?: boolean }) {
+  const characters = useAppStore((s) => s.characters)
+  const personas = useAppStore((s) => s.personas)
+  const owner = characters.find((item) => item.id === speakerId) ?? personas.find((item) => item.id === speakerId)
+  const colors = speakerColors(owner)
+  return (
+    <div className={`prose ${player ? 'player-line' : ''}`} style={{ color: colors.textColor || undefined, background: colors.messageBoxColor ? `color-mix(in srgb, ${colors.messageBoxColor} 28%, transparent)` : undefined }}>
+      {splitDialogue(content).map((part, index) => (
+        <span key={index} style={part.dialogue ? { color: colors.dialogueColor || undefined } : undefined}>{part.text}</span>
+      ))}
+    </div>
+  )
+}
+
+function CombatAvatar({ entry }: { entry: { characterId?: string; name: string; enemy: boolean } }) {
+  const characters = useAppStore((s) => s.characters)
+  const owner = characters.find((item) => item.id === entry.characterId)
+  return <Avatar src={owner?.portrait} name={entry.name} hue={owner?.avatarHue ?? (entry.enemy ? 8 : 32)} position={owner?.avatarPosition} />
+}
+
+function DemoModeSettings() {
+  const demoMode = useAppStore((s) => s.demoMode)
+  const setDemoMode = useAppStore((s) => s.setDemoMode)
+  return (
+    <>
+      <div className="section-label">Demo Mode</div>
+      <label className="small"><input type="checkbox" checked={demoMode} onChange={(e) => setDemoMode(e.target.checked)} /> Use the demo responder even if a live or local Text AI is configured</label>
+    </>
+  )
+}
+
 function ModeChip({ mode, current, onClick, icon, label }: { mode: ViewMode; current: ViewMode; onClick: (m: ViewMode) => void; icon: ReactNode; label: string }) {
   return <button className={`chip ${current === mode ? 'active' : ''}`} onClick={() => onClick(mode)}>{icon}{label}</button>
 }
@@ -266,11 +353,15 @@ function LeftDock({ hidden }: { hidden?: boolean }) {
         <button className={`chip ${layout.leftTab === 'cast' ? 'active' : ''}`} onClick={() => setLeftTab('cast')}>Cast</button>
         <button className={`chip ${layout.leftTab === 'bible' ? 'active' : ''}`} onClick={() => setLeftTab('bible')}>Story Bible</button>
         <button className={`chip ${layout.leftTab === 'packs' ? 'active' : ''}`} onClick={() => setLeftTab('packs')}>Worlds</button>
+        <button className={`chip ${layout.leftTab === 'lorebooks' ? 'active' : ''}`} onClick={() => setLeftTab('lorebooks')}>Lorebooks</button>
+        <button className={`chip ${layout.leftTab === 'presets' ? 'active' : ''}`} onClick={() => setLeftTab('presets')}>Presets</button>
       </div>
       {layout.leftTab === 'chats' && <ChatListPanel />}
       {layout.leftTab === 'cast' && <CastPanel />}
       {layout.leftTab === 'bible' && <BiblePanel />}
       {layout.leftTab === 'packs' && <WorldPanel />}
+      {layout.leftTab === 'lorebooks' && <LorebooksPanel />}
+      {layout.leftTab === 'presets' && <ChatPresetsPanel />}
     </aside>
   )
 }
@@ -332,9 +423,9 @@ function CastPanel() {
       <div className="section-label">Personas</div>
       {personas.map((persona) => (
         <div key={persona.id} className="list-card">
-          <button className="avatar" style={{ ['--hue' as string]: persona.avatarHue, border: 0 }} onClick={() => setSelectedSheetOwner(persona.id)} title="5e Sheet">{persona.name[0]}</button>
+          <button className="avatar" style={{ border: 0, padding: 0 }} onClick={() => setSelectedSheetOwner(persona.id)} title="5e Sheet"><Avatar src={persona.portrait} name={persona.name} hue={persona.avatarHue} position={persona.avatarPosition} /></button>
           <div style={{ flex: 1 }}>
-            <b>{persona.name}</b>
+            <b style={namePaintStyle(persona.colors?.nameColor)}>{persona.name}</b>
             <div className="small muted">{persona.title}</div>
           </div>
           <button className="chip" onClick={() => openCardEditor('persona', persona.id)}>Edit</button>
@@ -347,9 +438,9 @@ function CastPanel() {
           className={`list-card ${activeSpeakerId === character.id ? 'active' : ''}`}
           onClick={() => cueSpeaker(character.id)}
         >
-          <button className="avatar" style={{ ['--hue' as string]: character.avatarHue, border: 0 }} onClick={(e) => { e.stopPropagation(); setSelectedSheetOwner(character.id) }} title="5e Sheet">{character.name[0]}</button>
+          <button className="avatar" style={{ border: 0, padding: 0 }} onClick={(e) => { e.stopPropagation(); setSelectedSheetOwner(character.id) }} title="5e Sheet"><Avatar src={character.portrait} name={character.name} hue={character.avatarHue} position={character.avatarPosition} /></button>
           <div style={{ flex: 1 }}>
-            <b>{character.name}</b>
+            <b style={namePaintStyle(character.colors?.nameColor)}>{character.name}</b>
             <div className="small muted">{character.title}</div>
           </div>
           <button className="chip" onClick={(e) => { e.stopPropagation(); openCardEditor('character', character.id) }}>Edit</button>
@@ -505,10 +596,8 @@ function NovelStage() {
       <div className="stream" ref={streamRef}>
         {messages.map((message) => (
           <article key={message.id} className={`story-beat ${message.role}`}>
-            {message.role === 'user' || (message.role === 'assistant' && message.speakerName !== 'Narrator') ? (
-              <div className="speaker-label">{message.speakerName}</div>
-            ) : null}
-            <div className={`prose ${message.role === 'user' ? 'player-line' : ''}`}>{message.content}</div>
+            <MessageSpeaker messageSpeakerId={message.speakerId} speakerName={message.speakerName} role={message.role} />
+            <StyledMessage speakerId={message.speakerId} content={message.content} player={message.role === 'user'} />
             <MessageImage url={message.imageUrl} />
             {message.roll && <RollCard messageId={message.id} />}
             <MessageActions messageId={message.id} />
@@ -537,17 +626,17 @@ function VisualStage() {
       {backdrop && <ZoomableImage className="vn-backdrop-hit" src={backdrop} alt="Scene backdrop" title="Scene backdrop" />}
       {!backdrop && <div className="moon-city" />}
       <div className="portrait-frame" style={{ ['--hue' as string]: speaker?.avatarHue ?? 260 }}>
-        {chat?.portraitUrl ? <ZoomableImage src={chat.portraitUrl} alt="" title={speaker?.name ?? 'Portrait'} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 24 }} /> : (
+        {chat?.portraitUrl || speaker?.portrait ? <ZoomableImage src={chat?.portraitUrl || speaker?.portrait || ''} alt="" title={speaker?.name ?? 'Portrait'} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: avatarPositionCss(speaker?.avatarPosition), borderRadius: 24 }} /> : (
           <div style={{ textAlign: 'center' }}>
-            <div className="avatar" style={{ width: 84, height: 84, margin: '0 auto 8px', ['--hue' as string]: speaker?.avatarHue ?? 260 }}>{speaker?.name[0]}</div>
-            <b>{speaker?.name}</b>
+            <Avatar src={speaker?.portrait} name={speaker?.name ?? '?'} hue={speaker?.avatarHue ?? 260} position={speaker?.avatarPosition} size={84} />
+            <b style={namePaintStyle(speaker?.colors?.nameColor)}>{speaker?.name}</b>
           </div>
         )}
       </div>
       <div className="dialogue-box">
-        <div className="small" style={{ color: 'var(--violet-2)', letterSpacing: '0.14em' }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
+        <div className="small" style={{ letterSpacing: '0.14em', ...namePaintStyle(speaker?.colors?.nameColor) }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
         <div className="small muted">{speaker?.title}</div>
-        <p className="prose" style={{ fontSize: 16 }}>{last?.content}</p>
+        <StyledMessage speakerId={speaker?.id} content={last?.content ?? ''} />
         <MessageImage url={last?.imageUrl} />
         {last && <MessageActions messageId={last.id} />}
         <div className="vn-composer-pin">
@@ -566,8 +655,11 @@ function MessengerStage() {
       <div className="stream messenger" ref={streamRef}>
         {messages.map((message) => (
           <div key={message.id} className={`bubble ${message.role === 'user' ? 'user' : ''}`}>
-            <div className="small muted">{message.speakerName} · {new Date(message.createdAt).toLocaleTimeString()}</div>
-            <div>{message.content}</div>
+            <div className="toolbar">
+              <MessageSpeaker messageSpeakerId={message.speakerId} speakerName={message.speakerName} role={message.role} />
+              <div className="small muted">{new Date(message.createdAt).toLocaleTimeString()}</div>
+            </div>
+            <StyledMessage speakerId={message.speakerId} content={message.content} player={message.role === 'user'} />
             <MessageImage url={message.imageUrl} />
             {message.roll && <RollCard messageId={message.id} />}
             <MessageActions messageId={message.id} />
@@ -587,7 +679,7 @@ function CombatBar() {
       <div className="small muted" style={{ alignSelf: 'center' }}>Round {combat.round}</div>
       {combat.order.map((entry, index) => (
         <div key={entry.id} className={`turn ${index === combat.turnIndex ? 'active' : ''}`}>
-          <div className="avatar" style={{ margin: '0 auto 6px', ['--hue' as string]: entry.enemy ? 8 : 32 }}>{entry.name[0]}</div>
+          <CombatAvatar entry={entry} />
           <div className="small">{entry.name}</div>
           <div className="small muted">{entry.initiative}</div>
         </div>
@@ -705,7 +797,8 @@ function SheetPanel() {
       </div>
       {sheet ? (
         <div className="widget">
-          <FiveESheetEditor sheet={sheet} liveRolls onChange={(next) => updateSheet(sheet.ownerId, next)} />
+          <button className="chip" onClick={() => useAppStore.getState().setSheetDock(true)}>Open sheet dock</button>
+          <FiveESheetEditor sheet={sheet} liveRolls layout="game" onChange={(next) => updateSheet(sheet.ownerId, next)} />
         </div>
       ) : (
         <div className="widget small muted">This chat uses a story-light ruleset. Create a D&D 5e chat to copy starting sheets, or pick a participant after switching rulesets.</div>
@@ -1024,6 +1117,9 @@ function SettingsModal() {
       {presets.map((preset) => (
         <button key={preset.id} className="list-card" onClick={() => applyPreset(preset.id)}>{preset.name} · {preset.viewMode} · {preset.theme}</button>
       ))}
+      <DemoModeSettings />
+      <div className="section-label">Chat presets</div>
+      <ChatPresetsPanel />
       <CompendiumSearchSettings />
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
       <InstallSettings />

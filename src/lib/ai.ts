@@ -127,8 +127,8 @@ export async function completeChat(options: {
   maxTokens: number
 }): Promise<string> {
   const { connector } = options
-  if (connector.provider === 'demo' || (!connector.apiKey && !connector.baseUrl.includes('127.0.0.1') && !connector.baseUrl.includes('localhost'))) {
-    throw new Error('DEMO')
+  if (connector.provider === 'demo') {
+    throw new Error('Demo responder does not call a live provider.')
   }
 
   if (connector.provider === 'anthropic') {

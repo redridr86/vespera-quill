@@ -33,7 +33,7 @@ export function reportError(report: ErrorReport): void {
     message: String(redact(report.message) ?? report.message),
     status: report.status,
     details: redact(report.details),
-    stack: report.stack,
+    stack: typeof report.stack === 'string' ? String(redact(report.stack)) : report.stack,
   }
   try {
     const body = JSON.stringify(payload)

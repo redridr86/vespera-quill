@@ -20,5 +20,6 @@ compendium-art/*
 !compendium-art/.gitkeep
 !compendium-art/README.md
 compendium-art-pack.zip
+.vq-package-version
 public/compendium-art/*
 !public/compendium-art/.gitkeep

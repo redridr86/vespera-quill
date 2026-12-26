@@ -59,6 +59,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const resolved = current ? resolveCompendiumArt(current.collection, current.id, gallery, manifest) : { source: 'fallback' as const }
   const coverUrl = resolved.url
 
+  const focus = useAppStore((s) => s.compendiumFocus)
   useEffect(() => {
     void loadPreinstalledArtManifest().then(setManifest)
   }, [])
@@ -70,6 +71,12 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
     setPrompt(defaults.prompt)
     setWeb(null)
   }
+
+  useEffect(() => {
+    if (!focus) return
+    const hit = listSrdEntries(focus.collection, overrides).find((entry) => entry.id === focus.id)
+    if (hit) open(hit)
+  }, [focus, overrides])
 
   async function searchWeb() {
     if (!current) return

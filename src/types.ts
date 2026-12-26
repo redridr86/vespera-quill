@@ -1,6 +1,12 @@
 export type ViewMode = 'novel' | 'visual' | 'messenger'
 export type StudioView = 'play' | 'library'
 export type LibraryTab = 'characters' | 'personas' | 'images'
+export type LeftDockTab = 'cast' | 'bible' | 'packs' | 'chats' | 'lorebooks' | 'presets'
+export type LorebookScope = 'global' | 'world' | 'character'
+export type ChatPresetScope = 'global' | 'world' | 'chat'
+export type InventoryBag = 'equipment' | 'backpack' | 'party'
+export type SheetRollMode = 'auto-chat' | 'local'
+export type PdfSheetLayout = '2014' | 'deloaf-2' | 'deloaf-3'
 export type ThemeId = 'midnight' | 'parchment' | 'cyber' | 'velvet'
 export type RulesetId = 'story-light' | 'dnd-5.2.1' | 'dnd-5.1' | 'custom'
 export type CardKind = 'character' | 'lore' | 'timeline' | 'quest'
@@ -42,6 +48,42 @@ export interface InventoryItem {
   qty: number
   notes?: string
   equipped?: boolean
+  weight?: number
+  bag?: InventoryBag
+  attuned?: boolean
+}
+
+export interface AvatarPosition {
+  x: number
+  y: number
+}
+
+export interface CardColors {
+  primary: string
+  secondary: string
+  accent: string
+  nameColor?: string
+  dialogueColor?: string
+  messageBoxColor?: string
+  textColor?: string
+}
+
+export interface CardExtensionBag {
+  extensions?: Record<string, unknown>
+  spriteCatalog?: unknown
+  importMetadata?: unknown
+  chub?: unknown
+  marinaraEnvelope?: unknown
+  rawFields?: Record<string, unknown>
+  creatorNotes?: string
+  postHistoryInstructions?: string
+  publicFace?: string
+  world?: string
+  fav?: boolean
+  wardrobe?: unknown
+  cardFieldAlternatives?: unknown
+  depthPrompt?: unknown
+  versioningEnabled?: boolean
 }
 
 export interface SpellSlots {
@@ -84,6 +126,27 @@ export interface SheetSpell {
   notes?: string
 }
 
+export interface SheetSenses {
+  darkvision: number
+  blindsight: number
+  tremorsense: number
+  truesight: number
+  passivePerception?: number
+}
+
+export interface DeathSaves {
+  successes: number
+  failures: number
+}
+
+export interface SheetCurrency {
+  cp: number
+  sp: number
+  ep: number
+  gp: number
+  pp: number
+}
+
 export interface FiveESheet {
   id: string
   ownerId: string
@@ -115,6 +178,17 @@ export interface FiveESheet {
   conditions: string[]
   trackerFields: TrackerField[]
   notes: string
+  senses?: SheetSenses
+  deathSaves?: DeathSaves
+  languages?: string[]
+  currency?: SheetCurrency
+  attunement?: [string, string, string]
+  inspiration?: boolean
+  exhaustion?: number
+  hitDice?: string
+  customVisual?: string
+  parchment?: boolean
+  rollMode?: SheetRollMode
 }
 
 export interface Character {
@@ -153,6 +227,7 @@ export interface Character {
   outfits?: string[]
   avatarHue: number
   portrait?: string
+  avatarPosition?: AvatarPosition
   inScene: boolean
   relationship?: number
   gameStats?: GameStats
@@ -160,13 +235,28 @@ export interface Character {
   talkativeness?: number
   otherNames?: string[]
   summary?: string
-  colors?: { primary: string; secondary: string; accent: string }
+  colors?: CardColors
   voice?: string
   playerSetup?: string
   conversation?: string
   alternativeFields?: Array<{ id: string; label: string; value: string }>
   cardVersion?: string
   images?: string[]
+  creatorNotes?: string
+  postHistoryInstructions?: string
+  publicFace?: string
+  world?: string
+  fav?: boolean
+  wardrobe?: unknown
+  cardFieldAlternatives?: unknown
+  depthPrompt?: unknown
+  versioningEnabled?: boolean
+  extensions?: Record<string, unknown>
+  spriteCatalog?: unknown
+  importMetadata?: unknown
+  chub?: unknown
+  marinaraEnvelope?: unknown
+  rawFields?: Record<string, unknown>
 }
 
 export interface Persona {
@@ -185,12 +275,13 @@ export interface Persona {
   outfits: string[]
   portrait?: string
   avatarHue: number
+  avatarPosition?: AvatarPosition
   gameStats: GameStats
   creator?: string
   talkativeness?: number
   otherNames?: string[]
   summary?: string
-  colors?: { primary: string; secondary: string; accent: string }
+  colors?: CardColors
   voice?: string
   playerSetup?: string
   conversation?: string
@@ -198,6 +289,22 @@ export interface Persona {
   alternativeFields?: Array<{ id: string; label: string; value: string }>
   cardVersion?: string
   images?: string[]
+  backstory?: string
+  creatorNotes?: string
+  postHistoryInstructions?: string
+  publicFace?: string
+  world?: string
+  fav?: boolean
+  wardrobe?: unknown
+  cardFieldAlternatives?: unknown
+  depthPrompt?: unknown
+  versioningEnabled?: boolean
+  extensions?: Record<string, unknown>
+  spriteCatalog?: unknown
+  importMetadata?: unknown
+  chub?: unknown
+  marinaraEnvelope?: unknown
+  rawFields?: Record<string, unknown>
 }
 
 export interface CompendiumArtImage {
@@ -305,8 +412,76 @@ export interface ChatSession {
   sceneTitle: string
   sceneBackdrop: string
   portraitUrl?: string
+  chatPresetId?: string
   createdAt: number
   updatedAt: number
+}
+
+export interface LorebookEntry {
+  id: string
+  keys: string[]
+  secondaryKeys: string[]
+  content: string
+  comment: string
+  enabled: boolean
+  constant: boolean
+  selective: boolean
+  selectiveLogic: number
+  insertionOrder: number
+  position: string
+  depth: number
+  role: string
+  probability: number
+  useProbability: boolean
+  excludeRecursion: boolean
+  preventRecursion: boolean
+  delayUntilRecursion: boolean
+  scanDepth: number | null
+  caseSensitive: boolean | null
+  matchWholeWords: boolean | null
+  group: string
+  raw?: Record<string, unknown>
+}
+
+export interface Lorebook {
+  id: string
+  name: string
+  description: string
+  enabled: boolean
+  scanDepth: number
+  tokenBudget: number
+  recursiveScanning: boolean
+  entries: LorebookEntry[]
+  sourceFormat: 'marinara' | 'sillytavern' | 'ccv2' | 'ccv3' | 'vespera'
+  raw?: Record<string, unknown>
+}
+
+export interface LorebookBinding {
+  id: string
+  lorebookId: string
+  scope: LorebookScope
+  worldId?: string
+  characterId?: string
+  priority: number
+  enabled: boolean
+}
+
+export interface ChatPreset {
+  id: string
+  name: string
+  scope: ChatPresetScope
+  worldId?: string
+  chatId?: string
+  sourceFormat: 'vespera' | 'sillytavern' | 'marinara' | 'openai'
+  temperature: number
+  topP: number
+  maxTokens: number
+  contextBudget: number
+  systemPrompt: string
+  toggles: Record<string, boolean>
+  dropdowns: Record<string, string>
+  prompts: Array<{ id: string; name: string; enabled: boolean; role: string; content: string }>
+  raw: Record<string, unknown>
 }
 
 export interface AiDials {
@@ -373,7 +548,7 @@ export interface LayoutState {
   rightWidth: number
   leftCollapsed: boolean
   rightCollapsed: boolean
-  leftTab: 'cast' | 'bible' | 'packs' | 'chats'
+  leftTab: LeftDockTab
   rightTab: 'sheet' | 'combat' | 'director' | 'dials'
 }
 
@@ -441,6 +616,10 @@ export interface AppSnapshot {
   characters: Character[]
   personas: Persona[]
   cards: StoryCard[]
+  lorebooks: Lorebook[]
+  lorebookBindings: LorebookBinding[]
+  chatPresets: ChatPreset[]
+  activeChatPresetId: string
   messages: ChatMessage[]
   chats: ChatSession[]
   activeChatId: string
@@ -468,6 +647,10 @@ export interface AppSnapshot {
   sceneTitle: string
   sceneBackdrop: string
   demoMode: boolean
+  sheetDockOpen: boolean
+  sheetDockWidth: number
+  sheetFullView: boolean
+  sheetOwnerId: string
 }
 
 export interface CreateChatInput {

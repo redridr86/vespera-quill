@@ -1,7 +1,9 @@
-import type { Character, StoryCard } from '../types'
+import type { CardColors, Character, FiveESheet, Persona } from '../types'
 import { decodeBase64Json, isPng, readPngTextChunks } from './png'
+import { parseLorebookJson } from './lorebooks'
+import { sheetFromUnknown } from './sheetImport'
 
-export type CardFormat = 'marinara' | 'v2' | 'v3' | 'persona' | 'unknown'
+export type CardFormat = 'marinara' | 'marinara_character' | 'marinara_persona' | 'v2' | 'v3' | 'persona' | 'unknown'
 
 export interface MappedField {
   source: string
@@ -18,7 +20,24 @@ export interface ParsedCard {
   greetings: string[]
   tags: string[]
   lore: { title: string; body: string; keywords: string[] }[]
+  lorebook?: ReturnType<typeof parseLorebookJson>
   avatar?: string
+  otherNames: string[]
+  colors?: CardColors
+  talkativeness?: number
+  fav?: boolean
+  world?: string
+  wardrobe?: unknown
+  cardFieldAlternatives?: unknown
+  depthPrompt?: unknown
+  versioningEnabled?: boolean
+  extensions: Record<string, unknown>
+  spriteCatalog?: unknown
+  importMetadata?: unknown
+  chub?: unknown
+  metadata?: Record<string, unknown>
+  sheet?: FiveESheet
+  envelope?: unknown
   raw: unknown
   warnings: string[]
 }
@@ -41,11 +60,50 @@ function firstString(record: Record<string, unknown>, keys: string[]): { key: st
   return null
 }
 
-function collectLore(raw: unknown): ParsedCard['lore'] {
-  const record = asRecord(raw)
-  if (!record) return []
-  const book = asRecord(record.character_book) ?? asRecord(record.lorebook) ?? asRecord(record.worldbook)
-  const entries = (book?.entries ?? record.entries ?? record.lore) as unknown
+function stringList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(str).map((item) => item.trim()).filter(Boolean)
+  return str(value).split(',').map((item) => item.trim()).filter(Boolean)
+}
+
+interface UnwrappedCard {
+  root: Record<string, unknown>
+  envelope: Record<string, unknown>
+  data: Record<string, unknown>
+  extensions: Record<string, unknown>
+}
+
+export function unwrapMarinaraCard(raw: unknown): UnwrappedCard {
+  const root = asRecord(raw) ?? {}
+  const envelope = asRecord(root.data) && (root.type || asRecord(root.data)?.spec || asRecord(asRecord(root.data)?.data))
+    ? asRecord(root.data)!
+    : root
+  const nested = asRecord(envelope.data)
+  const data = nested && (nested.name || nested.description || nested.first_mes || nested.personality)
+    ? nested
+    : envelope.data && asRecord(envelope.data)
+      ? { ...envelope, ...asRecord(envelope.data)! }
+      : envelope
+  const extensions = asRecord(data.extensions) ?? asRecord(envelope.extensions) ?? {}
+  return { root, envelope, data, extensions }
+}
+
+function detectFormat(root: Record<string, unknown>, envelope: Record<string, unknown>, data: Record<string, unknown>): CardFormat {
+  const type = str(root.type ?? envelope.type).toLowerCase()
+  if (type === 'marinara_character') return 'marinara_character'
+  if (type === 'marinara_persona') return 'marinara_persona'
+  const spec = str(envelope.spec ?? data.spec ?? root.spec).toLowerCase()
+  if (spec.includes('v3') || spec === 'chara_card_v3') return 'v3'
+  if (spec.includes('v2') || spec === 'chara_card_v2') return 'v2'
+  const format = str(root.format ?? root.engine ?? envelope.format ?? data.marinara).toLowerCase()
+  if (format.includes('marinara') || root.marinara || data.backstory || data.appearance || envelope.spriteCatalog) return 'marinara'
+  if (root.persona || str(root.kind ?? data.kind).toLowerCase() === 'persona') return 'persona'
+  if (data.name && (data.description || data.personality || data.first_mes)) return 'v2'
+  return 'unknown'
+}
+
+function collectLore(data: Record<string, unknown>, envelope: Record<string, unknown>): ParsedCard['lore'] {
+  const book = asRecord(data.character_book) ?? asRecord(envelope.character_book) ?? asRecord(data.lorebook) ?? asRecord(data.worldbook)
+  const entries = (book?.entries ?? data.entries ?? data.lore) as unknown
   const list = Array.isArray(entries) ? entries : entries && typeof entries === 'object' ? Object.values(entries) : []
   return list
     .map((entry, index) => {
@@ -62,35 +120,20 @@ function collectLore(raw: unknown): ParsedCard['lore'] {
     .filter((entry): entry is ParsedCard['lore'][number] => Boolean(entry && entry.body))
 }
 
-function detectFormat(record: Record<string, unknown>): CardFormat {
-  const spec = str(record.spec).toLowerCase()
-  const format = str(record.format ?? record.engine ?? record.marinara).toLowerCase()
-  if (spec.includes('v3') || spec === 'chara_card_v3') return 'v3'
-  if (spec.includes('v2') || spec === 'chara_card_v2') return 'v2'
-  if (format.includes('marinara') || record.marinara || record.backstory || record.appearance) return 'marinara'
-  if (record.persona || str(record.kind).toLowerCase() === 'persona') return 'persona'
-  if (record.data && asRecord(record.data)) return detectFormat(asRecord(record.data)!)
-  if (record.name && (record.description || record.personality || record.first_mes)) return 'v2'
-  return 'unknown'
-}
-
-function unwrap(record: Record<string, unknown>): Record<string, unknown> {
-  const data = asRecord(record.data)
-  return data ? { ...record, ...data } : record
-}
-
 export function parseCardJson(raw: unknown, avatar?: string): ParsedCard {
   const root = asRecord(raw)
   if (!root) throw new Error('Card JSON must be an object')
-  const record = unwrap(root)
-  const format = detectFormat(root) === 'unknown' ? detectFormat(record) : detectFormat(root)
+  const { envelope, data, extensions } = unwrapMarinaraCard(root)
+  const format = detectFormat(root, envelope, data)
   const kind: ParsedCard['kind'] =
-    format === 'persona' || str(record.kind).toLowerCase() === 'persona' || Boolean(record.persona) ? 'persona' : 'character'
+    format === 'marinara_persona' || format === 'persona' || str(data.kind ?? envelope.kind).toLowerCase() === 'persona' || Boolean(data.persona)
+      ? 'persona'
+      : 'character'
 
   const mapping: MappedField[] = []
   const fields: Record<string, string> = {}
-  const take = (target: string, keys: string[]) => {
-    const hit = firstString(record, keys)
+  const take = (target: string, keys: string[], source: Record<string, unknown> = data) => {
+    const hit = firstString(source, keys)
     if (hit) {
       fields[target] = hit.value
       mapping.push({ source: hit.key, target, value: hit.value })
@@ -98,28 +141,58 @@ export function parseCardJson(raw: unknown, avatar?: string): ParsedCard {
   }
 
   take('name', ['name', 'char_name', 'character_name', 'persona_name'])
-  take('description', ['description', 'desc', 'summary'])
+  take('summary', ['summary'])
+  take('description', ['description', 'desc'])
   take('personality', ['personality', 'traits'])
-  take('backstory', ['backstory', 'history', 'background'])
-  take('appearance', ['appearance', 'looks'])
+  take('backstory', ['backstory', 'history', 'background'], { ...data, ...extensions })
+  take('appearance', ['appearance', 'looks'], { ...data, ...extensions })
+  take('publicFace', ['publicFace', 'public_face'], { ...data, ...extensions })
   take('scenario', ['scenario', 'world_scenario'])
   take('greeting', ['first_mes', 'first_message', 'greeting', 'firstMessage'])
   take('exampleDialogue', ['mes_example', 'example_dialogue', 'exampleDialogue', 'example_dialogs'])
   take('systemPrompt', ['system_prompt', 'systemPrompt', 'system'])
   take('creatorNotes', ['creator_notes', 'creatorNotes', 'creatorcomment'])
+  take('postHistoryInstructions', ['post_history_instructions', 'postHistoryInstructions'])
+  take('creator', ['creator'])
+  take('characterVersion', ['character_version', 'characterVersion'])
+  take('world', ['world'], { ...data, ...extensions })
+  if (!fields.summary) take('summary', ['summary'], envelope)
 
   const greetings = [
     fields.greeting,
-    ...(Array.isArray(record.alternate_greetings) ? record.alternate_greetings.map(str) : []),
-    ...(Array.isArray(record.greetings) ? record.greetings.map(str) : []),
+    ...(Array.isArray(data.alternate_greetings) ? data.alternate_greetings.map(str) : []),
+    ...(Array.isArray(data.greetings) ? data.greetings.map(str) : []),
   ].filter(Boolean)
 
-  const tags = Array.isArray(record.tags) ? record.tags.map(str).filter(Boolean) : str(record.tags).split(',').map((t) => t.trim()).filter(Boolean)
-  const lore = collectLore(record)
+  const tags = Array.isArray(data.tags) ? data.tags.map(str).filter(Boolean) : str(data.tags).split(',').map((t) => t.trim()).filter(Boolean)
+  const lore = collectLore(data, envelope)
+  const bookRaw = data.character_book ?? envelope.character_book ?? data.lorebook ?? data.worldbook
+  const lorebook = bookRaw ? parseLorebookJson(bookRaw, `${fields.name || 'Imported'} Lorebook`) : undefined
+  const otherNames = stringList(extensions.nameAliases ?? data.nameAliases ?? data.otherNames)
+  const colors: CardColors | undefined = (extensions.nameColor || extensions.dialogueColor || extensions.messageBoxColor || extensions.textColor || data.colors)
+    ? {
+        primary: str(extensions.nameColor) || '#d4b06a',
+        secondary: str(extensions.dialogueColor) || '#9b7dff',
+        accent: str(extensions.textColor) || '#f3eadc',
+        nameColor: str(extensions.nameColor) || undefined,
+        dialogueColor: str(extensions.dialogueColor) || undefined,
+        messageBoxColor: str(extensions.messageBoxColor) || undefined,
+        textColor: str(extensions.textColor) || undefined,
+      }
+    : undefined
+  const sheetSource = extensions.fiveESheet ?? extensions.sheet ?? extensions.gameStats ?? data.fiveESheet ?? data.sheet ?? envelope.fiveESheet
+  const sheet = sheetSource ? sheetFromUnknown(sheetSource, fields.name || 'Imported') : undefined
+  const extractedAvatar = avatar
+    || str(envelope.avatar)
+    || str(root.avatar)
+    || str(data.avatar)
+    || str(data.image)
+    || undefined
   const warnings: string[] = []
   if (!fields.name) warnings.push('No name field found; a placeholder will be used.')
   if (format === 'unknown') warnings.push('Unrecognized card schema; mapped whatever fields were present.')
   if (lore.length) warnings.push(`Found ${lore.length} embedded lore/worldbook entries.`)
+  if (sheet) warnings.push('Found embedded 5e sheet data.')
 
   return {
     format,
@@ -130,7 +203,24 @@ export function parseCardJson(raw: unknown, avatar?: string): ParsedCard {
     greetings,
     tags,
     lore,
-    avatar: avatar ?? (str(record.avatar) || str(record.image) || undefined),
+    lorebook,
+    avatar: extractedAvatar,
+    otherNames,
+    colors,
+    talkativeness: extensions.talkativeness == null ? undefined : Number(extensions.talkativeness),
+    fav: typeof extensions.fav === 'boolean' ? extensions.fav : undefined,
+    world: fields.world,
+    wardrobe: extensions.wardrobe,
+    cardFieldAlternatives: extensions.cardFieldAlternatives,
+    depthPrompt: extensions.depth_prompt ?? extensions.depthPrompt,
+    versioningEnabled: typeof extensions.versioningEnabled === 'boolean' ? extensions.versioningEnabled : undefined,
+    extensions,
+    spriteCatalog: envelope.spriteCatalog ?? root.spriteCatalog,
+    importMetadata: extensions.importMetadata ?? envelope.metadata,
+    chub: extensions.chub,
+    metadata: asRecord(envelope.metadata) ?? undefined,
+    sheet,
+    envelope: root,
     raw,
     warnings,
   }
@@ -169,30 +259,58 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary)
 }
 
+function preservedBag(card: ParsedCard): Partial<Character> {
+  return {
+    otherNames: card.otherNames,
+    colors: card.colors,
+    talkativeness: card.talkativeness,
+    fav: card.fav,
+    world: card.world,
+    wardrobe: card.wardrobe,
+    cardFieldAlternatives: card.cardFieldAlternatives,
+    depthPrompt: card.depthPrompt,
+    versioningEnabled: card.versioningEnabled,
+    extensions: card.extensions,
+    spriteCatalog: card.spriteCatalog,
+    importMetadata: card.importMetadata,
+    chub: card.chub,
+    marinaraEnvelope: card.envelope,
+    rawFields: asRecord(card.raw) ?? undefined,
+    creator: card.fields.creator,
+    creatorNotes: card.fields.creatorNotes,
+    postHistoryInstructions: card.fields.postHistoryInstructions,
+    publicFace: card.fields.publicFace,
+    summary: card.fields.summary,
+    cardVersion: card.fields.characterVersion,
+  }
+}
+
 export function cardToCharacter(card: ParsedCard, overrides?: Partial<Character>): Character {
-  const description = [card.fields.description, card.fields.backstory, card.fields.appearance].filter(Boolean).join('\n\n')
+  const sheet = card.sheet
   return {
     id: overrides?.id ?? crypto.randomUUID(),
     name: overrides?.name ?? card.name,
-    title: card.kind === 'persona' ? 'Persona' : 'Imported',
+    title: card.fields.creatorNotes || (card.kind === 'persona' ? 'Persona' : 'Imported'),
     role: card.kind === 'persona' ? 'player' : 'ally',
-    species: 'Unknown',
-    className: card.kind === 'persona' ? 'Persona' : 'Adventurer',
-    level: 1,
-    hp: 10,
-    maxHp: 10,
-    tempHp: 0,
-    ac: 10,
-    initiativeBonus: 0,
-    speed: 30,
-    proficiency: 2,
-    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-    spellSlots: [],
-    conditions: [],
-    inventory: [],
-    abilitiesNotes: [],
+    species: sheet?.species || 'Unknown',
+    className: sheet?.className || (card.kind === 'persona' ? 'Persona' : 'Adventurer'),
+    subclass: sheet?.subclass,
+    background: sheet?.background,
+    level: sheet?.level ?? 1,
+    hp: sheet?.hp ?? 10,
+    maxHp: sheet?.maxHp ?? 10,
+    tempHp: sheet?.tempHp ?? 0,
+    ac: sheet?.ac ?? 10,
+    initiativeBonus: sheet?.initiative ?? 0,
+    speed: sheet?.speed ?? 30,
+    proficiency: sheet?.proficiency ?? 2,
+    abilities: sheet?.abilities ?? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    spellSlots: sheet?.spellSlots ?? [],
+    conditions: sheet?.conditions ?? [],
+    inventory: sheet?.inventory ?? [],
+    abilitiesNotes: sheet?.features ?? [],
     personality: overrides?.personality ?? card.fields.personality ?? '',
-    description: overrides?.description ?? description,
+    description: overrides?.description ?? card.fields.description ?? '',
     backstory: card.fields.backstory ?? '',
     appearance: card.fields.appearance ?? '',
     scenario: card.fields.scenario ?? '',
@@ -207,19 +325,127 @@ export function cardToCharacter(card: ParsedCard, overrides?: Partial<Character>
     loreIds: [],
     outfits: [],
     gameStats: {
-      enabled: false,
+      enabled: Boolean(sheet),
       iconMode: 'avatar',
       trackerFields: [],
       tree: 'auto',
       strongIn: [],
       weakIn: [],
-      startingSheets: {},
+      startingSheets: sheet ? { 'dnd-5.2.1': sheet } : {},
     },
+    ...preservedBag(card),
     ...overrides,
   }
 }
 
-export function loreToCards(card: ParsedCard): StoryCard[] {
+export function cardToPersona(card: ParsedCard, id = crypto.randomUUID()): Partial<Persona> {
+  return {
+    id,
+    name: card.name,
+    title: card.fields.creatorNotes || 'Persona',
+    tags: card.tags,
+    description: card.fields.description ?? '',
+    personality: card.fields.personality ?? '',
+    appearance: card.fields.appearance ?? '',
+    backstory: card.fields.backstory ?? '',
+    greeting: card.greetings[0] ?? '',
+    alternateGreetings: card.greetings.slice(1),
+    exampleDialogue: card.fields.exampleDialogue ?? '',
+    systemPrompt: card.fields.systemPrompt ?? '',
+    portrait: card.avatar,
+    summary: card.fields.summary,
+    scenario: card.fields.scenario,
+    otherNames: card.otherNames,
+    colors: card.colors,
+    talkativeness: card.talkativeness,
+    creator: card.fields.creator,
+    creatorNotes: card.fields.creatorNotes,
+    postHistoryInstructions: card.fields.postHistoryInstructions,
+    publicFace: card.fields.publicFace,
+    world: card.world,
+    fav: card.fav,
+    wardrobe: card.wardrobe,
+    cardFieldAlternatives: card.cardFieldAlternatives,
+    depthPrompt: card.depthPrompt,
+    versioningEnabled: card.versioningEnabled,
+    extensions: card.extensions,
+    spriteCatalog: card.spriteCatalog,
+    importMetadata: card.importMetadata,
+    chub: card.chub,
+    marinaraEnvelope: card.envelope,
+    rawFields: asRecord(card.raw) ?? undefined,
+    cardVersion: card.fields.characterVersion,
+  }
+}
+
+export function exportMarinaraCard(owner: Character | Persona, kind: 'character' | 'persona'): Record<string, unknown> {
+  const envelope = asRecord(owner.marinaraEnvelope) ?? {}
+  const previousData = asRecord(envelope.data) ?? {}
+  const previousInner = asRecord(previousData.data) ?? asRecord(envelope.data) ?? {}
+  const previousExt = asRecord(previousInner.extensions) ?? owner.extensions ?? {}
+  const colors = owner.colors
+  const extensions = {
+    ...previousExt,
+    ...(owner.extensions ?? {}),
+    nameColor: colors?.nameColor ?? previousExt.nameColor,
+    dialogueColor: colors?.dialogueColor ?? previousExt.dialogueColor,
+    messageBoxColor: colors?.messageBoxColor ?? previousExt.messageBoxColor,
+    textColor: colors?.textColor ?? previousExt.textColor,
+    talkativeness: owner.talkativeness ?? previousExt.talkativeness,
+    fav: owner.fav ?? previousExt.fav,
+    world: owner.world ?? previousExt.world,
+    backstory: 'backstory' in owner ? owner.backstory : previousExt.backstory,
+    appearance: owner.appearance ?? previousExt.appearance,
+    publicFace: owner.publicFace ?? previousExt.publicFace,
+    nameAliases: owner.otherNames ?? previousExt.nameAliases,
+    wardrobe: owner.wardrobe ?? previousExt.wardrobe,
+    cardFieldAlternatives: owner.cardFieldAlternatives ?? previousExt.cardFieldAlternatives,
+    depth_prompt: owner.depthPrompt ?? previousExt.depth_prompt,
+    versioningEnabled: owner.versioningEnabled ?? previousExt.versioningEnabled,
+    importMetadata: owner.importMetadata ?? previousExt.importMetadata,
+    chub: owner.chub ?? previousExt.chub,
+    fiveESheet: owner.gameStats?.startingSheets['dnd-5.2.1'] ?? previousExt.fiveESheet,
+  }
+  const inner = {
+    ...previousInner,
+    name: owner.name,
+    summary: owner.summary ?? previousInner.summary ?? '',
+    description: owner.description ?? '',
+    personality: owner.personality ?? '',
+    scenario: owner.scenario ?? previousInner.scenario ?? '',
+    first_mes: owner.greeting ?? '',
+    mes_example: owner.exampleDialogue ?? '',
+    creator_notes: owner.creatorNotes ?? owner.title ?? '',
+    system_prompt: owner.systemPrompt ?? '',
+    post_history_instructions: owner.postHistoryInstructions ?? previousInner.post_history_instructions ?? '',
+    tags: owner.tags ?? [],
+    creator: owner.creator ?? '',
+    character_version: owner.cardVersion ?? previousInner.character_version ?? '1.0',
+    alternate_greetings: owner.alternateGreetings ?? [],
+    extensions,
+  }
+  return {
+    ...envelope,
+    type: kind === 'persona' ? 'marinara_persona' : 'marinara_character',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...previousData,
+      spec: previousData.spec ?? 'chara_card_v2',
+      spec_version: previousData.spec_version ?? '2.0',
+      data: inner,
+      spriteCatalog: owner.spriteCatalog ?? previousData.spriteCatalog ?? { version: 1, folders: [], sprites: {} },
+      avatar: owner.portrait ?? previousData.avatar,
+      metadata: {
+        ...(asRecord(previousData.metadata) ?? {}),
+        updatedAt: new Date().toISOString(),
+        comment: owner.title,
+      },
+    },
+  }
+}
+
+export function loreToCards(card: ParsedCard): import('../types').StoryCard[] {
   return card.lore.map((entry) => ({
     id: crypto.randomUUID(),
     kind: 'lore',

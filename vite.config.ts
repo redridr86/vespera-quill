@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { handleLibraryRequest } from './scripts/library-fs.mjs'
 import { handleProxyRequest } from './scripts/proxy.mjs'
 import { handleLogErrorRequest } from './scripts/log-error.mjs'
@@ -12,6 +13,7 @@ import { handleCompendiumArtRequest } from './scripts/compendium-art-fs.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
+const appVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
 
 function libraryBridgePlugin(): Plugin {
   const attach = (server: { middlewares: { use: (fn: (req: unknown, res: unknown, next: () => void) => void) => void } }) => {
@@ -60,6 +62,9 @@ function libraryBridgePlugin(): Plugin {
 
 export default defineConfig({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   plugins: [react(), tailwindcss(), libraryBridgePlugin()],
   clearScreen: false,
   server: {

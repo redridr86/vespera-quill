@@ -3,12 +3,15 @@ import type {
   AppSnapshot,
   Character,
   ChatMessage,
+  ChatPreset,
   ChatSession,
   ConnectorConfig,
   CreateChatInput,
   FiveESheet,
   HomebrewEntry,
   LayoutPreset,
+  Lorebook,
+  LorebookBinding,
   Persona,
   SrdCollection,
   StoryCard,
@@ -23,7 +26,10 @@ import { assemblePrompt } from './lib/prompt'
 import { completeChat } from './lib/ai'
 import { demoReply } from './lib/demoAi'
 import { findDiceExpressions, rollAttack, rollDice } from './lib/dice'
-import { cardToCharacter, loreToCards, type ParsedCard } from './lib/cards'
+import { cardToCharacter, cardToPersona, loreToCards, type ParsedCard } from './lib/cards'
+import { bindLorebook, createLorebook } from './lib/lorebooks'
+import { applyPresetToPowerUser, createChatPreset, parseChatPresetJson } from './lib/chatPresets'
+import { connectorCanLeaveDemo, liveTextError, shouldUseDemoResponder } from './lib/demoMode'
 import { extractKeywords } from './lib/memory'
 import { listLibrary, saveLibraryItem } from './lib/libraryApi'
 import { migrateSnapshot, defaultPersona } from './lib/migrate'
@@ -155,6 +161,19 @@ type Store = AppSnapshot &
     setImageSize: (width: number, height: number) => void
     setCompendiumFullView: (open: boolean) => void
     setCompendiumSearch: (patch: Partial<AppSnapshot['compendiumSearch']>) => void
+    setDemoMode: (demoMode: boolean) => void
+    upsertLorebook: (book: Lorebook) => void
+    deleteLorebook: (id: string) => void
+    setLorebookBindings: (bindings: LorebookBinding[]) => void
+    upsertChatPreset: (preset: ChatPreset) => void
+    deleteChatPreset: (id: string) => void
+    applyChatPreset: (id: string) => void
+    importChatPresetJson: (raw: string) => void
+    setSheetDock: (open: boolean) => void
+    setSheetDockWidth: (width: number) => void
+    setSheetFullView: (open: boolean) => void
+    openCompendiumEntry: (collection: SrdCollection, id: string) => void
+    compendiumFocus: { collection: SrdCollection; id: string } | null
   }
 
 function snapshotOf(state: Store): AppSnapshot {
@@ -162,11 +181,13 @@ function snapshotOf(state: Store): AppSnapshot {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId,
   }
 }
 
@@ -216,6 +237,7 @@ export const useAppStore = create<Store>((set, get) => ({
   imageWidth: 832,
   imageHeight: 1216,
   compendiumFullView: false,
+  compendiumFocus: null,
 
   hydrate: async () => {
     const saved = await loadSnapshot()
@@ -327,7 +349,14 @@ export const useAppStore = create<Store>((set, get) => ({
       return next
     })
     const primary = connectors.find((c) => c.id === 'text-primary')
-    set({ connectors, demoMode: !primary || primary.provider === 'demo' || !primary.apiKey })
+    let demoMode = get().demoMode
+    if (!primary || primary.provider === 'demo') demoMode = true
+    else if (connectorCanLeaveDemo(primary) && (patch.provider || patch.baseUrl || patch.apiKey != null)) demoMode = false
+    set({ connectors, demoMode })
+    void get().persist()
+  },
+  setDemoMode: (demoMode) => {
+    set({ demoMode })
     void get().persist()
   },
   setSelectedConnectorId: (selectedConnectorId) => set({ selectedConnectorId }),
@@ -462,47 +491,63 @@ export const useAppStore = create<Store>((set, get) => ({
     const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
     let reply = ''
     try {
-      if (!primary || primary.provider === 'demo' || get().demoMode) {
-        throw new Error('DEMO')
+      if (shouldUseDemoResponder({ demoMode: get().demoMode, connector: primary })) {
+        reply = demoReply({
+          userText: content,
+          speaker,
+          world,
+          mode: get().viewMode,
+          combat: get().combat,
+          lastRoll: rolls[0],
+          ooc: get().combat.oocWhisper,
+        })
+      } else {
+        const blocked = liveTextError(primary)
+        if (blocked) throw new Error(blocked)
+        const prompt = assemblePrompt({
+          world,
+          speaker,
+          cast: get().characters,
+          cards: get().cards,
+          messages: get().messages,
+          dials: get().dials,
+          powerUser: get().powerUser,
+          combat: get().combat,
+          personaName: get().personaName,
+          persona,
+          chat: currentChat(get()),
+          userText: content,
+          lorebooks: get().lorebooks,
+          lorebookBindings: get().lorebookBindings,
+        })
+        reply = await completeChat({
+          connector: primary!,
+          system: prompt.system,
+          messages: prompt.messages,
+          temperature: get().powerUser.temperature,
+          topP: get().powerUser.topP,
+          maxTokens: get().powerUser.maxTokens,
+        })
       }
-      const prompt = assemblePrompt({
-        world,
-        speaker,
-        cast: get().characters,
-        cards: get().cards,
-        messages: get().messages,
-        dials: get().dials,
-        powerUser: get().powerUser,
-        combat: get().combat,
-        personaName: get().personaName,
-        persona,
-        chat: currentChat(get()),
-        userText: content,
-      })
-      reply = await completeChat({
-        connector: primary,
-        system: prompt.system,
-        messages: prompt.messages,
-        temperature: get().powerUser.temperature,
-        topP: get().powerUser.topP,
-        maxTokens: get().powerUser.maxTokens,
-      })
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Text generation failed'
       void import('./lib/errorReport').then(({ reportError }) => reportError({
         source: 'text',
-        message: error instanceof Error ? error.message : 'Text generation failed',
+        message,
         details: { provider: primary?.provider },
         stack: error instanceof Error ? error.stack : undefined,
       }))
-      reply = demoReply({
-        userText: content,
-        speaker,
-        world,
-        mode: get().viewMode,
-        combat: get().combat,
-        lastRoll: rolls[0],
-        ooc: get().combat.oocWhisper,
-      })
+      const errorMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: 'system',
+        speakerName: 'System',
+        content: message,
+        createdAt: Date.now(),
+      }
+      const chatError = { ...currentChat(get()), messages: [...get().messages, errorMessage], updatedAt: Date.now() }
+      set({ ...withChat(get(), chatError), busy: false, toast: message })
+      void get().persist()
+      return
     }
 
     const assistant: ChatMessage = {
@@ -545,23 +590,45 @@ export const useAppStore = create<Store>((set, get) => ({
   },
 
   applyImportedCards: (cards) => {
-    const characters = cards.filter((card) => card.kind !== 'persona').map((card) => cardToCharacter(card))
-    const personas = cards.filter((card) => card.kind === 'persona').map((card) => ({
-      ...defaultPersona(crypto.randomUUID(), card.name),
-      description: card.fields.description ?? '',
-      personality: card.fields.personality ?? '',
-      appearance: card.fields.appearance ?? '',
-      greeting: card.greetings[0] ?? '',
-      exampleDialogue: card.fields.exampleDialogue ?? '',
-      systemPrompt: card.fields.systemPrompt ?? '',
-      tags: card.tags,
-      portrait: card.avatar,
-    }))
+    const lorebooks = [...get().lorebooks]
+    const lorebookBindings = [...get().lorebookBindings]
+    const characters = cards.filter((card) => card.kind !== 'persona').map((card) => {
+      const character = cardToCharacter(card)
+      if (card.lorebook) {
+        const book = { ...card.lorebook, id: crypto.randomUUID() }
+        lorebooks.unshift(book)
+        lorebookBindings.unshift(bindLorebook({ lorebookId: book.id, scope: 'character', characterId: character.id, priority: 80 }))
+        character.loreIds = [...(character.loreIds ?? []), book.id]
+      }
+      return character
+    })
+    const personas = cards.filter((card) => card.kind === 'persona').map((card) => {
+      const persona = {
+        ...defaultPersona(crypto.randomUUID(), card.name),
+        ...cardToPersona(card),
+      }
+      if (card.lorebook) {
+        const book = { ...card.lorebook, id: crypto.randomUUID() }
+        lorebooks.unshift(book)
+        lorebookBindings.unshift(bindLorebook({ lorebookId: book.id, scope: 'character', characterId: persona.id, priority: 80 }))
+        persona.loreIds = [...(persona.loreIds ?? []), book.id]
+      }
+      if (card.sheet) {
+        persona.gameStats = {
+          ...persona.gameStats,
+          enabled: true,
+          startingSheets: { ...persona.gameStats.startingSheets, 'dnd-5.2.1': { ...card.sheet, ownerId: persona.id, ownerKind: 'persona' } },
+        }
+      }
+      return persona
+    })
     const lore = cards.flatMap(loreToCards)
     set({
       characters: [...characters, ...get().characters],
       personas: [...personas, ...get().personas],
       cards: [...lore, ...get().cards],
+      lorebooks,
+      lorebookBindings,
       importQueue: [],
       modal: null,
       toast: `Imported ${cards.length} card${cards.length === 1 ? '' : 's'} into the Library.`,
@@ -865,7 +932,58 @@ export const useAppStore = create<Store>((set, get) => ({
     set(withChat(get(), next))
     void get().persist()
   },
+  upsertLorebook: (book) => {
+    const exists = get().lorebooks.some((item) => item.id === book.id)
+    set({ lorebooks: exists ? get().lorebooks.map((item) => item.id === book.id ? book : item) : [book, ...get().lorebooks] })
+    void get().persist()
+  },
+  deleteLorebook: (id) => {
+    set({
+      lorebooks: get().lorebooks.filter((item) => item.id !== id),
+      lorebookBindings: get().lorebookBindings.filter((item) => item.lorebookId !== id),
+    })
+    void get().persist()
+  },
+  setLorebookBindings: (lorebookBindings) => {
+    set({ lorebookBindings })
+    void get().persist()
+  },
+  upsertChatPreset: (preset) => {
+    const exists = get().chatPresets.some((item) => item.id === preset.id)
+    set({ chatPresets: exists ? get().chatPresets.map((item) => item.id === preset.id ? preset : item) : [preset, ...get().chatPresets] })
+    void get().persist()
+  },
+  deleteChatPreset: (id) => {
+    set({
+      chatPresets: get().chatPresets.filter((item) => item.id !== id),
+      activeChatPresetId: get().activeChatPresetId === id ? '' : get().activeChatPresetId,
+    })
+    void get().persist()
+  },
+  applyChatPreset: (id) => {
+    const preset = get().chatPresets.find((item) => item.id === id)
+    if (!preset) return
+    set({ activeChatPresetId: id, powerUser: applyPresetToPowerUser(preset, get().powerUser) })
+    void get().persist()
+  },
+  importChatPresetJson: (raw) => {
+    const preset = parseChatPresetJson(JSON.parse(raw))
+    set({ chatPresets: [preset, ...get().chatPresets], toast: `Imported preset ${preset.name}.` })
+    void get().persist()
+  },
+  setSheetDock: (sheetDockOpen) => {
+    set({ sheetDockOpen, sheetFullView: sheetDockOpen ? get().sheetFullView : false })
+    void get().persist()
+  },
+  setSheetDockWidth: (width) => set({ sheetDockWidth: Math.min(920, Math.max(360, width)) }),
+  setSheetFullView: (sheetFullView) => set({ sheetFullView }),
+  openCompendiumEntry: (collection, id) => {
+    set({ compendiumFocus: { collection, id }, compendiumDockOpen: true, compendiumFullView: false })
+    void get().persist()
+  },
 }))
+
+export { createLorebook, createChatPreset }
 
 export function draftPromptForComposer(): ImageDraft {
   const state = useAppStore.getState()
