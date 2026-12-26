@@ -23,7 +23,7 @@ if errorlevel 1 (
   echo Optional art pack download failed. Continuing without preinstalled illustrations.
 )
 
-echo Building Vespera Quill v0.0.3...
+echo Building Vespera Quill v0.0.4...
 call npm run build
 if errorlevel 1 exit /b 1
 

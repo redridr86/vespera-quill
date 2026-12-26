@@ -391,7 +391,7 @@
   },
   {
     "id": "equipping-and-unequipping-weapons-you-can",
-    "name": "Equipping and Unequipping Weapons. You can",
+    "name": "Equipping and Unequipping Weapons",
     "tag": "",
     "description": "either equip or unequip one weapon when you make\nan attack as part of this action. You do so either\nbefore or after the attack. If you equip a weapon\nbefore an attack, you don’t need to use it for that attack. Equipping a weapon includes drawing it from\na sheath or picking it up. Unequipping a weapon includes sheathing, stowing, or dropping it."
   },
@@ -427,7 +427,7 @@
   },
   {
     "id": "first-you-decide-what-perceivable-circumstance",
-    "name": "First, you decide what perceivable circumstance",
+    "name": "Perceivable Circumstances",
     "tag": "",
     "description": "will trigger your Reaction. Then, you choose the\naction you will take in response to that trigger, or\nyou choose to move up to your Speed in response\nto it. Examples include “If the cultist steps on the\ntrapdoor, I’ll pull the lever that opens it,” and “If the\nzombie steps next to me, I move away.”\nWhen the trigger occurs, you can either take your\nReaction right after the trigger finishes or ignore\nthe trigger.\nWhen you Ready a spell, you cast it as normal (expending any resources used to cast it) but hold its\nenergy, which you release with your Reaction when\nthe trigger occurs. To be readied, a spell must have\na casting time of an action, and holding on to the\nspell’s magic requires Concentration, which you can\nmaintain up to the start of your next turn. If your\nConcentration is broken, the spell dissipates without taking effect."
   },
@@ -469,7 +469,7 @@
   },
   {
     "id": "grappled-condition-successfully-grappling-a",
-    "name": "Grappled Condition. Successfully grappling a",
+    "name": "Grappled Condition",
     "tag": "",
     "description": "creature gives it the Grappled condition."
   },
@@ -559,7 +559,7 @@
   },
   {
     "id": "immunities-this-section-lists-the-monster-s",
-    "name": "Immunities. This section lists the monster’s",
+    "name": "Immunities",
     "tag": "",
     "description": "damage and condition Immunities, if any. See also\n“Immunity.”"
   },
@@ -583,7 +583,7 @@
   },
   {
     "id": "incapacitated-or-dead-your-concentration-ends",
-    "name": "Incapacitated or Dead. Your Concentration ends",
+    "name": "Incapacitated or Dead",
     "tag": "",
     "description": "if you have the Incapacitated condition or you die."
   },
@@ -799,7 +799,7 @@
   },
   {
     "id": "removing-exhaustion-levels-finishing-a-long",
-    "name": "Removing Exhaustion Levels. Finishing a Long",
+    "name": "Removing Exhaustion Levels",
     "tag": "",
     "description": "Rest removes 1 of your Exhaustion levels. When\nyour Exhaustion level reaches 0, the condition ends."
   },
@@ -811,7 +811,7 @@
   },
   {
     "id": "resistances-and-vulnerabilities-these-entries",
-    "name": "Resistances and Vulnerabilities. These entries",
+    "name": "Resistances and Vulnerabilities",
     "tag": "",
     "description": "list the monster’s Resistances and Vulnerabilities, if\nany. See also “Resistance” and “Vulnerability.”"
   },
@@ -847,13 +847,13 @@
   },
   {
     "id": "saving-throws-affected-you-automatically-fail",
-    "name": "Saving Throws Affected. You automatically fail",
+    "name": "Saving Throws Affected: Automatic Failure",
     "tag": "",
     "description": "Strength and Dexterity saving throws.\nAttacks Affected. Attack rolls against you have\nAdvantage.\nAutomatic Critical Hits. Any attack roll that hits\nyou is a Critical Hit if the attacker is within 5 feet of\nyou."
   },
   {
     "id": "saving-throws-affected-you-have-disadvantage",
-    "name": "Saving Throws Affected. You have Disadvantage",
+    "name": "Saving Throws Affected: Disadvantage",
     "tag": "",
     "description": "on Dexterity saving throws.\nRitual\nIf you have a spell prepared that has the Ritual tag,\nyou can cast that spell as a Ritual. The Ritual version of a spell takes 10 minutes longer to cast than\nnormal. It also doesn’t expend a spell slot, which\nmeans the ritual version of a spell can’t be cast at a\nhigher level. See also “Spells.”"
   },
@@ -907,7 +907,7 @@
   },
   {
     "id": "special-speeds-some-creatures-have-special",
-    "name": "Special Speeds. Some creatures have special",
+    "name": "Special Speeds",
     "tag": "",
     "description": "speeds, such as a Burrow Speed, Climb Speed, Fly"
   },
@@ -1021,13 +1021,13 @@
   },
   {
     "id": "terrain-flora-weather-and-certain",
-    "name": "Terrain, flora, weather, and certain",
+    "name": "Terrain, Flora, and Weather",
     "tag": "",
     "description": "creatures (Beasts, Dragons, Oozes, and\nPlants)"
   },
   {
     "id": "the-glossary-uses-the-following-conventions",
-    "name": "The glossary uses the following conventions:",
+    "name": "Glossary Conventions",
     "tag": "",
     "description": "Tags in Brackets. Some entries have a tag in brackets after the entry’s name, as in “Attack [Action].”\nA tag—Action, Area of Effect, Attitude, Condition,\nor Hazard—indicates that a rule is part of a family\nof rules. The tags also have glossary entries.\n“You.” The game’s rules—in this glossary and elsewhere—often talk about something happening\nto you in the game world. That “you” refers to\nthe creature or object that the rule applies to in a\nparticular moment of play. For example, the “you”\nin the Prone condition is a creature that currently\nhas that condition.\n“See Also.” Some glossary entries include a See also\nsection that points to other entries in the glossary,\nto other parts of this document, or both.\nNo Obsolete Terms. The glossary contains definitions of current rules terms only. If you’re looking\nfor a term from an earlier version of the fifth edition rules, consult the index.\nAbbreviations. The abbreviations listed below appear in this glossary and elsewhere in the rules.\nAC\nArmor Class\nC\nConcentration\nCE\nChaotic Evil\nCG\nChaotic Good\nCha.\nCharisma\nCN\nChaotic Neutral\nCon. Constitution\nCP\nCopper Piece(s)\nCR\nChallenge Rating\nDC\nDifficulty Class\nDex.\nDexterity\nEP\nElectrum Piece(s)\nGM\nGame Master\nGP\nGold Piece(s)\nHP\nHit Point(s)\nInt.\nIntelligence\nLE\nLawful Evil\nLG\nLawful Good\nLN\nLawful Neutral\nM\nMaterial\ncomponent\nN\nNeutral\nNE\nNeutral Evil\nNG\nNeutral Good\nNPC Nonplayer\ncharacter\nPB\nProficiency Bonus\nPP\nPlatinum Piece(s)\nR\nRitual\nS\nSomatic\ncomponent\nSP\nSilver Piece(s)\nStr.\nStrength\nV\nVerbal\ncomponent\nWis.\nWisdom\nXP\nExperience\nPoint(s)"
   },
@@ -1105,7 +1105,7 @@
   },
   {
     "id": "weapon-equivalents-if-an-improvised-weapon",
-    "name": "Weapon Equivalents. If an improvised weapon",
+    "name": "Weapon Equivalents",
     "tag": "",
     "description": "resembles a Simple or Martial weapon, the GM may\nsay it functions as that weapon and uses that weapon’s rules. For example, the GM could treat a table\nleg as a Club."
   }

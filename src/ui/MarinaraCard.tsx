@@ -4,13 +4,17 @@ import type { Character, Persona } from '../types'
 import { CARD_NAV, cardSearchHaystack, personalityFilled, sectionStatus, tokenCount, type CardSectionId } from '../lib/cardEditor'
 import { emptyGameStats, ensureGameStats } from '../lib/gameStats'
 import { defaultPersona } from '../lib/migrate'
-import { generateImage, saveGeneratedImage } from '../lib/imageGen'
+import { generateImage, saveGeneratedImage, shouldUseMock } from '../lib/imageGen'
 import { ensureImageSettings } from '../lib/imageSettings'
-import { parseCardFile } from '../lib/cards'
+import { cardToCharacter, exportMarinaraCard, parseCardFile } from '../lib/cards'
 import { GameStatsPanel } from './GameStatsPanel'
 import { downloadJson } from '../lib/packs'
 import { ZoomableImage } from './Lightbox'
 import { ImageSizeSelector } from './ImageSizeSelector'
+import { ColorEditor } from './ColorEditor'
+import { helpFillField } from '../lib/helpFill'
+import { avatarPositionCss } from './Avatar'
+import { namePaintStyle } from '../lib/colors'
 
 type CardModel = Character | Persona
 
@@ -92,6 +96,9 @@ export function MarinaraCard() {
     })
     const saved = await saveGeneratedImage(result, `${card.name} avatar`, card.name)
     patch({ portrait: result.dataUrl || saved.url })
+    if (result.mocked || shouldUseMock(connector)) {
+      useAppStore.getState().setToast('No live Image AI key is configured, so Generate with AI used a demo placeholder.')
+    }
   }
 
   async function importCard(file: File, pictureOnly: boolean) {
@@ -104,13 +111,11 @@ export function MarinaraCard() {
     }
     const bytes = new Uint8Array(await file.arrayBuffer())
     const parsed = parseCardFile(bytes, file.name)
+    const mapped = cardToCharacter(parsed, { id: card.id })
     patch({
-      name: parsed.name,
-      description: parsed.fields.description ?? card.description,
-      personality: parsed.fields.personality ?? card.personality,
-      appearance: parsed.fields.appearance ?? card.appearance,
-      greeting: parsed.greetings[0] ?? card.greeting,
+      ...mapped,
       portrait: parsed.avatar ?? card.portrait,
+      inScene: 'inScene' in card ? card.inScene : true,
     })
   }
 
@@ -122,9 +127,9 @@ export function MarinaraCard() {
       <header className="marinara-top">
         <button className="ghost" onClick={() => { useAppStore.setState({ editingCard: null }); setModal(null) }}>← Back</button>
         <div className="marinara-id">
-          <div className="token-preview">{owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : owner.name[0]}</div>
+          <div className="token-preview">{owner.portrait ? <img src={owner.portrait} alt="" style={{ objectPosition: avatarPositionCss(owner.avatarPosition) }} /> : owner.name[0]}</div>
           <div>
-            <b>{owner.name}</b>
+            <b style={namePaintStyle(owner.colors?.nameColor)}>{owner.name}</b>
             <div className="small muted">{owner.creator || 'You'} · {owner.cardVersion || 'v1.0'}</div>
             <div className="small" style={{ color: 'var(--violet-2)' }}>{owner.title || `${kindLabel} card`}</div>
           </div>
@@ -137,7 +142,7 @@ export function MarinaraCard() {
             <button className="chip" onClick={() => setMoreOpen((value) => !value)}>··· More</button>
             {moreOpen && (
               <div className="more-menu">
-                <button onClick={() => downloadJson(`${owner.name}.json`, owner)}>Export JSON</button>
+                <button onClick={() => downloadJson(`${owner.name}.json`, exportMarinaraCard(owner, editing.kind))}>Export JSON</button>
                 <label>Import JSON / PNG
                   <input type="file" hidden accept=".json,.png,.marinara,image/*" onChange={(e) => e.target.files?.[0] && void importCard(e.target.files[0], false)} />
                 </label>
@@ -181,7 +186,28 @@ export function MarinaraCard() {
           <Section id="basics" title="Basics" status={sectionStatus('basics', owner)} tokens={tokenCount(owner.name + owner.title)}>
             <div className="basics-grid">
               <div className="widget">
-                <div className="avatar-frame">{owner.portrait ? <ZoomableImage src={owner.portrait} alt="" title={owner.name} /> : '☺'}</div>
+                <div
+                  className="avatar-frame portrait-focal"
+                  onMouseDown={(event) => {
+                    if (!owner.portrait) return
+                    const box = event.currentTarget.getBoundingClientRect()
+                    const move = (ev: MouseEvent) => {
+                      const x = Math.max(0, Math.min(100, ((ev.clientX - box.left) / box.width) * 100))
+                      const y = Math.max(0, Math.min(100, ((ev.clientY - box.top) / box.height) * 100))
+                      patch({ avatarPosition: { x, y } })
+                    }
+                    move(event.nativeEvent)
+                    const up = () => {
+                      window.removeEventListener('mousemove', move)
+                      window.removeEventListener('mouseup', up)
+                    }
+                    window.addEventListener('mousemove', move)
+                    window.addEventListener('mouseup', up)
+                  }}
+                >
+                  {owner.portrait ? <img src={owner.portrait} alt="" style={{ objectPosition: avatarPositionCss(owner.avatarPosition) }} /> : '☺'}
+                </div>
+                <p className="small muted">Drag the portrait to set the focal point used everywhere this avatar appears.</p>
                 <div className="toolbar">
                   <label className="chip">↑ Upload avatar
                     <input type="file" hidden accept="image/*" onChange={(e) => e.target.files?.[0] && void importCard(e.target.files[0], true)} />
@@ -228,35 +254,38 @@ export function MarinaraCard() {
             </div>
           </Section>
 
-          <Section id="personality" title="Personality & story" status={`${personalityFilled(owner)} of 5`} tokens={tokenCount([owner.summary, owner.description, owner.personality, owner.scenario, owner.exampleDialogue].join(' '))} action={<button className="chip" onClick={() => patch({
-            summary: owner.summary || `${owner.name} is ${owner.title || 'a figure in the story'}.`,
-            description: owner.description || `${owner.name} stands at the edge of the scene, waiting to be understood.`,
-            personality: owner.personality || 'Guarded, observant, and slow to trust.',
-            scenario: owner.scenario || 'A tense meeting under uncertain skies.',
-            exampleDialogue: owner.exampleDialogue || `${owner.name}: We do this carefully, or not at all.`,
-          })}>✨ Help me fill this</button>}>
-            <StoryField label="Summary" hint="An overview for the library, separate from the full character description." value={owner.summary ?? ''} onChange={(summary) => patch({ summary })} />
-            <StoryField label="Description" hint={editingCard.kind === 'persona' ? 'The persona’s general description, sent in every prompt.' : 'The character’s general description. This is sent in every prompt as part of the character’s identity.'} value={owner.description} onChange={(description) => patch({ description })} />
-            <StoryField label="Personality" hint="How they think, speak, and react." value={owner.personality} onChange={(personality) => patch({ personality })} />
-            <StoryField label="Scenario" hint="The situation this card expects to open in." value={owner.scenario ?? ''} onChange={(scenario) => patch({ scenario })} />
-            <StoryField label="Example Dialogue" hint="A short sample of their voice." value={owner.exampleDialogue} onChange={(exampleDialogue) => patch({ exampleDialogue })} />
+          <Section id="personality" title="Personality & story" status={`${personalityFilled(owner)} of 5`} tokens={tokenCount([owner.summary, owner.description, owner.personality, owner.scenario, owner.exampleDialogue].join(' '))} action={<HelpFillButton label="Help me fill this" card={owner} fields={[
+            ['summary', owner.summary ?? '', (summary) => patch({ summary })],
+            ['description', owner.description, (description) => patch({ description })],
+            ['personality', owner.personality, (personality) => patch({ personality })],
+            ['scenario', owner.scenario ?? '', (scenario) => patch({ scenario })],
+            ['exampleDialogue', owner.exampleDialogue, (exampleDialogue) => patch({ exampleDialogue })],
+          ]} />}>
+            <StoryField label="Summary" hint="An overview for the library, separate from the full character description." value={owner.summary ?? ''} onChange={(summary) => patch({ summary })} card={owner} />
+            <StoryField label="Description" hint={editingCard.kind === 'persona' ? 'The persona’s general description, sent in every prompt.' : 'The character’s general description. This is sent in every prompt as part of the character’s identity.'} value={owner.description} onChange={(description) => patch({ description })} card={owner} />
+            <StoryField label="Personality" hint="How they think, speak, and react." value={owner.personality} onChange={(personality) => patch({ personality })} card={owner} />
+            <StoryField label="Backstory" hint="History kept separate from the public description." value={'backstory' in owner ? owner.backstory ?? '' : ''} onChange={(backstory) => patch({ backstory })} card={owner} />
+            <StoryField label="Scenario" hint="The situation this card expects to open in." value={owner.scenario ?? ''} onChange={(scenario) => patch({ scenario })} card={owner} />
+            <StoryField label="Example Dialogue" hint="A short sample of their voice." value={owner.exampleDialogue} onChange={(exampleDialogue) => patch({ exampleDialogue })} card={owner} />
             <button className="chip" onClick={() => patch({ alternativeFields: [...(owner.alternativeFields ?? []), { id: crypto.randomUUID(), label: 'Alternate field', value: '' }] })}>+ Add Alternative Field</button>
             {(owner.alternativeFields ?? []).map((field) => (
-              <StoryField key={field.id} label={field.label} hint="Custom alternate field." value={field.value} onChange={(value) => patch({ alternativeFields: (owner.alternativeFields ?? []).map((item) => item.id === field.id ? { ...item, value } : item) })} />
+              <StoryField key={field.id} label={field.label} hint="Custom alternate field." value={field.value} onChange={(value) => patch({ alternativeFields: (owner.alternativeFields ?? []).map((item) => item.id === field.id ? { ...item, value } : item) })} card={owner} />
             ))}
           </Section>
 
           <Section id="appearance" title="Appearance" status={sectionStatus('appearance', owner)} tokens={tokenCount(owner.appearance)}>
-            <StoryField label="Appearance" hint="What they look like, wear, and carry." value={owner.appearance} onChange={(appearance) => patch({ appearance })} />
+            <StoryField label="Appearance" hint="What they look like, wear, and carry." value={owner.appearance} onChange={(appearance) => patch({ appearance })} card={owner} />
+            <StoryField label="Public face" hint="How strangers first read them." value={owner.publicFace ?? ''} onChange={(publicFace) => patch({ publicFace })} card={owner} />
           </Section>
           <Section id="colors" title="Colors" status={sectionStatus('colors', owner)} tokens={0}>
-            <div className="grid-2">
-              {(['primary', 'secondary', 'accent'] as const).map((key) => (
-                <label key={key} className="field">{key}
-                  <input type="color" value={owner.colors?.[key] ?? '#d4b06a'} onChange={(e) => patch({ colors: { primary: owner.colors?.primary ?? '#d4b06a', secondary: owner.colors?.secondary ?? '#9b7dff', accent: owner.colors?.accent ?? '#f3eadc', [key]: e.target.value } })} />
-                </label>
-              ))}
-            </div>
+            <ColorEditor
+              colors={owner.colors}
+              avatar={owner.portrait}
+              name={owner.name}
+              otherNames={owner.otherNames}
+              greeting={owner.greeting}
+              onChange={(colors) => patch({ colors })}
+            />
           </Section>
           <Section id="images" title="Images" status={sectionStatus('images', owner)} tokens={0}>
             <label className="field">Gallery
@@ -272,17 +301,17 @@ export function MarinaraCard() {
             <div className="pill-row">{[owner.portrait, ...(owner.images ?? []), ...(owner.outfits ?? [])].filter(Boolean).map((src) => <ZoomableImage key={String(src).slice(0, 32)} src={src} alt="" title={owner.name} className="library-thumb" />)}</div>
           </Section>
           <Section id="greetings" title="Greetings & dialogue" status={sectionStatus('greetings', owner)} tokens={tokenCount(owner.greeting)}>
-            <StoryField label="First message" hint="The greeting shown when a chat begins." value={owner.greeting} onChange={(greeting) => patch({ greeting })} />
-            <StoryField label="Alternate greetings" hint="One greeting per line." value={(owner.alternateGreetings ?? []).join('\n')} onChange={(value) => patch({ alternateGreetings: value.split('\n').map((line) => line.trim()).filter(Boolean) })} />
+            <StoryField label="First message" hint="The greeting shown when a chat begins." value={owner.greeting} onChange={(greeting) => patch({ greeting })} card={owner} />
+            <StoryField label="Alternate greetings" hint="One greeting per line." value={(owner.alternateGreetings ?? []).join('\n')} onChange={(value) => patch({ alternateGreetings: value.split('\n').map((line) => line.trim()).filter(Boolean) })} card={owner} />
           </Section>
           <Section id="player" title="Player Setup" status={sectionStatus('player', owner)} tokens={tokenCount(owner.playerSetup ?? '')}>
-            <StoryField label="Player setup" hint={editingCard.kind === 'persona' ? 'How this persona enters a new chat.' : 'Optional player-facing setup notes.'} value={owner.playerSetup ?? ''} onChange={(playerSetup) => patch({ playerSetup })} />
+            <StoryField label="Player setup" hint={editingCard.kind === 'persona' ? 'How this persona enters a new chat.' : 'Optional player-facing setup notes.'} value={owner.playerSetup ?? ''} onChange={(playerSetup) => patch({ playerSetup })} card={owner} />
           </Section>
           <Section id="conversation" title="Conversation" status={sectionStatus('conversation', owner)} tokens={tokenCount(owner.conversation ?? '')}>
-            <StoryField label="Conversation notes" hint="Pacing, topics they avoid, and how they handle groups." value={owner.conversation ?? ''} onChange={(conversation) => patch({ conversation })} />
+            <StoryField label="Conversation notes" hint="Pacing, topics they avoid, and how they handle groups." value={owner.conversation ?? ''} onChange={(conversation) => patch({ conversation })} card={owner} />
           </Section>
           <Section id="voice" title="Voice" status={sectionStatus('voice', owner)} tokens={tokenCount(owner.voice ?? '')}>
-            <StoryField label="Voice" hint="Cadence, vocabulary, and verbal tics." value={owner.voice ?? ''} onChange={(voice) => patch({ voice })} />
+            <StoryField label="Voice" hint="Cadence, vocabulary, and verbal tics." value={owner.voice ?? ''} onChange={(voice) => patch({ voice })} card={owner} />
           </Section>
           <Section id="lorebook" title="Lorebook" status={sectionStatus('lorebook', owner)} tokens={0}>
             {cards.filter((card) => card.kind === 'lore').map((card) => {
@@ -299,7 +328,9 @@ export function MarinaraCard() {
             <GameStatsPanel kind={editingCard.kind} owner={{ ...owner, gameStats: ensureGameStats(owner.gameStats ?? emptyGameStats()) }} onChange={(gameStats) => patch({ gameStats })} />
           </Section>
           <Section id="prompts" title="Prompts & scripts" status={sectionStatus('prompts', owner)} tokens={tokenCount(owner.systemPrompt)}>
-            <StoryField label="System prompt" hint="Author’s note and behavioral instructions." value={owner.systemPrompt} onChange={(systemPrompt) => patch({ systemPrompt })} />
+            <StoryField label="System prompt" hint="Author’s note and behavioral instructions." value={owner.systemPrompt} onChange={(systemPrompt) => patch({ systemPrompt })} card={owner} />
+            <StoryField label="Post-history instructions" hint="Instructions applied after chat history." value={owner.postHistoryInstructions ?? ''} onChange={(postHistoryInstructions) => patch({ postHistoryInstructions })} card={owner} />
+            <StoryField label="Creator notes" hint="Private notes stored on the card." value={owner.creatorNotes ?? ''} onChange={(creatorNotes) => patch({ creatorNotes })} card={owner} />
           </Section>
           <Section id="details" title="Card details" status={sectionStatus('details', owner)} tokens={totalTokens}>
             <label className="field">Card version<input value={owner.cardVersion ?? 'v1.0'} onChange={(e) => patch({ cardVersion: e.target.value })} /></label>
@@ -333,7 +364,7 @@ function Section({ id, title, status, tokens, action, children }: { id: string; 
   )
 }
 
-function StoryField({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (value: string) => void }) {
+function StoryField({ label, hint, value, onChange, card }: { label: string; hint: string; value: string; onChange: (value: string) => void; card: CardModel }) {
   return (
     <div className="story-field">
       <div className="toolbar" style={{ justifyContent: 'space-between' }}>
@@ -341,10 +372,66 @@ function StoryField({ label, hint, value, onChange }: { label: string; hint: str
           <b>{label}</b>
           <div className="small muted">{hint}</div>
         </div>
-        <button className="icon-btn" title="Help fill">✨</button>
+        <HelpFillButton label={label} card={card} fields={[[label, value, onChange]]} />
       </div>
       <textarea rows={5} value={value} onChange={(e) => onChange(e.target.value)} />
       <div className="small muted" style={{ textAlign: 'right' }}>~{tokenCount(value)} tokens</div>
     </div>
+  )
+}
+
+function HelpFillButton({
+  label,
+  card,
+  fields,
+}: {
+  label: string
+  card: CardModel
+  fields: Array<[string, string, (value: string) => void]>
+}) {
+  const [busy, setBusy] = useState(false)
+  const [undo, setUndo] = useState<Array<[string, (value: string) => void]> | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  async function run() {
+    const state = useAppStore.getState()
+    const connector = state.connectors.find((item) => item.id === 'text-primary')
+    setError(null)
+    const previous = fields.map(([, value, onChange]) => [value, onChange] as [string, (value: string) => void])
+    setBusy(true)
+    try {
+      for (const [fieldLabel, current, onChange] of fields) {
+        let mode: 'fresh' | 'expand' = 'fresh'
+        if (current.trim()) {
+          const choice = window.confirm(`"${fieldLabel}" already has text. OK = Expand / Polish. Cancel = Replace fresh.`)
+          mode = choice ? 'expand' : 'fresh'
+        }
+        const next = await helpFillField({
+          connector,
+          demoMode: state.demoMode,
+          fieldLabel,
+          current,
+          cardName: card.name,
+          mode,
+          context: `${card.name}\n${card.description}\n${card.personality}`,
+        })
+        onChange(next)
+      }
+      setUndo(previous)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Help fill failed.'
+      setError(message)
+      state.setToast(message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <span className="toolbar">
+      <button className="icon-btn" title={label} disabled={busy} onClick={() => void run()}>{busy ? '…' : '✨'}</button>
+      {undo && <button className="chip" onClick={() => { undo.forEach(([value, onChange]) => onChange(value)); setUndo(null) }}>Undo</button>}
+      {error && <span className="small" style={{ color: 'var(--danger)' }}>{error}</span>}
+    </span>
   )
 }

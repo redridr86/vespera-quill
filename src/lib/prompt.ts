@@ -1,6 +1,8 @@
 import type { AiDials, Character, ChatMessage, ChatSession, CombatState, GmStyleId, Persona, PowerUserSettings, StoryCard, World } from '../types'
 import { buildWhoKnowsWhatBlock } from './memory'
 import { gameStatsPromptBlock } from './gameStats'
+import { lorebookPromptBlock, stackLorebooks } from './lorebooks'
+import type { Lorebook, LorebookBinding } from '../types'
 
 const GM_STYLES: Record<GmStyleId, string> = {
   cinematic: 'GM Style: Cinematic Storyteller. Paint vivid scenes, strong sensory detail, and dramatic turns.',
@@ -22,8 +24,17 @@ export function assemblePrompt(options: {
   persona?: Persona | null
   chat?: ChatSession | null
   userText: string
+  lorebooks?: Lorebook[]
+  lorebookBindings?: LorebookBinding[]
 }): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[] } {
   const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, persona, chat, userText } = options
+  const stacked = lorebookPromptBlock(stackLorebooks({
+    lorebooks: options.lorebooks ?? [],
+    bindings: options.lorebookBindings ?? [],
+    worldId: world.id,
+    characterIds: [persona?.id, speaker?.id, ...cast.filter((c) => c.inScene).map((c) => c.id)].filter((id): id is string => Boolean(id)),
+    haystack: `${userText}\n${messages.slice(-8).map((m) => m.content).join('\n')}`,
+  }))
   const sceneCast = cast.filter((c) => c.inScene).map((c) => `${c.name} (${c.title})`).join(', ')
   const memory = buildWhoKnowsWhatBlock(cards, speaker, `${userText}\n${messages.slice(-8).map((m) => m.content).join('\n')}`)
   const combatBlock = combat.active
@@ -45,6 +56,7 @@ export function assemblePrompt(options: {
     combatBlock,
     statsBlocks.join('\n'),
     memory,
+    stacked,
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',
   ].join('\n\n')
 
