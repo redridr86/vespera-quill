@@ -11,11 +11,15 @@ import { ZoomableImage } from './Lightbox'
 import { ImageSizeSelector } from './ImageSizeSelector'
 import { buildVisualPrompt, fetchVisualSearch, visualNotesFromEntry, visualSearchQuery, type WebSearchResult } from '../lib/webSearch'
 import { SEARCH_ENGINES, lilRequestBrief, searchEngineUrl } from '../lib/searchEngines'
-import { thumbnailUrlFor } from '../lib/compendiumArt'
+import { loadPreinstalledArtManifest, resolveCompendiumArt, type PreinstalledArtManifest } from '../lib/compendiumArt'
+import { composePrompt, defaultPromptFor, promptEntryFor, type CompendiumStyleKey } from '../lib/compendiumPrompts'
 import { completeChat } from '../lib/ai'
 import { proxyFetch } from '../lib/http'
 
-const STYLE_CHIPS = ['Monster Portrait', 'Action Scene', 'Tactical Token', 'Item Plate', 'Anime/NovelAI', 'Dark Fantasy Oil']
+const STYLE_CHIPS: Array<{ id: CompendiumStyleKey; label: string }> = [
+  { id: 'dark_fantasy_anime', label: 'Dark Fantasy Anime' },
+  { id: 'fantasy_anime', label: 'Fantasy Anime' },
+]
 
 export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const data = useMemo(() => loadSrdCompendium(), [])
@@ -35,7 +39,8 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<SrdCatalogEntry | null>(null)
   const [prompt, setPrompt] = useState('')
-  const [style, setStyle] = useState(STYLE_CHIPS[0])
+  const [style, setStyle] = useState<CompendiumStyleKey>('dark_fantasy_anime')
+  const [manifest, setManifest] = useState<PreinstalledArtManifest>({ version: 1, count: 0, files: {} })
   const [busy, setBusy] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
   const [searchBusy, setSearchBusy] = useState(false)
@@ -51,11 +56,18 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   const current = selected
   const artKey = current ? `${current.collection}:${current.id}` : ''
   const gallery = artKey ? art[artKey] : undefined
-  const cover = gallery?.images.find((image) => image.id === gallery.coverId) ?? gallery?.images[0]
+  const resolved = current ? resolveCompendiumArt(current.collection, current.id, gallery, manifest) : { source: 'fallback' as const }
+  const coverUrl = resolved.url
+
+  useEffect(() => {
+    void loadPreinstalledArtManifest().then(setManifest)
+  }, [])
 
   function open(entry: SrdCatalogEntry) {
+    const defaults = defaultPromptFor(entry.collection, entry.id, entry.name)
     setSelected(entry)
-    setPrompt(artPrompt(entry, style))
+    setStyle(defaults.styleKey)
+    setPrompt(defaults.prompt)
     setWeb(null)
   }
 
@@ -76,7 +88,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
   function useVisualPrompt() {
     if (!current) return
     const notes = web?.visualNotes || visualNotesFromEntry(current)
-    setPrompt(buildVisualPrompt({ name: current.name, collection: current.collection, style, visualNotes: notes }))
+    setPrompt(buildVisualPrompt({ name: current.name, collection: current.collection, style: style === 'dark_fantasy_anime' ? 'Dark Fantasy Anime' : 'Fantasy Anime', visualNotes: notes }))
   }
 
   useEffect(() => {
@@ -189,9 +201,10 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
     try {
       const settings = ensureImageSettings(connector)
       const usedPrompt = promptOverride ?? prompt
+      const packed = defaultPromptFor(current.collection, current.id, current.name)
       const result = await generateImage({
-        prompt: `${usedPrompt}, ${style}`,
-        negative: settings.negativePrefix,
+        prompt: usedPrompt,
+        negative: packed.negative || settings.negativePrefix,
         connector,
         characterCount: 1,
         width: artWidth,
@@ -232,7 +245,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
       <div className="compendium-layout">
         <div className="compendium-cards">
           {entries.map((entry) => {
-            const thumb = thumbnailUrlFor(art[`${entry.collection}:${entry.id}`])
+            const thumb = resolveCompendiumArt(entry.collection, entry.id, art[`${entry.collection}:${entry.id}`], manifest).url
             return (
               <button key={`${entry.collection}-${entry.id}`} className={`compendium-card ${current?.id === entry.id ? 'active' : ''}`} onClick={() => open(entry)}>
                 {thumb
@@ -246,7 +259,14 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
         <div className="widget compendium-detail">
           {current ? (
             <>
-              {cover ? <ZoomableImage className="library-hero" src={cover.url} alt="" title={current.name} /> : <ArtPlate title={current.name} kind={current.collection} />}
+              {coverUrl ? <ZoomableImage className="library-hero" src={coverUrl} alt="" title={current.name} /> : <ArtPlate title={current.name} kind={current.collection} />}
+              {resolved.source === 'preinstalled' && <div className="small muted">Showing preinstalled compendium art.</div>}
+              {resolved.source === 'user' && resolved.preinstalledUrl && (
+                <div className="toolbar">
+                  <span className="small muted">Using your custom cover.</span>
+                  <button className="chip" onClick={() => useAppStore.getState().preferPreinstalledCompendiumArt(artKey)}>Use preinstalled art</button>
+                </div>
+              )}
               <div className="toolbar" style={{ alignItems: 'center' }}>
                 <h3 style={{ margin: 0 }}>{current.name}</h3>
                 <button className="chip" disabled={searchBusy} onClick={() => void searchWeb()}>{searchBusy ? 'Searching…' : 'Search Web'}</button>
@@ -301,7 +321,7 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
               <LinkedText text={current.description ?? ''} glossary={data.glossary} conditions={data.conditions} onHover={setHover} />
               {hover && <div className="hover-pop">{hover}</div>}
               <div className="toolbar">
-                <button className="gold-btn" onClick={() => setPrompt(artPrompt(current, style))}>Generate Art / Send to Image Gen</button>
+                <button className="gold-btn" onClick={() => setPrompt(defaultPromptFor(current.collection, current.id, current.name).prompt)}>Generate Art / Send to Image Gen</button>
                 <button className="chip" onClick={() => applySrdToSheet(current)}>Apply to Sheet</button>
                 {current.collection === 'spells' && <button className="chip" onClick={() => applySrdToSheet(current)}>Add Spell</button>}
                 {(current.collection === 'equipment' || current.collection === 'magicItems') && <button className="chip" onClick={() => applySrdToSheet(current)}>Equip Item</button>}
@@ -318,12 +338,25 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
                   <button className="chip" disabled={searchBusy} onClick={() => void searchWeb()}>{searchBusy ? 'Searching…' : 'Search Web'}</button>
                   <button className="chip" onClick={() => setLilOpen(true)}>Send to Lil</button>
                 </div>
-                <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
-                <div className="pill-row">{STYLE_CHIPS.map((chip) => <button key={chip} className={`chip ${style === chip ? 'active' : ''}`} onClick={() => { setStyle(chip); setPrompt(artPrompt(current, chip)) }}>{chip}</button>)}</div>
+                <textarea rows={8} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+                <div className="pill-row">{STYLE_CHIPS.map((chip) => <button key={chip.id} className={`chip ${style === chip.id ? 'active' : ''}`} onClick={() => {
+                  setStyle(chip.id)
+                  const packed = promptEntryFor(current.collection, current.id)
+                  setPrompt(packed ? composePrompt(packed, chip.id) : defaultPromptFor(current.collection, current.id, current.name).prompt)
+                }}>{chip.label}</button>)}</div>
+                <div className="small muted">Default prompt comes from the editable pack in src/data/compendium-prompts.json. You can still edit it, Search Web, or Send to Lil.</div>
                 <ImageSizeSelector width={artWidth} height={artHeight} onChange={({ width, height }) => { setArtWidth(width); setArtHeight(height) }} />
                 <button className="violet-btn" disabled={busy} onClick={() => void generateArt()}>{busy ? 'Generating…' : 'Generate and save to entry'}</button>
                 <button className="chip" onClick={() => navigator.clipboard.writeText(prompt)}>Copy Prompt</button>
               </div>
+              {resolved.source === 'preinstalled' && coverUrl && (
+                <div className="toolbar">
+                  <ZoomableImage src={coverUrl} alt="" title={current.name} className="library-thumb" />
+                  <button className="chip" onClick={() => setSceneImage('backdrop', coverUrl)}>Send to Chat Scene</button>
+                  <button className="chip" onClick={() => setSceneImage('portrait', coverUrl)}>Use as VN Portrait</button>
+                  <button className="chip" onClick={() => setSceneImage('backdrop', coverUrl)}>VN Backdrop</button>
+                </div>
+              )}
               {gallery?.images.map((image) => (
                 <div key={image.id} className="toolbar">
                   <ZoomableImage src={image.url} alt="" title={current.name} className="library-thumb" />
@@ -361,10 +394,6 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
       </div>
     </div>
   )
-}
-
-function artPrompt(entry: SrdCatalogEntry, style: string): string {
-  return `${style}, illustrated fantasy field-guide plate of ${entry.name}, ${entry.collection}, ${(entry.description ?? '').slice(0, 220)}, ornate border, dramatic lighting`
 }
 
 function LinkedText({ text, glossary, conditions, onHover }: { text: string; glossary: Array<{ name: string; description?: string }>; conditions: Array<{ name: string; description?: string }>; onHover: (value: string | null) => void }) {

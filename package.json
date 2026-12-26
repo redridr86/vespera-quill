@@ -1,7 +1,7 @@
 {
   "name": "vespera-quill",
   "private": true,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Vespera Quill — The Open, Modular AI Roleplay Studio",
   "type": "module",
   "scripts": {
@@ -13,12 +13,17 @@
     "test:watch": "vitest",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "prompts:build": "node scripts/build-compendium-prompts.mjs",
+    "prompts:verify": "node scripts/verify-compendium-prompts.mjs",
+    "art:generate": "node scripts/generate-compendium-art.mjs",
+    "art:pack": "node scripts/pack-compendium-art.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

@@ -7,12 +7,16 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p library/characters library/personas library/images
+mkdir -p library/characters library/personas library/images compendium-art
 
 if [ ! -f dist/index.html ]; then
-  echo "Installing dependencies and building Vespera Quill v0.0.2..."
+  echo "Installing dependencies and building Vespera Quill v0.0.3..."
   npm install
+  echo "Checking for a prebuilt compendium art pack..."
+  node scripts/download-compendium-art.mjs || echo "Optional art pack download failed. Continuing without preinstalled illustrations."
   npm run build
+else
+  node scripts/download-compendium-art.mjs || true
 fi
 
 echo "Starting Vespera Quill at http://127.0.0.1:4173"

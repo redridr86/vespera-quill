@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.0.2**
+**v0.0.3**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -16,7 +16,7 @@ cd vespera-quill
 **Windows**
 
 1. Install [Node.js](https://nodejs.org) if needed.
-2. Double-click `install.bat` (or run it from Command Prompt). This installs dependencies, creates `library\characters`, `library\personas`, and `library\images`, and builds the app.
+2. Double-click `install.bat` (or run it from Command Prompt). This installs dependencies, creates `library\characters`, `library\personas`, `library\images`, and `compendium-art`, tries to download the optional GitHub Release art pack, and builds the app.
 3. Double-click `start-windows.bat`. The local server opens `http://127.0.0.1:4173` and writes Library items into per-item folders under `library/`.
 
 **macOS / Linux**
@@ -26,7 +26,7 @@ chmod +x start.sh
 ./start.sh
 ```
 
-`start.sh` creates the library folders, runs `npm install && npm run build` if needed, starts the local server with the `/api/library` bridge, and opens `http://127.0.0.1:4173`.
+`start.sh` creates the library folders, runs `npm install && npm run build` if needed, tries to download the optional compendium art pack, starts the local server with the `/api/library` and `/api/compendium-art` bridges, and opens `http://127.0.0.1:4173`.
 
 **Developers**
 
@@ -59,6 +59,14 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.0.3 features
+
+- 1,400-entry NovelAI visual prompt pack in `src/data/compendium-prompts.json`, with shared `dark_fantasy_anime` and `fantasy_anime` style presets.
+- Compendium Generate Art uses each entry’s tailored visual prompt by default, and you can still edit it, switch styles, Search Web, or Send to Lil.
+- Resumable `generate-compendium-art.bat` / `.sh` pipeline that writes `1024×1024` WebP files into `compendium-art/`.
+- Preinstalled WebP art loads automatically, while custom generated or uploaded covers still override it. Use **Use preinstalled art** to switch back.
+- `install.bat` and `start.sh` try to download `compendium-art-pack.zip` from the latest GitHub Release and continue if no pack has been uploaded yet.
 
 ## v0.0.2 features
 
@@ -113,6 +121,16 @@ Embedded lorebooks become Smart-Triggered Story Bible cards. Avatars from PNG ca
 ## Storage
 
 The web preview persists campaign state and Library blobs to IndexedDB, with no 5MB `localStorage` cap for portraits, personas, or high-res images. When launched with `start-windows.bat`, `start.sh`, `npm run dev`, or `npm run serve`, Library creates, imports, edits, and deletes also read and write `library/` folders. If the app is opened as static files, the Library falls back to IndexedDB.
+
+## Compendium art pack
+
+1. Edit prompts or style headers in `src/data/compendium-prompts.json` if you want.
+2. Set `NOVELAI_API_KEY`, put the key in `.env.local`, or paste it when `generate-compendium-art.bat` asks.
+3. Run `generate-compendium-art.bat` on Windows or `./generate-compendium-art.sh` on macOS/Linux.
+4. Useful flags: `--category monsters`, `--limit 10`, `--dry-run`, `--overwrite`, `--model nai-diffusion-5-full`, `--steps 28`.
+5. Pack a release asset with `npm run art:pack`, then upload `compendium-art-pack.zip` to GitHub Releases as `compendium-art-pack.zip`.
+
+`install.bat` looks for `https://github.com/redridr86/vespera-quill/releases/latest/download/compendium-art-pack.zip` and skips the download if the release is missing.
 
 ## SRD attribution
 

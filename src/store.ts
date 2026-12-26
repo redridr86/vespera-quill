@@ -151,6 +151,7 @@ type Store = AppSnapshot &
     setCompendiumDockWidth: (width: number) => void
     saveCompendiumArt: (key: string, image: { id: string; url: string; prompt: string; createdAt: number }) => void
     setCompendiumCover: (key: string, imageId: string) => void
+    preferPreinstalledCompendiumArt: (key: string) => void
     setImageSize: (width: number, height: number) => void
     setCompendiumFullView: (open: boolean) => void
     setCompendiumSearch: (patch: Partial<AppSnapshot['compendiumSearch']>) => void
@@ -339,14 +340,19 @@ export const useAppStore = create<Store>((set, get) => ({
   setCompendiumDockWidth: (width) => set({ compendiumDockWidth: Math.min(920, Math.max(320, width)) }),
   saveCompendiumArt: (key, image) => {
     const current = get().compendiumArt[key] ?? { key, images: [] }
-    const next = { ...current, images: [image, ...current.images], coverId: current.coverId ?? image.id, thumbnailId: current.thumbnailId ?? current.coverId ?? image.id }
+    const next = { ...current, images: [image, ...current.images], coverId: current.coverId ?? image.id, thumbnailId: current.thumbnailId ?? current.coverId ?? image.id, preferPreinstalled: false }
     set({ compendiumArt: { ...get().compendiumArt, [key]: next } })
     void get().persist()
   },
   setCompendiumCover: (key, imageId) => {
     const current = get().compendiumArt[key]
     if (!current) return
-    set({ compendiumArt: { ...get().compendiumArt, [key]: { ...current, coverId: imageId, thumbnailId: imageId } } })
+    set({ compendiumArt: { ...get().compendiumArt, [key]: { ...current, coverId: imageId, thumbnailId: imageId, preferPreinstalled: false } } })
+    void get().persist()
+  },
+  preferPreinstalledCompendiumArt: (key) => {
+    const current = get().compendiumArt[key] ?? { key, images: [] }
+    set({ compendiumArt: { ...get().compendiumArt, [key]: { ...current, preferPreinstalled: true } } })
     void get().persist()
   },
   setCompendiumSearch: (patch) => {

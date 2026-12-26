@@ -19,7 +19,7 @@ function fallbackUrl(query, engine = 'google', customUrl = '') {
 }
 
 async function fetchJson(url) {
-  const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'VesperaQuill/0.0.2' } })
+  const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'VesperaQuill/0.0.3' } })
   if (!res.ok) throw new Error(`Search HTTP ${res.status}`)
   return res.json()
 }
@@ -28,7 +28,7 @@ async function scrapeEngineSnippets(query, engine, customUrl) {
   const hits = []
   try {
     const url = searchEngineUrl(query, engine, customUrl)
-    const res = await fetch(url, { headers: { Accept: 'text/html', 'User-Agent': 'VesperaQuill/0.0.2' } })
+    const res = await fetch(url, { headers: { Accept: 'text/html', 'User-Agent': 'VesperaQuill/0.0.3' } })
     if (!res.ok) return hits
     const html = await res.text()
     const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()

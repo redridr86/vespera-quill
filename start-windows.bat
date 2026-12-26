@@ -11,6 +11,7 @@ if errorlevel 1 (
 if not exist "library\characters" mkdir "library\characters"
 if not exist "library\personas" mkdir "library\personas"
 if not exist "library\images" mkdir "library\images"
+if not exist "compendium-art" mkdir "compendium-art"
 
 if not exist "dist\index.html" (
   echo dist\ is missing. Running install.bat first...

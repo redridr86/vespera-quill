@@ -1,6 +1,6 @@
 [package]
 name = "vespera-quill"
-version = "0.0.2"
+version = "0.0.3"
 description = "Vespera Quill — The Open, Modular AI Roleplay Studio"
 authors = ["Vespera Quill"]
 edition = "2021"

@@ -15,11 +15,19 @@ if errorlevel 1 exit /b 1
 if not exist library\characters mkdir library\characters
 if not exist library\personas mkdir library\personas
 if not exist library\images mkdir library\images
+if not exist compendium-art mkdir compendium-art
 
-echo Building Vespera Quill v0.0.2...
+echo Checking for a prebuilt compendium art pack...
+node scripts\download-compendium-art.mjs
+if errorlevel 1 (
+  echo Optional art pack download failed. Continuing without preinstalled illustrations.
+)
+
+echo Building Vespera Quill v0.0.3...
 call npm run build
 if errorlevel 1 exit /b 1
 
 echo.
 echo Install complete. Launch with start-windows.bat
+echo To generate NovelAI art later, run generate-compendium-art.bat
 endlocal

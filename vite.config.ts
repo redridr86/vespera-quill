@@ -8,6 +8,7 @@ import { handleProxyRequest } from './scripts/proxy.mjs'
 import { handleLogErrorRequest } from './scripts/log-error.mjs'
 import { handleWebSearchRequest } from './scripts/web-search.mjs'
 import { handleCompendiumPromptRequest } from './scripts/compendium-prompt.mjs'
+import { handleCompendiumArtRequest } from './scripts/compendium-art-fs.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
@@ -27,6 +28,10 @@ function libraryBridgePlugin(): Plugin {
       }
       if (url.startsWith('/api/compendium/incoming-prompt')) {
         void handleCompendiumPromptRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/compendium-art')) {
+        void handleCompendiumArtRequest(req, res, root)
         return
       }
       if (url.startsWith('/api/proxy')) {
