@@ -279,7 +279,7 @@ describe('v0.0.8 interval, size, negative folding, and review dialog', () => {
     expect(applyReviewEdits(draft, 'edited', 'blurry').prompt).toBe('edited')
   })
 
-  it('keeps version 0.0.8', () => {
-    expect(APP_VERSION).toBe('0.0.8')
+  it('keeps version 0.0.9', () => {
+    expect(APP_VERSION).toBe('0.0.9')
   })
 })

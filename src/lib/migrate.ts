@@ -5,6 +5,7 @@ import { defaultImageSettings, ensureImageSettings } from './imageSettings'
 import { emptyGameStats, ensureGameStats } from './gameStats'
 import { ensureChatSheets } from './chats'
 import { migrateChatMessages } from './swipeImages'
+import { refreshChatGreetingMessages } from './greetings'
 import { createDefaultVesperaPreset } from './marinaraPreset'
 import { DEFAULT_WEB_SEARCH } from './chatSearch'
 import { sheetFromCharacter, sheetFromPersona } from './sheets'
@@ -50,7 +51,22 @@ function fallbackChat(saved: Partial<AppSnapshot>, characters: Character[], pers
     personaId: persona.id,
     characterIds: characters.filter((character) => character.inScene).map((character) => character.id),
     ruleset: 'dnd-5.2.1',
-    messages: saved.messages ?? [],
+    messages: refreshChatGreetingMessages({
+      id: saved.activeChatId || 'chat-ashen-gate',
+      title: saved.sceneTitle || 'The Ashen Gate',
+      mode: saved.viewMode ?? 'novel',
+      premise: '',
+      personaId: persona.id,
+      characterIds: characters.filter((character) => character.inScene).map((character) => character.id),
+      ruleset: 'dnd-5.2.1',
+      messages: migrateChatMessages(saved.messages ?? []),
+      sheets: {},
+      trackerByOwner: {},
+      sceneTitle: saved.sceneTitle || 'The Ashen Gate',
+      sceneBackdrop: saved.sceneBackdrop || 'northmarch',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    }, characters, personas).messages,
     sheets: {},
     trackerByOwner: {},
     sceneTitle: saved.sceneTitle || 'The Ashen Gate',
@@ -89,7 +105,7 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
         sheets: chat.sheets ?? {},
         trackerByOwner: chat.trackerByOwner ?? {},
         characterIds: chat.characterIds ?? characters.filter((c) => c.inScene).map((c) => c.id),
-        messages: migrateChatMessages(chat.messages ?? []),
+        messages: refreshChatGreetingMessages({ ...chat, messages: migrateChatMessages(chat.messages ?? []) }, characters, personas).messages,
         playMode: chat.playMode ?? 'roleplay',
         presetChoices: chat.presetChoices ?? {},
         webSearchEnabled: Boolean(chat.webSearchEnabled),

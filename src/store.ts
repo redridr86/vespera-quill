@@ -43,6 +43,7 @@ import { extractKeywords } from './lib/memory'
 import { listLibrary, saveLibraryItem } from './lib/libraryApi'
 import { migrateSnapshot, defaultPersona } from './lib/migrate'
 import { createChatSession, ensureChatSheets } from './lib/chats'
+import { refreshChatGreetingMessages } from './lib/greetings'
 import { ensureGameStats } from './lib/gameStats'
 import { cloneSheet, sheetFromCharacter, sheetFromPersona, syncCharacterFromSheet } from './lib/sheets'
 import {
@@ -284,6 +285,7 @@ export const useAppStore = create<Store>((set, get) => ({
     try {
       await seedLibraryFromCast()
       await mergeLibraryIntoStore()
+      refreshStoredGreetingChats()
     } catch (error) {
       const { reportError } = await import('./lib/errorReport')
       reportError({
@@ -349,6 +351,7 @@ export const useAppStore = create<Store>((set, get) => ({
     set({ characters })
     const updated = characters.find((c) => c.id === id)
     if (updated) void saveLibraryItem('characters', { id: updated.id, name: updated.name, meta: { ...updated } })
+    if (patch.greeting != null || patch.alternateGreetings != null) refreshStoredGreetingChats()
     void get().persist()
   },
   updatePersona: (id, patch) => {
@@ -1051,7 +1054,7 @@ export const useAppStore = create<Store>((set, get) => ({
     const chat = get().chats.find((item) => item.id === id)
     if (!chat) return
     const persona = get().personas.find((item) => item.id === chat.personaId)
-    const ensured = ensureChatSheets(chat, get().characters, get().personas)
+    const ensured = refreshChatGreetingMessages(ensureChatSheets(chat, get().characters, get().personas), get().characters, get().personas)
     set({
       chats: get().chats.map((item) => (item.id === id ? ensured : item)),
       activeChatId: ensured.id,
@@ -1374,6 +1377,13 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob | undefined> {
   if (!dataUrl.startsWith('data:')) return undefined
   const res = await fetch(dataUrl)
   return res.blob()
+}
+
+function refreshStoredGreetingChats(): void {
+  const state = useAppStore.getState()
+  const chats = state.chats.map((chat) => refreshChatGreetingMessages(chat, state.characters, state.personas))
+  const active = chats.find((chat) => chat.id === state.activeChatId) ?? chats[0]
+  useAppStore.setState({ chats, messages: active?.messages ?? state.messages })
 }
 
 async function mergeLibraryIntoStore(): Promise<void> {

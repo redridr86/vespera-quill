@@ -45,7 +45,7 @@ export function isAllowedRemoteImageUrl(value) {
 
 export async function downloadRemoteImage(url) {
   if (!isAllowedRemoteImageUrl(url)) throw new Error('Only http(s) image URLs can be downloaded')
-  const res = await fetch(url, { headers: { 'User-Agent': 'VesperaQuill/0.0.8', Accept: 'image/*,*/*' }, redirect: 'follow' })
+  const res = await fetch(url, { headers: { 'User-Agent': 'VesperaQuill/0.0.9', Accept: 'image/*,*/*' }, redirect: 'follow' })
   if (!res.ok) throw new Error(`Image download HTTP ${res.status}`)
   const bytes = Buffer.from(await res.arrayBuffer())
   if (!bytes.length) throw new Error('Image download returned no bytes')

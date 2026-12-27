@@ -236,6 +236,6 @@ describe('v0.0.7 greeting seeding and swipes', () => {
   })
 
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.0.8')
+    expect(APP_VERSION).toBe('0.0.9')
   })
 })
