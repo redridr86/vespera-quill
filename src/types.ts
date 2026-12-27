@@ -546,7 +546,7 @@ export interface PresetChoiceBlock {
   multiSelect: boolean
   separator: string
   randomPick: boolean
-  displayMode: 'buttons' | 'dropdown'
+  displayMode: string
   optionSort: string
   sortOrder: number
   extra?: Record<string, unknown>

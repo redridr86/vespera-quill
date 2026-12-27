@@ -294,9 +294,11 @@ function VariableRow({
           <label className="field">Variable name<input value={block.variableName} onChange={(e) => onChange({ ...block, variableName: e.target.value })} /></label>
           <label className="field">Question<input value={block.question} onChange={(e) => onChange({ ...block, question: e.target.value })} /></label>
           <label className="field">Display mode
-            <select value={block.displayMode} onChange={(e) => onChange({ ...block, displayMode: e.target.value as PresetChoiceBlock['displayMode'] })}>
+            <select value={block.displayMode} onChange={(e) => onChange({ ...block, displayMode: e.target.value })}>
               <option value="buttons">buttons</option>
               <option value="dropdown">dropdown</option>
+              <option value="listbox">listbox</option>
+              {!['buttons', 'dropdown', 'listbox'].includes(block.displayMode) && <option value={block.displayMode}>{block.displayMode}</option>}
             </select>
           </label>
           <label className="small"><input type="checkbox" checked={block.multiSelect} onChange={(e) => onChange({ ...block, multiSelect: e.target.checked })} /> Multi-select</label>

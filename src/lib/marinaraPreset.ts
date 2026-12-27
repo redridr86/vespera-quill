@@ -116,7 +116,7 @@ function parseChoiceBlock(raw: unknown, presetId: string, index: number): Preset
   const record = asRecord(raw) ?? {}
   const extra = { ...record }
   for (const key of ['id', 'presetId', 'variableName', 'question', 'options', 'multiSelect', 'separator', 'randomPick', 'displayMode', 'optionSort', 'sortOrder']) delete extra[key]
-  const display = str(record.displayMode).toLowerCase() === 'dropdown' ? 'dropdown' : 'buttons'
+  const display = str(record.displayMode).trim() || 'buttons'
   return {
     id: str(record.id) || crypto.randomUUID(),
     presetId: str(record.presetId) || presetId,

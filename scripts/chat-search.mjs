@@ -45,21 +45,63 @@ function decodeHtml(value) {
     .trim()
 }
 
+export function stripHtml(value) {
+  return decodeHtml(value)
+}
+
+export function isSponsoredSearchHit(url, block = '') {
+  const haystack = `${url} ${block}`.toLowerCase()
+  return /duckduckgo\.com\/y\.js/.test(haystack)
+    || /[?&]ad_domain=/.test(haystack)
+    || /[?&]ad_provider=/.test(haystack)
+    || /result--ad|results--ads|badge--ad|sponsored/.test(haystack)
+}
+
 export function parseDuckDuckGoHtml(html) {
   const hits = []
   const blocks = String(html).split(/class="result__body"|class="result /i).slice(1)
   for (const block of blocks) {
+    if (isSponsoredSearchHit('', block)) continue
     const link = block.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i)
       || block.match(/href="([^"]+)"[^>]*class="result__a"[^>]*>([\s\S]*?)<\/a>/i)
     if (!link) continue
     let url = decodeHtml(link[1])
     const uddg = url.match(/[?&]uddg=([^&]+)/)
     if (uddg) url = decodeURIComponent(uddg[1])
+    if (isSponsoredSearchHit(url, block)) continue
     const snippetMatch = block.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div|span)>/i)
     hits.push(hit(decodeHtml(link[2]), decodeHtml(snippetMatch?.[1] || ''), url, 'DuckDuckGo'))
     if (hits.length >= 8) break
   }
-  return hits.filter((item) => item.url.startsWith('http'))
+  return hits.filter((item) => item.url.startsWith('http') && !isSponsoredSearchHit(item.url))
+}
+
+function queryTokens(query) {
+  return String(query || '').toLowerCase().split(/[^a-z0-9]+/).filter((token) => token.length > 2)
+}
+
+export function isWeakWikipediaHit(hit, query) {
+  const tokens = queryTokens(query)
+  if (!tokens.length) return false
+  const haystack = `${hit.title} ${hit.snippet}`.toLowerCase()
+  return !tokens.every((token) => haystack.includes(token))
+}
+
+export function mergeChatSearchHits(ddgHits, wikiHits, query) {
+  const organic = (ddgHits ?? []).filter((item) => item?.url && !isSponsoredSearchHit(item.url))
+  const strongWeb = organic.filter((item) => item.snippet && item.snippet.length >= 40)
+  const wiki = (wikiHits ?? []).filter((item) => {
+    if (!item?.url) return false
+    if (strongWeb.length && isWeakWikipediaHit(item, query)) return false
+    return true
+  })
+  return [...organic, ...wiki]
+}
+
+export function wikipediaSnippet(extract, searchSnippet) {
+  const intro = stripHtml(extract)
+  if (intro) return intro
+  return stripHtml(searchSnippet)
 }
 
 async function fetchText(url, headers = {}) {
@@ -91,23 +133,31 @@ async function searchDuckDuckGo(query) {
 async function searchWikipedia(query) {
   const hits = []
   try {
-    const search = await (await fetchText(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json`)).json()
-    const titles = Array.isArray(search?.[1]) ? search[1] : []
-    const urls = Array.isArray(search?.[3]) ? search[3] : []
-    for (let i = 0; i < titles.length; i += 1) {
-      const title = titles[i]
+    const listed = await (await fetchText(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=5&format=json`)).json()
+    const results = Array.isArray(listed?.query?.search) ? listed.query.search : []
+    for (const result of results) {
+      const title = result.title
+      const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(title).replace(/ /g, '_'))}`
       try {
         const extract = await (await fetchText(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(title)}&format=json`)).json()
         const page = Object.values(extract.query?.pages ?? {})[0]
-        hits.push(hit(page?.title || title, page?.extract || search?.[2]?.[i] || '', urls[i] || `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`, 'Wikipedia'))
+        hits.push(hit(page?.title || title, wikipediaSnippet(page?.extract, result.snippet), pageUrl, 'Wikipedia'))
       } catch {
-        hits.push(hit(title, search?.[2]?.[i] || '', urls[i] || '', 'Wikipedia'))
+        hits.push(hit(title, wikipediaSnippet('', result.snippet), pageUrl, 'Wikipedia'))
+      }
+    }
+    if (!hits.length) {
+      const search = await (await fetchText(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=5&namespace=0&format=json`)).json()
+      const titles = Array.isArray(search?.[1]) ? search[1] : []
+      const urls = Array.isArray(search?.[3]) ? search[3] : []
+      for (let i = 0; i < titles.length; i += 1) {
+        hits.push(hit(titles[i], wikipediaSnippet('', search?.[2]?.[i] || ''), urls[i] || '', 'Wikipedia'))
       }
     }
   } catch (error) {
     printErrorBlock({ source: 'chat-search', message: error instanceof Error ? error.message : 'Wikipedia search failed' })
   }
-  return hits
+  return hits.filter((item) => item.snippet)
 }
 
 async function searchTavily(query, apiKey) {
@@ -169,7 +219,7 @@ export async function runChatSearch(body = {}) {
     else if (provider === 'duckduckgo') hits = await searchDuckDuckGo(query)
     else {
       const [ddg, wiki] = await Promise.all([searchDuckDuckGo(query), searchWikipedia(query)])
-      hits = [...wiki, ...ddg]
+      hits = mergeChatSearchHits(ddg, wiki, query)
     }
   } catch (error) {
     printErrorBlock({
@@ -182,7 +232,8 @@ export async function runChatSearch(body = {}) {
   const unique = []
   const seen = new Set()
   for (const item of hits) {
-    if (!item.url || seen.has(item.url)) continue
+    if (!item.url || seen.has(item.url) || isSponsoredSearchHit(item.url)) continue
+    if (!String(item.snippet || '').trim()) continue
     seen.add(item.url)
     unique.push(item)
   }

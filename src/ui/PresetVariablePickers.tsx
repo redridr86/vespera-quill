@@ -20,7 +20,7 @@ export function PresetVariablePickers({
           <div key={block.id} className="widget" style={{ marginBottom: 8 }}>
             <b>#{block.variableName}</b>
             <div className="small muted">{block.question}</div>
-            {block.displayMode === 'dropdown' ? (
+            {block.displayMode !== 'buttons' ? (
               <select value={current} onChange={(e) => onChange({ ...values, [block.variableName]: e.target.value })}>
                 {block.options.map((option) => <option key={option.id} value={option.value}>{option.label}</option>)}
               </select>

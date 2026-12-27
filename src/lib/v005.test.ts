@@ -235,3 +235,74 @@ describe('chat web search helpers', () => {
     expect(sources[0].domain).toBe('en.wikipedia.org')
   })
 })
+
+describe('v0.0.5 review fixes', () => {
+  it('preserves listbox and custom displayMode on marinara_preset import and export', () => {
+    const raw = {
+      ...presetJson,
+      data: {
+        ...presetJson.data,
+        choiceBlocks: [
+          { ...presetJson.data.choiceBlocks[0], variableName: 'language', displayMode: 'listbox' },
+          { ...presetJson.data.choiceBlocks[0], id: 'choice-custom', variableName: 'tone', displayMode: 'carousel' },
+        ],
+      },
+    }
+    const preset = parseMarinaraPreset(raw)
+    expect(preset.choiceBlocks?.[0].displayMode).toBe('listbox')
+    expect(preset.choiceBlocks?.[1].displayMode).toBe('carousel')
+    const exported = exportMarinaraPreset(preset) as { data: { choiceBlocks: Array<{ displayMode: string }> } }
+    expect(exported.data.choiceBlocks[0].displayMode).toBe('listbox')
+    expect(exported.data.choiceBlocks[1].displayMode).toBe('carousel')
+  })
+
+  it('keeps trailing newlines on first_mes and alternate_greetings', () => {
+    const first = 'You made it.\n'
+    const alt = `${'A'.repeat(2823)}\n`
+    expect(alt).toHaveLength(2824)
+    const card = parseCardJson({
+      type: 'marinara_character',
+      data: {
+        spec: 'chara_card_v2',
+        data: {
+          name: 'Mira Vale',
+          first_mes: first,
+          alternate_greetings: [alt, '   ', 'Second greeting.\n'],
+        },
+        metadata: { comment: '' },
+      },
+    })
+    const character = cardToCharacter(card)
+    expect(character.greeting).toBe(first)
+    expect(character.alternateGreetings?.[0]).toBe(alt)
+    expect(character.alternateGreetings?.[0]).toHaveLength(2824)
+    expect(character.alternateGreetings).toEqual([alt, 'Second greeting.\n'])
+    const exported = exportMarinaraCard(character, 'character') as { data: { data: { first_mes: string; alternate_greetings: string[] } } }
+    expect(exported.data.data.first_mes).toBe(first)
+    expect(exported.data.data.alternate_greetings[0]).toBe(alt)
+    expect(exported.data.data.alternate_greetings[1]).toBe('Second greeting.\n')
+  })
+
+  it('preserves original metadata.comment even when it is empty', () => {
+    const card = parseCardJson({
+      type: 'marinara_character',
+      data: {
+        spec: 'chara_card_v2',
+        data: { name: 'Mira Vale', first_mes: 'Hi', creator_notes: '<p>Private note</p>' },
+        metadata: { createdAt: 'a', updatedAt: 'b', comment: '' },
+      },
+    })
+    const exported = exportMarinaraCard(cardToCharacter(card), 'character') as { data: { metadata: { comment: string } } }
+    expect(exported.data.metadata.comment).toBe('')
+    const kept = parseCardJson({
+      type: 'marinara_character',
+      data: {
+        spec: 'chara_card_v2',
+        data: { name: 'Mira Vale', first_mes: 'Hi', creator_notes: 'Notes' },
+        metadata: { comment: 'Original comment' },
+      },
+    })
+    const keptExport = exportMarinaraCard(cardToCharacter(kept), 'character') as { data: { metadata: { comment: string } } }
+    expect(keptExport.data.metadata.comment).toBe('Original comment')
+  })
+})

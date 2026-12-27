@@ -52,10 +52,11 @@ function str(value: unknown): string {
   return ''
 }
 
-function firstString(record: Record<string, unknown>, keys: string[]): { key: string; value: string } | null {
+function firstString(record: Record<string, unknown>, keys: string[], preserveWhitespace = false): { key: string; value: string } | null {
   for (const key of keys) {
-    const value = str(record[key]).trim()
-    if (value) return { key, value }
+    const raw = str(record[key])
+    const value = preserveWhitespace ? raw : raw.trim()
+    if (preserveWhitespace ? raw.trim() : value) return { key, value }
   }
   return null
 }
@@ -83,18 +84,18 @@ export function collectAlternateGreetings(...sources: unknown[]): string[] {
     const parsed = parseMaybeJson(value)
     if (Array.isArray(parsed)) {
       for (const item of parsed) {
-        const text = str(item).trim()
-        if (!text || seen.has(text)) continue
+        const text = str(item)
+        if (!text.trim() || seen.has(text)) continue
         seen.add(text)
         greetings.push(text)
       }
       return
     }
-    const text = str(parsed).trim()
-    if (!text) return
-    if (text.includes('\n')) {
-      for (const line of text.split('\n').map((item) => item.trim()).filter(Boolean)) {
-        if (seen.has(line)) continue
+    const text = str(parsed)
+    if (!text.trim()) return
+    if (text.includes('\n') && !Array.isArray(parsed)) {
+      for (const line of text.split('\n')) {
+        if (!line.trim() || seen.has(line)) continue
         seen.add(line)
         greetings.push(line)
       }
@@ -202,7 +203,13 @@ export function parseCardJson(raw: unknown, avatar?: string): ParsedCard {
   take('appearance', ['appearance', 'looks'], { ...data, ...extensions })
   take('publicFace', ['publicFace', 'public_face'], { ...data, ...extensions })
   take('scenario', ['scenario', 'world_scenario'])
-  take('greeting', ['first_mes', 'first_message', 'greeting', 'firstMessage'])
+  {
+    const hit = firstString(data, ['first_mes', 'first_message', 'greeting', 'firstMessage'], true)
+    if (hit) {
+      fields.greeting = hit.value
+      mapping.push({ source: hit.key, target: 'greeting', value: hit.value })
+    }
+  }
   take('exampleDialogue', ['mes_example', 'example_dialogue', 'exampleDialogue', 'example_dialogs'])
   take('systemPrompt', ['system_prompt', 'systemPrompt', 'system'])
   take('creatorNotes', ['creator_notes', 'creatorNotes', 'creatorcomment'])
@@ -472,7 +479,7 @@ export function exportMarinaraCard(owner: Character | Persona, kind: 'character'
     tags: owner.tags ?? [],
     creator: owner.creator ?? '',
     character_version: owner.cardVersion ?? previousInner.character_version ?? '1.0',
-    alternate_greetings: (owner.alternateGreetings ?? []).map((item) => item.trim()).filter(Boolean),
+    alternate_greetings: (owner.alternateGreetings ?? []).filter((item) => item.trim()),
     extensions,
   }
   return {
@@ -490,7 +497,7 @@ export function exportMarinaraCard(owner: Character | Persona, kind: 'character'
       metadata: {
         ...(asRecord(previousData.metadata) ?? {}),
         updatedAt: new Date().toISOString(),
-        comment: owner.title,
+        comment: asRecord(previousData.metadata)?.comment ?? '',
       },
     },
   }
