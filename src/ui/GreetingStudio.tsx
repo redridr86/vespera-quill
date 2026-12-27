@@ -4,6 +4,7 @@ import { scanCardGreetingImages, scanGreetingImages } from '../lib/greetingImage
 import { downloadAllGreetingImages, downloadGreetingImage } from '../lib/greetingDownload'
 import { helpFillField } from '../lib/helpFill'
 import { useAppStore } from '../store'
+import { addGalleryImage } from '../lib/cardGallery'
 import type { Character, Persona } from '../types'
 
 type CardModel = Character | Persona
@@ -25,8 +26,8 @@ export function GreetingStudio({
       const saved = await downloadGreetingImage({ url, name: `${card.name} greeting`, characterId: card.id, characterName: card.name })
       const nextGreeting = card.greeting.split(url).join(saved.url)
       const nextAlts = alts.map((item) => item.split(url).join(saved.url))
-      onPatch({ greeting: nextGreeting, alternateGreetings: nextAlts })
-      useAppStore.getState().setToast('Saved greeting image to Library → Images.')
+      onPatch({ greeting: nextGreeting, alternateGreetings: nextAlts, images: addGalleryImage(card, saved.url).images })
+      useAppStore.getState().setToast('Saved greeting image to Library → Images and this card gallery.')
     } catch (error) {
       useAppStore.getState().setToast(error instanceof Error ? error.message : 'Could not download greeting image')
     } finally {
@@ -43,7 +44,12 @@ export function GreetingStudio({
         characterId: card.id,
         characterName: card.name,
       })
-      onPatch({ greeting: result.greeting, alternateGreetings: result.alternateGreetings })
+      const galleryUrls = [result.greeting, ...result.alternateGreetings].join('\n')
+      let nextCard = card
+      for (const url of galleryUrls.match(/\/api\/library\/images\/[^\s"'<>]+/g) ?? []) {
+        nextCard = addGalleryImage(nextCard, url)
+      }
+      onPatch({ greeting: result.greeting, alternateGreetings: result.alternateGreetings, images: nextCard.images })
       useAppStore.getState().setToast(result.downloaded ? `Downloaded ${result.downloaded} greeting image(s) to the Library.` : 'No remote greeting images to download.')
     } catch (error) {
       useAppStore.getState().setToast(error instanceof Error ? error.message : 'Download all failed')

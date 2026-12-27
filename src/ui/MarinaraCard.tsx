@@ -18,6 +18,7 @@ import { namePaintStyle } from '../lib/colors'
 import { GreetingStudio } from './GreetingStudio'
 import { CreatorNotesPanel } from './CreatorNotesPanel'
 import { realCardTitle } from '../lib/cardDisplay'
+import { cardGalleryImages } from '../lib/cardGallery'
 
 type CardModel = Character | Persona
 
@@ -308,7 +309,7 @@ export function MarinaraCard() {
                 }))).then((images) => patch({ images: [...(owner.images ?? []), ...images], outfits: [...(owner.outfits ?? []), ...images] }))
               }} />
             </label>
-            <div className="pill-row">{[owner.portrait, ...(owner.images ?? []), ...(owner.outfits ?? [])].filter(Boolean).map((src) => <ZoomableImage key={String(src).slice(0, 32)} src={src} alt="" title={owner.name} className="library-thumb" />)}</div>
+            <div className="pill-row">{cardGalleryImages(owner).map((src) => <ZoomableImage key={String(src).slice(0, 32)} src={src} alt="" title={owner.name} className="library-thumb" />)}</div>
           </Section>
           <Section id="greetings" title="Greetings & dialogue" status={sectionStatus('greetings', owner)} tokens={tokenCount([owner.greeting, owner.exampleDialogue, ...(owner.alternateGreetings ?? [])].join(' '))}>
             <GreetingStudio card={owner} onPatch={patch} />

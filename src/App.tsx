@@ -34,6 +34,15 @@ import { resolveActivePreset } from './lib/chatPresets'
 import { IllustratorReviewModal } from './ui/IllustratorReviewModal'
 import { ChatGalleryModal } from './ui/ChatGalleryModal'
 import { IllustratorChatSettings, IllustratorGlobalSettings } from './ui/IllustratorPanel'
+import { CyoaChoices } from './ui/CyoaChoices'
+import { DiceTray } from './ui/DiceTray'
+import { TrackerDock } from './ui/TrackerDock'
+import { WeatherOverlay } from './ui/WeatherOverlay'
+import { BackgroundsLibrary } from './ui/BackgroundsLibrary'
+import { ChatListPanel as FolderChatList } from './ui/ChatListPanel'
+import { ModelMenu } from './ui/ModelMenu'
+import { canDeleteSwipe } from './lib/swipeDelete'
+import { Trash2 } from 'lucide-react'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -132,6 +141,8 @@ export default function App() {
         </SheetDockSplit>
       </CompendiumSplit>
       <Modals />
+      <DiceTray />
+      <WeatherOverlay />
       {toast && <div className="toast">{toast}</div>}
     </div>
   )
@@ -380,7 +391,7 @@ function LeftDock({ hidden }: { hidden?: boolean }) {
         <button className={`chip ${layout.leftTab === 'lorebooks' ? 'active' : ''}`} onClick={() => setLeftTab('lorebooks')}>Lorebooks</button>
         <button className={`chip ${layout.leftTab === 'presets' ? 'active' : ''}`} onClick={() => setLeftTab('presets')}>Presets</button>
       </div>
-      {layout.leftTab === 'chats' && <ChatListPanel />}
+      {layout.leftTab === 'chats' && <FolderChatList />}
       {layout.leftTab === 'cast' && <CastPanel />}
       {layout.leftTab === 'bible' && <BiblePanel />}
       {layout.leftTab === 'packs' && <WorldPanel />}
@@ -390,33 +401,6 @@ function LeftDock({ hidden }: { hidden?: boolean }) {
   )
 }
 
-function ChatListPanel() {
-  const chats = useAppStore((s) => s.chats)
-  const activeChatId = useAppStore((s) => s.activeChatId)
-  const switchChat = useAppStore((s) => s.switchChat)
-  const renameChat = useAppStore((s) => s.renameChat)
-  const deleteChat = useAppStore((s) => s.deleteChat)
-  return (
-    <>
-      <div className="section-label">Chats / Stories</div>
-      {chats.map((chat) => (
-        <div key={chat.id} className={`list-card chat-list-card ${chat.id === activeChatId ? 'active' : ''}`}>
-          <button className="ghost" style={{ flex: 1, textAlign: 'left', padding: 0, border: 0, background: 'transparent' }} onClick={() => switchChat(chat.id)}>
-            <b>{chat.title}</b>
-            <div className="small muted">{chatModeLabel(chat.mode)} · {chat.ruleset}</div>
-          </button>
-          <div className="toolbar">
-            <button className="chip" onClick={() => {
-              const title = window.prompt('Rename chat', chat.title)
-              if (title) renameChat(chat.id, title)
-            }}>Rename</button>
-            <button className="chip" onClick={() => deleteChat(chat.id)}>Delete</button>
-          </div>
-        </div>
-      ))}
-    </>
-  )
-}
 
 function CastPanel() {
   const characters = useAppStore((s) => s.characters)
@@ -605,7 +589,7 @@ function MessageImage({ message }: { message: { imageUrl?: string; swipes?: Arra
   const visible = displayMessage(message as never)
   const url = visible.imageUrl
   if (!url) return null
-  return <ZoomableImage className="chat-image" src={url} alt="Generated illustration" title="Generated illustration" />
+  return <ZoomableImage className="chat-image" src={url} alt="Generated illustration" title="Generated illustration" prompt={visible.imagePrompt} negative={visible.imageNegative} />
 }
 
 function SearchSources({ messageId }: { messageId: string }) {
@@ -637,6 +621,7 @@ function SwipeControls({ messageId }: { messageId: string }) {
   const setMessageSwipe = useAppStore((s) => s.setMessageSwipe)
   const createMessageSwipe = useAppStore((s) => s.createMessageSwipe)
   const copySwipeImage = useAppStore((s) => s.copySwipeImage)
+  const deleteMessageSwipe = useAppStore((s) => s.deleteMessageSwipe)
   const [picker, setPicker] = useState(false)
   if (!message || message.role === 'user' || message.role === 'system') return null
   const visible = displayMessage(message)
@@ -648,6 +633,11 @@ function SwipeControls({ messageId }: { messageId: string }) {
       <button className="chip" disabled={index <= 0} onClick={() => swipeMessage(messageId, -1)}>‹</button>
       <button className="chip" onClick={() => setPicker(true)}>{index + 1} / {count}</button>
       <button className="chip" disabled={index >= count - 1} onClick={() => swipeMessage(messageId, 1)}>›</button>
+      {canDeleteSwipe(visible) && (
+        <button className="chip" data-testid="delete-swipe" title="Delete swipe" onClick={() => {
+          if (window.confirm(visible.greeting ? 'Hide this greeting swipe in this chat? The card greeting stays.' : 'Delete this swipe?')) deleteMessageSwipe(messageId)
+        }}><Trash2 size={14} /></button>
+      )}
       <button className="chip" onClick={() => void createMessageSwipe(messageId)}>+ Swipe</button>
       {picker && (
         <GreetingPicker
@@ -677,6 +667,7 @@ function MessageActions({ messageId }: { messageId: string }) {
     <div className="toolbar message-actions">
       <SwipeControls messageId={messageId} />
       <button className="chip" data-testid={`illustrate-message-${messageId}`} onClick={() => void runIllustrator({ trigger: 'manual', messageId })}><ImageIcon size={14} /> Illustrate</button>
+      <button className="chip" onClick={() => useAppStore.getState().branchFromMessage(messageId)}>Branch</button>
       <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'message'))}><ImageIcon size={14} /> Edit image prompt</button>
       <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'backdrop'))}>Set VN backdrop</button>
       <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'portrait'))}>Set VN portrait</button>
@@ -708,6 +699,7 @@ function NovelStage() {
           </article>
         ))}
       </div>
+      <CyoaChoices />
       <Composer placeholder="Continue the story…" />
     </>
   )
@@ -741,13 +733,18 @@ function VisualStage() {
         <div className="small" style={{ letterSpacing: '0.14em', ...namePaintStyle(speaker?.colors?.nameColor) }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
         <div className="small muted clamp-1">{speaker ? clampPlainLine(realCardTitle(speaker) || castTagline(speaker)) : ''}</div>
         <StyledMessage speakerId={speaker?.id} content={last ? displayMessage(last).content : ''} />
-        {last && <MessageImage message={last} />}
         {last && <SearchSources messageId={last.id} />}
         {last && <MessageActions messageId={last.id} />}
+        <CyoaChoices />
         <div className="vn-composer-pin">
           <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
         </div>
       </div>
+      {last && displayMessage(last).imageUrl && (
+        <aside className="vn-image-panel" data-testid="vn-image-panel">
+          <MessageImage message={last} />
+        </aside>
+      )}
     </div>
   )
 }
@@ -772,6 +769,7 @@ function MessengerStage() {
           </div>
         ))}
       </div>
+      <CyoaChoices />
       <Composer placeholder="Send a message…" />
     </>
   )
@@ -833,6 +831,7 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
       )}
       <div className="toolbar" style={{ marginTop: 8 }}>
         <button className="chip" onClick={() => rollExpression('1d20', 'd20')}><Dices size={14} /> Roll</button>
+        <ModelMenu />
         <button className="chip" onClick={() => void continueStory()} disabled={busy}><Sparkles size={14} /> AI Continue</button>
         <button className="chip" onClick={() => openImageDraft(draftPromptForComposer())}><ImageIcon size={14} /> Generate Scene / Image</button>
         <button className="chip" data-testid="open-gallery" onClick={() => setModal('gallery')}><ImageIcon size={14} /> Gallery</button>
@@ -875,11 +874,19 @@ function RightDock({ hidden }: { hidden?: boolean }) {
         <button className={`chip ${layout.rightTab === 'combat' ? 'active' : ''}`} onClick={() => setRightTab('combat')}>Dice</button>
         <button className={`chip ${layout.rightTab === 'director' ? 'active' : ''}`} onClick={() => setRightTab('director')}>Director</button>
         <button className={`chip ${layout.rightTab === 'dials' ? 'active' : ''}`} onClick={() => setRightTab('dials')}>Dials</button>
+        <button className={`chip ${layout.rightTab === 'quests' ? 'active' : ''}`} onClick={() => setRightTab('quests')}>Quests</button>
+        <button className={`chip ${layout.rightTab === 'relationships' ? 'active' : ''}`} onClick={() => setRightTab('relationships')}>Relationships</button>
+        <button className={`chip ${layout.rightTab === 'state' ? 'active' : ''}`} onClick={() => setRightTab('state')}>State</button>
+        <button className={`chip ${layout.rightTab === 'map' ? 'active' : ''}`} onClick={() => setRightTab('map')}>Map</button>
+        <button className={`chip ${layout.rightTab === 'summary' ? 'active' : ''}`} onClick={() => setRightTab('summary')}>Summary</button>
+        <button className={`chip ${layout.rightTab === 'context' ? 'active' : ''}`} onClick={() => setRightTab('context')}>Context</button>
+        <button className={`chip ${layout.rightTab === 'rolls' ? 'active' : ''}`} onClick={() => setRightTab('rolls')}>Rolls</button>
       </div>
       {layout.rightTab === 'sheet' && <SheetPanel />}
       {layout.rightTab === 'combat' && <DicePanel />}
       {layout.rightTab === 'director' && <DirectorPanel />}
       {layout.rightTab === 'dials' && <DialsPanel />}
+      {['quests', 'relationships', 'state', 'map', 'summary', 'context', 'rolls'].includes(layout.rightTab) && <TrackerDock tab={layout.rightTab as 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls'} />}
     </aside>
   )
 }
@@ -957,14 +964,19 @@ function DicePanel() {
         </div>
         <button className="gold-btn" style={{ marginTop: 10 }} onClick={() => rollExpression(expr)}>Roll {expr}</button>
       </div>
-      <div className="section-label">Enemy HP</div>
-      {combat.order.filter((c) => c.enemy).map((enemy) => (
-        <div key={enemy.id} className="widget" style={{ marginBottom: 8 }}>
-          <b>{enemy.name}</b>
-          <div className="small muted">{enemy.hp} / {enemy.maxHp}</div>
-          <div className="hp"><span style={{ width: `${(enemy.hp / enemy.maxHp) * 100}%` }} /></div>
-        </div>
-      ))}
+      <div className="section-label">Combat tracker</div>
+      <div className="widget" data-testid="combat-tracker">
+        <div className="small muted">Round {combat.round} · turn {combat.turnIndex + 1}</div>
+        {combat.order.map((entry, index) => (
+          <div key={entry.id} className={`list-card ${index === combat.turnIndex ? 'active' : ''}`}>
+            <div>
+              <b>{entry.name}</b>
+              <div className="small muted">Init {entry.initiative} · {entry.hp}/{entry.maxHp} HP · AC {entry.ac}</div>
+              <div className="small muted">{entry.conditions.join(', ') || 'No conditions'}</div>
+            </div>
+          </div>
+        ))}
+      </div>
     </>
   )
 }
@@ -1241,6 +1253,8 @@ function SettingsModal() {
         <button key={preset.id} className="list-card" onClick={() => applyPreset(preset.id)}>{preset.name} · {preset.viewMode} · {preset.theme}</button>
       ))}
       <DemoModeSettings />
+      <StudioLaunchSettings />
+      <PlaySettings />
       <div className="section-label">Chat presets</div>
       <ChatPresetsPanel />
       <WebSearchSettingsPanel />
@@ -1284,6 +1298,7 @@ function ChatSettingsModal() {
       <label className="small"><input type="checkbox" checked={Boolean(chat.webSearchEnabled)} onChange={(e) => setChatWebSearch(e.target.checked)} /> Automatically search the web when a message needs live or factual info</label>
       <PresetVariablePickers preset={preset} values={chat.presetChoices ?? {}} onChange={setChatPresetChoices} />
       <IllustratorChatSettings />
+      <ChatPlaySettings />
     </>
   )
 }
@@ -1413,6 +1428,92 @@ function PowerModal() {
           void persist()
         }} />
       </label>
+    </>
+  )
+}
+
+function StudioLaunchSettings() {
+  const settings = useAppStore((s) => s.appSettings)
+  const setAppSettings = useAppStore((s) => s.setAppSettings)
+  return (
+    <>
+      <div className="section-label">Launch</div>
+      <label className="small"><input type="checkbox" checked={settings.openBrowserOnStart} onChange={(e) => setAppSettings({ openBrowserOnStart: e.target.checked })} /> Open the browser automatically when Vespera Quill starts</label>
+    </>
+  )
+}
+
+function PlaySettings() {
+  const settings = useAppStore((s) => s.appSettings)
+  const setAppSettings = useAppStore((s) => s.setAppSettings)
+  return (
+    <>
+      <div className="section-label">Play</div>
+      <label className="field">CYOA choice count
+        <input type="number" min={2} max={5} value={settings.cyoaChoiceCount} onChange={(e) => setAppSettings({ cyoaChoiceCount: Number(e.target.value) })} />
+      </label>
+      <label className="field">When a choice is picked
+        <select value={settings.cyoaUseMode} onChange={(e) => setAppSettings({ cyoaUseMode: e.target.value as typeof settings.cyoaUseMode })}>
+          <option value="insert">Insert into the writing area</option>
+          <option value="send">Send directly</option>
+        </select>
+      </label>
+      <label className="field">Summarize every N messages
+        <input type="number" min={2} value={settings.summarizeEvery} onChange={(e) => setAppSettings({ summarizeEvery: Number(e.target.value) })} />
+      </label>
+      <label className="field">Dice mode
+        <select value={settings.dicePlayMode} onChange={(e) => setAppSettings({ dicePlayMode: e.target.value as typeof settings.dicePlayMode })}>
+          <option value="auto">App rolls with animated tray</option>
+          <option value="physical">I type physical dice results</option>
+        </select>
+      </label>
+      <label className="small"><input type="checkbox" checked={settings.diceSounds} onChange={(e) => setAppSettings({ diceSounds: e.target.checked })} /> Dice sounds</label>
+      <label className="small"><input type="checkbox" checked={settings.weatherEnabled} onChange={(e) => setAppSettings({ weatherEnabled: e.target.checked })} /> Weather effects</label>
+      <label className="field">Weather intensity
+        <input className="slider" type="range" min={0} max={100} value={settings.weatherIntensity} onChange={(e) => setAppSettings({ weatherIntensity: Number(e.target.value) })} />
+      </label>
+    </>
+  )
+}
+
+function ChatPlaySettings() {
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const chat = chats.find((item) => item.id === activeChatId)
+  const setChatAgents = useAppStore((s) => s.setChatAgents)
+  const setPartyControl = useAppStore((s) => s.setPartyControl)
+  const setDmStrictness = useAppStore((s) => s.setDmStrictness)
+  const generateWorldMap = useAppStore((s) => s.generateWorldMap)
+  if (!chat) return null
+  const agents = chat.agents ?? { illustrator: true, summarizer: false, state: false, dice: false, quests: false, relationships: false, cyoa: false, lorekeeper: false, maps: false }
+  return (
+    <>
+      <div className="section-label">Agents</div>
+      {Object.entries(agents).map(([key, value]) => (
+        <label key={key} className="small" style={{ display: 'flex', gap: 8 }}>
+          <input type="checkbox" checked={Boolean(value)} onChange={(e) => setChatAgents({ ...agents, [key]: e.target.checked })} />
+          {key}
+        </label>
+      ))}
+      <label className="field">Party control
+        <select value={chat.partyControl ?? 'all'} onChange={(e) => setPartyControl(e.target.value as NonNullable<typeof chat.partyControl>)}>
+          <option value="all">Control every party member</option>
+          <option value="own">Play my character, AI runs companions</option>
+          <option value="per-character">Switch control per character</option>
+        </select>
+      </label>
+      <label className="field">DM strictness
+        <select value={chat.dmStrictness ?? 'slider'} onChange={(e) => setDmStrictness(e.target.value as NonNullable<typeof chat.dmStrictness>, chat.dmSlider)}>
+          <option value="strict">Strict SRD 5.2.1</option>
+          <option value="loose">Loose story-first</option>
+          <option value="slider">Strictness slider</option>
+        </select>
+      </label>
+      <label className="field">Strictness {chat.dmSlider ?? 60}
+        <input className="slider" type="range" min={0} max={100} value={chat.dmSlider ?? 60} onChange={(e) => setDmStrictness(chat.dmStrictness ?? 'slider', Number(e.target.value))} />
+      </label>
+      <button className="chip" onClick={() => void generateWorldMap()}>Generate world map</button>
+      <BackgroundsLibrary />
     </>
   )
 }

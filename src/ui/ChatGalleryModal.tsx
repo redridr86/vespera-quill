@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useAppStore } from '../store'
 import { displayMessage } from '../lib/swipeImages'
+import { chatMessageImageSrcs } from '../lib/messageImages'
 import { ZoomableImage } from './Lightbox'
 
 export function ChatGalleryModal() {
@@ -9,12 +10,15 @@ export function ChatGalleryModal() {
   const imageBusy = useAppStore((s) => s.imageBusy)
   const [query, setQuery] = useState('')
   const images = useMemo(() => {
-    const items: Array<{ id: string; url: string; prompt?: string; speaker: string }> = []
+    const items: Array<{ id: string; url: string; prompt?: string; negative?: string; speaker: string }> = []
     for (const message of messages) {
       const visible = displayMessage(message)
-      const swipes = visible.swipes?.length ? visible.swipes : [{ id: message.id, imageUrl: visible.imageUrl, imagePrompt: visible.imagePrompt }]
+      const swipes = visible.swipes?.length ? visible.swipes : [{ id: message.id, imageUrl: visible.imageUrl, imagePrompt: visible.imagePrompt, imageNegative: visible.imageNegative }]
       for (const swipe of swipes) {
-        if (swipe.imageUrl) items.push({ id: `${message.id}-${swipe.id}`, url: swipe.imageUrl, prompt: swipe.imagePrompt, speaker: message.speakerName })
+        if (swipe.imageUrl) items.push({ id: `${message.id}-${swipe.id}`, url: swipe.imageUrl, prompt: swipe.imagePrompt, negative: swipe.imageNegative, speaker: message.speakerName })
+      }
+      for (const src of chatMessageImageSrcs(visible.content)) {
+        if (!items.some((item) => item.url === src)) items.push({ id: `${message.id}-${src}`, url: src, speaker: message.speakerName })
       }
     }
     return items.filter((item) => !query.trim() || `${item.speaker} ${item.prompt ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -33,7 +37,7 @@ export function ChatGalleryModal() {
       <div className="gallery-grid">
         {images.map((item) => (
           <figure key={item.id} className="gallery-tile">
-            <ZoomableImage src={item.url} alt={item.prompt || 'Chat illustration'} title={item.prompt || item.speaker} />
+            <ZoomableImage src={item.url} alt={item.prompt || 'Chat illustration'} title={item.speaker || 'Illustration'} prompt={item.prompt} negative={item.negative} />
             <figcaption className="small muted">{item.speaker}</figcaption>
           </figure>
         ))}

@@ -275,10 +275,10 @@ export async function generateImage(request: ImageGenRequest): Promise<ImageGenR
   }
 }
 
-export async function saveGeneratedImage(result: ImageGenResult, name: string, prompt: string): Promise<{ id: string; url: string }> {
+export async function saveGeneratedImage(result: ImageGenResult, name: string, prompt: string, negative = ''): Promise<{ id: string; url: string }> {
   const saved = await saveLibraryItem('images', {
     name,
-    meta: { name, prompt, imageKind: 'generated', mime: result.blob.type, mocked: result.mocked },
+    meta: { name, prompt, negative, imageKind: 'generated', mime: result.blob.type, mocked: result.mocked },
     blob: result.blob,
     imageName: result.blob.type.includes('svg') ? 'image.svg' : 'image.png',
   })

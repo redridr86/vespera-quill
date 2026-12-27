@@ -162,10 +162,10 @@ export function FiveESheetEditor({
             const proficient = sheet.skillProficiencies.includes(skill.id)
             const mod = skillModifier(sheet, skill.id)
             return (
-              <div key={skill.id} className="skill-row">
+              <div key={skill.id} className="skill-row" onClick={() => postRoll(`1d20${signed(mod)}`, `${sheet.name} ${skill.name}`)}>
                 <label><input type="checkbox" checked={proficient} onChange={(e) => patch({ skillProficiencies: e.target.checked ? [...sheet.skillProficiencies, skill.id] : sheet.skillProficiencies.filter((id) => id !== skill.id) })} /> {skill.name}</label>
                 <span className="small muted">{skill.ability.toUpperCase()} {signed(mod)}</span>
-                <button className="chip" onClick={() => postRoll(`1d20${signed(mod)}`, `${sheet.name} ${skill.name}`)}>Roll</button>
+                <button className="chip" onClick={(e) => { e.stopPropagation(); postRoll(`1d20${signed(mod)}`, `${sheet.name} ${skill.name}`) }}>Roll</button>
               </div>
             )
           })}

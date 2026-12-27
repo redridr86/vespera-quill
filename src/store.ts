@@ -24,6 +24,14 @@ import type {
   IllustratorSettings,
   ChatIllustratorOverrides,
   IllustratorReviewDraft,
+  AppSettings,
+  BackgroundAsset,
+  ChatAgents,
+  CyoaChoice,
+  DiceRoll,
+  DmStrictnessMode,
+  PartyControlMode,
+  RightDockTab,
 } from './types'
 import { createSampleSnapshot } from './data/sample'
 import { loadSnapshot, saveSnapshot } from './lib/storage'
@@ -69,6 +77,17 @@ import { ensureImageSettings } from './lib/imageSettings'
 import { ensureIllustratorSettings, resolveIllustratorSettings } from './lib/illustrator/defaults'
 import { nextMessagesSinceImage, shouldRunAutomaticIllustration } from './lib/illustrator/interval'
 import { runIllustratorWriter } from './lib/illustrator/pipeline'
+import { ensureAppSettings, ensureChatAgents, persistLauncherSettings } from './lib/appSettings'
+import { hideOrDeleteSwipe } from './lib/swipeDelete'
+import { branchChatFromMessage } from './lib/chatBranch'
+import { createChatFolder, ensureCharacterFolders, folderForCharacter, moveChatToFolder } from './lib/chatFolders'
+import { demoCyoaChoices, parseCyoaChoices, cyoaPrompt } from './lib/cyoa'
+import { activeLoreHits, chatAgents, defaultSceneState, draftLoreEntry, inferQuests, inferRelationships, inferSceneState, summarizeMessages } from './lib/agentsRuntime'
+import { activateLorebooks } from './lib/lorebookActivate'
+import { createBackground, matchBackground } from './lib/backgrounds'
+import { discoverPlace, emptyWorldMap } from './lib/worldMaps'
+import { enterCombatant, physicalRollFromEntry, tickConditionDurations } from './lib/playCombat'
+import { mockIllustration } from './lib/imageGen'
 
 export type ModalId =
   | 'connectors'
@@ -125,7 +144,7 @@ type Store = AppSnapshot &
     toggleDock: (side: 'left' | 'right') => void
     setDockWidth: (side: 'left' | 'right', width: number) => void
     setLeftTab: (tab: AppSnapshot['layout']['leftTab']) => void
-    setRightTab: (tab: AppSnapshot['layout']['rightTab']) => void
+    setRightTab: (tab: RightDockTab) => void
     cueSpeaker: (id: string | null) => void
     setAutoDirector: (value: boolean) => void
     updateCharacter: (id: string, patch: Partial<Character>) => void
@@ -210,6 +229,30 @@ type Store = AppSnapshot &
     setSheetFullView: (open: boolean) => void
     openCompendiumEntry: (collection: SrdCollection, id: string) => void
     compendiumFocus: { collection: SrdCollection; id: string } | null
+    trayRoll: DiceRoll | null
+    setAppSettings: (patch: Partial<AppSettings>) => void
+    deleteMessageSwipe: (messageId: string) => void
+    updateActiveChat: (patch: Partial<ChatSession>) => void
+    setChatModel: (connectorId: string, model: string) => void
+    toggleStarredModel: (model: string) => void
+    createFolder: (name: string) => void
+    moveChat: (chatId: string, folderId: string | null) => void
+    branchFromMessage: (messageId: string) => void
+    pickCyoaChoice: (choiceId: string) => Promise<void>
+    rerollCyoa: () => Promise<void>
+    guidedCyoa: (guide: string) => Promise<void>
+    setCyoaEditing: (editing: boolean) => void
+    updateCyoaChoice: (choiceId: string, patch: Partial<CyoaChoice>) => void
+    summarizeNow: () => void
+    addBackground: (asset: Omit<BackgroundAsset, 'id' | 'createdAt'> & { id?: string }) => void
+    generateBackground: (place: string) => Promise<void>
+    generateWorldMap: () => Promise<void>
+    addWorldPin: (name: string, notes?: string) => void
+    clearTray: () => void
+    submitPhysicalRoll: (expression: string, typed: string, label?: string) => void
+    setChatAgents: (agents: ChatAgents) => void
+    setPartyControl: (mode: PartyControlMode) => void
+    setDmStrictness: (mode: DmStrictnessMode, slider?: number) => void
   }
 
 function snapshotOf(state: Store): AppSnapshot {
@@ -218,12 +261,14 @@ function snapshotOf(state: Store): AppSnapshot {
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode, illustrator,
     lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
+    appSettings, chatFolders, backgrounds, worldMaps,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode, illustrator,
     lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
+    appSettings, chatFolders, backgrounds, worldMaps,
   }
 }
 
@@ -276,11 +321,20 @@ export const useAppStore = create<Store>((set, get) => ({
   imageHeight: 1216,
   compendiumFullView: false,
   compendiumFocus: null,
+  trayRoll: null,
 
   hydrate: async () => {
     const saved = await loadSnapshot()
     const migrated = migrateSnapshot(saved)
-    set({ ...migrated, illustrator: ensureIllustratorSettings(migrated.illustrator), lorebooks: reimportEmptyLorebooks(migrated.lorebooks), hydrated: true })
+    set({
+      ...migrated,
+      illustrator: ensureIllustratorSettings(migrated.illustrator),
+      lorebooks: reimportEmptyLorebooks(migrated.lorebooks),
+      appSettings: ensureAppSettings(migrated.appSettings),
+      chatFolders: ensureCharacterFolders(migrated.chatFolders ?? [], migrated.characters),
+      hydrated: true,
+    })
+    void persistLauncherSettings(ensureAppSettings(migrated.appSettings))
     document.documentElement.dataset.theme = get().theme
     try {
       await seedLibraryFromCast()
@@ -534,13 +588,13 @@ export const useAppStore = create<Store>((set, get) => ({
           width: draft.width,
           height: draft.height,
         })
-        const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Illustration', draft.prompt)
+        const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Illustration', draft.prompt, draft.negativePrompt)
         lastUrl = result.dataUrl || saved.url
         lastId = saved.id
       }
       const messages = migrateChatMessages(get().messages).map((message) => (
         message.id === draft.messageId
-          ? attachImageToActiveSwipe(message, { imageUrl: lastUrl, imageId: lastId, imagePrompt: draft.prompt })
+          ? attachImageToActiveSwipe(message, { imageUrl: lastUrl, imageId: lastId, imagePrompt: draft.prompt, imageNegative: draft.negativePrompt })
           : message
       ))
       const runtime = { ...(chat.illustratorRuntime ?? { messagesSinceImage: 0 }), messagesSinceImage: 0 }
@@ -588,6 +642,13 @@ export const useAppStore = create<Store>((set, get) => ({
   },
 
   rollExpression: (expression, label) => {
+    const settings = ensureAppSettings(get().appSettings)
+    if (settings.dicePlayMode === 'physical') {
+      const typed = window.prompt(`Enter physical dice results for ${expression}`, '')
+      if (typed == null) return
+      get().submitPhysicalRoll(expression, typed, label)
+      return
+    }
     const roll = rollDice(expression)
     roll.label = label
     const message: ChatMessage = {
@@ -598,8 +659,13 @@ export const useAppStore = create<Store>((set, get) => ({
       createdAt: Date.now(),
       roll,
     }
-    const chat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
-    set(withChat(get(), chat))
+    const chat = {
+      ...currentChat(get()),
+      messages: [...get().messages, message],
+      diceHistory: [roll, ...(currentChat(get()).diceHistory ?? [])].slice(0, 40),
+      updatedAt: Date.now(),
+    }
+    set({ ...withChat(get(), chat), trayRoll: roll })
     void get().persist()
   },
 
@@ -651,7 +717,10 @@ export const useAppStore = create<Store>((set, get) => ({
     if (!combat.order.length) return
     const next = (combat.turnIndex + 1) % combat.order.length
     combat.turnIndex = next
-    if (next === 0) combat.round += 1
+    if (next === 0) {
+      combat.round += 1
+      Object.assign(combat, tickConditionDurations(combat))
+    }
     const current = combat.order[next]
     set({ combat, activeSpeakerId: current.characterId ?? get().activeSpeakerId })
     void get().persist()
@@ -685,9 +754,10 @@ export const useAppStore = create<Store>((set, get) => ({
 
     const speaker = nextSpeaker(get())
     const world = get().worlds.find((w) => w.id === get().activeWorldId)!
-    const primary = get().connectors.find((c) => c.id === 'text-primary')
-    const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
     const chatNow = currentChat(get())
+    const primaryBase = get().connectors.find((c) => c.id === (chatNow.textConnectorId || 'text-primary')) ?? get().connectors.find((c) => c.id === 'text-primary')
+    const primary = primaryBase ? { ...primaryBase, model: chatNow.textModel || primaryBase.model } : primaryBase
+    const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
     const preset = resolveActivePreset({
       presets: get().chatPresets,
       activeChatPresetId: get().activeChatPresetId,
@@ -748,7 +818,18 @@ export const useAppStore = create<Store>((set, get) => ({
           searchContext,
         })
         if (prompt.lorebookRuntime) {
-          const chat = { ...currentChat(get()), lorebookRuntime: prompt.lorebookRuntime }
+          const lore = activateLorebooks({
+            lorebooks: get().lorebooks,
+            bindings: get().lorebookBindings,
+            worldId: world.id,
+            characters: get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)),
+            persona,
+            chat: currentChat(get()),
+            messages: get().messages,
+            userText: content,
+            sets: get().lorebookSets,
+          })
+          const chat = { ...currentChat(get()), lorebookRuntime: prompt.lorebookRuntime, lastActiveLore: activeLoreHits(lore.activated) }
           set(withChat(get(), chat))
         }
         const temperature = preset?.overrideGeneration ? preset.temperature : get().powerUser.temperature
@@ -812,7 +893,67 @@ export const useAppStore = create<Store>((set, get) => ({
       })
     }
 
-    const chat = { ...currentChat(get()), messages: [...get().messages, assistant], updatedAt: Date.now() }
+    const agents = chatAgents(currentChat(get()))
+    const names = [get().personaName, ...get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)).map((character) => character.name)]
+    const sceneState = agents.state ? inferSceneState(currentChat(get()).sceneState ?? defaultSceneState(), `${content}\n${reply}`) : currentChat(get()).sceneState
+    const matchedBg = sceneState?.location ? matchBackground(get().backgrounds, sceneState.location) : undefined
+    const messagesSinceSummary = (currentChat(get()).messagesSinceSummary ?? 0) + (silent ? 1 : 2)
+    const shouldSummarize = agents.summarizer && messagesSinceSummary >= ensureAppSettings(get().appSettings).summarizeEvery
+    const chatSummary = shouldSummarize ? summarizeMessages([...get().messages, assistant], currentChat(get()).chatSummary) : currentChat(get()).chatSummary
+    let cyoaChoices = currentChat(get()).cyoaChoices ?? []
+    if (agents.cyoa) cyoaChoices = demoCyoaChoices(ensureAppSettings(get().appSettings).cyoaChoiceCount, reply)
+    const chat = {
+      ...currentChat(get()),
+      messages: [...get().messages, assistant],
+      sceneState,
+      weather: sceneState?.weather ?? currentChat(get()).weather,
+      sceneBackdrop: matchedBg?.url || currentChat(get()).sceneBackdrop,
+      backgroundId: matchedBg?.id ?? currentChat(get()).backgroundId,
+      quests: agents.quests ? inferQuests(currentChat(get()).quests, `${content}\n${reply}`) : currentChat(get()).quests,
+      relationships: agents.relationships ? inferRelationships(currentChat(get()).relationships, names, `${content}\n${reply}`) : currentChat(get()).relationships,
+      chatSummary,
+      messagesSinceSummary: shouldSummarize ? 0 : messagesSinceSummary,
+      cyoaChoices,
+      updatedAt: Date.now(),
+    }
+    if (agents.maps && sceneState?.location) {
+      const maps = { ...get().worldMaps }
+      maps[get().activeWorldId] = discoverPlace(maps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId), sceneState.location)
+      set({ worldMaps: maps })
+    }
+    if (agents.lorekeeper) {
+      const draft = draftLoreEntry(reply)
+      const book = get().lorebooks[0]
+      if (draft && book) {
+        get().upsertLorebook({
+          ...book,
+          entries: [...book.entries, {
+            id: crypto.randomUUID(),
+            keys: draft.keys,
+            secondaryKeys: [],
+            content: draft.content,
+            comment: draft.comment,
+            enabled: false,
+            constant: false,
+            selective: false,
+            selectiveLogic: 0,
+            insertionOrder: book.entries.length,
+            position: 'after_char',
+            depth: 4,
+            role: 'system',
+            probability: 100,
+            useProbability: false,
+            excludeRecursion: false,
+            preventRecursion: false,
+            delayUntilRecursion: false,
+            scanDepth: null,
+            caseSensitive: null,
+            matchWholeWords: null,
+            group: '',
+          }],
+        })
+      }
+    }
     set({
       ...withChat(get(), chat),
       cards: newCards.slice(0, 40),
@@ -1031,6 +1172,10 @@ export const useAppStore = create<Store>((set, get) => ({
       personas: get().personas,
     })
     const persona = get().personas.find((item) => item.id === chat.personaId)
+    const folder = folderForCharacter(get().chatFolders, chat.characterIds[0] ?? '')
+    chat.folderId = folder?.id ?? null
+    chat.agents = ensureChatAgents(input.agents ?? chat.agents)
+    chat.sceneState = defaultSceneState()
     set({
       chats: [chat, ...get().chats],
       activeChatId: chat.id,
@@ -1187,15 +1332,16 @@ export const useAppStore = create<Store>((set, get) => ({
     const combatant = {
       id: crypto.randomUUID(),
       name: monster.name,
-      initiative: 10,
+      initiative: 0,
       hp: Number(monster.hp ?? 10),
       maxHp: Number(monster.hp ?? 10),
       ac: Number(monster.ac ?? 10),
       enemy: true,
       conditions: [] as string[],
+      initiativeRolled: false,
     }
     set({
-      combat: { ...get().combat, active: true, order: [...get().combat.order, combatant] },
+      combat: enterCombatant(get().combat, combatant, Number(monster.initiative ?? 0)),
       layout: { ...get().layout, rightTab: 'combat' },
       toast: `${monster.name} joined combat.`,
     })
@@ -1231,7 +1377,7 @@ export const useAppStore = create<Store>((set, get) => ({
         width: state.imageWidth,
         height: state.imageHeight,
       })
-      const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Generated image', draft.prompt)
+      const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Generated image', draft.prompt, draft.negative)
       if (draft.source === 'backdrop') {
         get().setSceneImage('backdrop', result.dataUrl || saved.url)
       } else if (draft.source === 'portrait') {
@@ -1240,7 +1386,7 @@ export const useAppStore = create<Store>((set, get) => ({
         const imageUrl = result.dataUrl || saved.url
         const messages = migrateChatMessages(get().messages).map((message) => (
           message.id === draft.messageId
-            ? attachImageToActiveSwipe(message, { imageUrl, imageId: saved.id, imagePrompt: draft.prompt })
+            ? attachImageToActiveSwipe(message, { imageUrl, imageId: saved.id, imagePrompt: draft.prompt, imageNegative: draft.negative })
             : message
         ))
         set(withChat(get(), { ...currentChat(get()), messages, updatedAt: Date.now() }))
@@ -1255,7 +1401,8 @@ export const useAppStore = create<Store>((set, get) => ({
           imageUrl,
           imageId: saved.id,
           imagePrompt: draft.prompt,
-          swipes: [{ id: crypto.randomUUID(), content: 'Generated scene.', createdAt: Date.now(), imageUrl, imageId: saved.id, imagePrompt: draft.prompt }],
+          imageNegative: draft.negative,
+          swipes: [{ id: crypto.randomUUID(), content: 'Generated scene.', createdAt: Date.now(), imageUrl, imageId: saved.id, imagePrompt: draft.prompt, imageNegative: draft.negative }],
           activeSwipeIndex: 0,
         }
         const nextChat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
@@ -1342,6 +1489,142 @@ export const useAppStore = create<Store>((set, get) => ({
     set({ compendiumFocus: { collection, id }, compendiumDockOpen: true, compendiumFullView: false })
     void get().persist()
   },
+  setAppSettings: (patch) => {
+    const appSettings = ensureAppSettings({ ...get().appSettings, ...patch })
+    set({ appSettings })
+    void persistLauncherSettings(appSettings)
+    void get().persist()
+  },
+  deleteMessageSwipe: (messageId) => {
+    const chat = currentChat(get())
+    const messages = migrateChatMessages(chat.messages).map((message) => {
+      if (message.id !== messageId) return message
+      return hideOrDeleteSwipe(message, message.activeSwipeIndex ?? 0)
+    })
+    set(withChat(get(), { ...chat, messages, updatedAt: Date.now() }))
+    void get().persist()
+  },
+  updateActiveChat: (patch) => {
+    const chat = { ...currentChat(get()), ...patch, updatedAt: Date.now() }
+    set(withChat(get(), chat))
+    void get().persist()
+  },
+  setChatModel: (textConnectorId, textModel) => {
+    get().updateActiveChat({ textConnectorId, textModel })
+  },
+  toggleStarredModel: (model) => {
+    if (!model) return
+    const starred = get().appSettings.starredModels.includes(model)
+      ? get().appSettings.starredModels.filter((item) => item !== model)
+      : [...get().appSettings.starredModels, model]
+    get().setAppSettings({ starredModels: starred })
+  },
+  createFolder: (name) => {
+    set({ chatFolders: [...get().chatFolders, createChatFolder(name)] })
+    void get().persist()
+  },
+  moveChat: (chatId, folderId) => {
+    set({ chats: moveChatToFolder(get().chats, chatId, folderId) })
+    void get().persist()
+  },
+  branchFromMessage: (messageId) => {
+    const source = get().chats.find((chat) => chat.messages.some((message) => message.id === messageId)) ?? currentChat(get())
+    const branched = branchChatFromMessage(source, messageId)
+    const folder = folderForCharacter(get().chatFolders, source.characterIds[0] ?? '')
+    const chat = { ...branched, folderId: source.folderId ?? folder?.id ?? null }
+    set({ chats: [chat, ...get().chats], activeChatId: chat.id, messages: chat.messages, viewMode: chat.mode })
+    void get().persist()
+  },
+  pickCyoaChoice: async (choiceId) => {
+    const choice = (currentChat(get()).cyoaChoices ?? []).find((item) => item.id === choiceId)
+    if (!choice) return
+    const mode = ensureAppSettings(get().appSettings).cyoaUseMode
+    get().updateActiveChat({ cyoaChoices: [] })
+    if (mode === 'insert') {
+      set({ composer: choice.text })
+      return
+    }
+    await get().sendMessage(choice.text)
+  },
+  rerollCyoa: async () => {
+    get().updateActiveChat({ cyoaChoices: demoCyoaChoices(ensureAppSettings(get().appSettings).cyoaChoiceCount, String(Date.now())) })
+  },
+  guidedCyoa: async (guide) => {
+    const count = ensureAppSettings(get().appSettings).cyoaChoiceCount
+    if (shouldUseDemoResponder({ demoMode: get().demoMode, connector: get().connectors.find((item) => item.id === 'text-primary') })) {
+      get().updateActiveChat({ cyoaChoices: demoCyoaChoices(count, guide) })
+      return
+    }
+    try {
+      const reply = await completeChat({
+        connector: get().connectors.find((item) => item.id === 'text-primary')!,
+        system: cyoaPrompt(count),
+        messages: [{ role: 'user', content: `${guide}\n\n${get().messages.slice(-4).map((message) => message.content).join('\n')}` }],
+        temperature: 0.8,
+        topP: 0.9,
+        maxTokens: 400,
+      })
+      get().updateActiveChat({ cyoaChoices: parseCyoaChoices(reply, count) })
+    } catch {
+      get().updateActiveChat({ cyoaChoices: demoCyoaChoices(count, guide) })
+    }
+  },
+  setCyoaEditing: (cyoaEditing) => get().updateActiveChat({ cyoaEditing }),
+  updateCyoaChoice: (choiceId, patch) => {
+    const choices = (currentChat(get()).cyoaChoices ?? []).map((choice) => choice.id === choiceId ? { ...choice, ...patch } : choice)
+    get().updateActiveChat({ cyoaChoices: choices })
+  },
+  summarizeNow: () => {
+    get().updateActiveChat({ chatSummary: summarizeMessages(get().messages, currentChat(get()).chatSummary), messagesSinceSummary: 0 })
+  },
+  addBackground: (asset) => {
+    const next = createBackground(asset)
+    set({ backgrounds: [next, ...get().backgrounds] })
+    void persistBackgroundFile(next)
+    void get().persist()
+  },
+  generateBackground: async (place) => {
+    const prompt = `${place} background, empty scene, no people`
+    const negative = 'people, text, watermark'
+    const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
+    try {
+      const result = connector
+        ? await generateImage({ prompt, negative, connector, width: 1216, height: 832 })
+        : mockIllustration(prompt, 1216, 832)
+      get().addBackground({ name: place, url: result.dataUrl, place, tags: [place], source: 'generated', prompt, negative })
+    } catch {
+      const mock = mockIllustration(prompt, 1216, 832)
+      get().addBackground({ name: place, url: mock.dataUrl, place, tags: [place], source: 'generated', prompt, negative })
+    }
+  },
+  generateWorldMap: async () => {
+    const world = get().worlds.find((item) => item.id === get().activeWorldId)
+    const prompt = `${world?.name ?? 'world'} fantasy map`
+    const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
+    const result = connector
+      ? await generateImage({ prompt, negative: 'text, watermark', connector, width: 1216, height: 832 }).catch(() => mockIllustration(prompt, 1216, 832))
+      : mockIllustration(prompt, 1216, 832)
+    set({ worldMaps: { ...get().worldMaps, [get().activeWorldId]: { ...(get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)), imageUrl: result.dataUrl, prompt } } })
+    void persistMapFile(get().activeWorldId, result.dataUrl)
+    void get().persist()
+  },
+  addWorldPin: (name, notes = '') => {
+    const current = get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)
+    set({ worldMaps: { ...get().worldMaps, [get().activeWorldId]: discoverPlace(current, name, notes) } })
+    void get().persist()
+  },
+  clearTray: () => set({ trayRoll: null }),
+  submitPhysicalRoll: (expression, typed, label) => {
+    const roll = physicalRollFromEntry(expression, typed)
+    roll.label = label
+    const message: ChatMessage = { id: crypto.randomUUID(), role: 'system', speakerName: 'Dice', content: roll.detail, createdAt: Date.now(), roll }
+    const chat = { ...currentChat(get()), messages: [...get().messages, message], diceHistory: [roll, ...(currentChat(get()).diceHistory ?? [])].slice(0, 40), updatedAt: Date.now() }
+    set({ ...withChat(get(), chat), trayRoll: roll })
+    void get().persist()
+  },
+  setChatAgents: (agents) => get().updateActiveChat({ agents: ensureChatAgents(agents) }),
+  setPartyControl: (partyControl) => get().updateActiveChat({ partyControl }),
+  setDmStrictness: (dmStrictness, dmSlider) => get().updateActiveChat({ dmStrictness, dmSlider: dmSlider ?? currentChat(get()).dmSlider }),
 }))
 
 export { createLorebook, createChatPreset }
@@ -1433,6 +1716,22 @@ async function seedLibraryFromCast(): Promise<void> {
       blob: new Blob([svg], { type: 'image/svg+xml' }),
       imageName: 'image.svg',
     })
+  }
+}
+
+async function persistBackgroundFile(asset: { id: string; name: string; url: string; place: string; tags: string[]; source: string; prompt?: string; negative?: string }): Promise<void> {
+  try {
+    await fetch('./api/userdata/backgrounds', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asset) })
+  } catch {
+    // IndexedDB still keeps the backgrounds library when the filesystem bridge is offline.
+  }
+}
+
+async function persistMapFile(worldId: string, url: string): Promise<void> {
+  try {
+    await fetch('./api/userdata/maps', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: worldId, url }) })
+  } catch {
+    // IndexedDB still keeps maps when the filesystem bridge is offline.
   }
 }
 

@@ -13,6 +13,8 @@ import { handleCompendiumPromptRequest } from './compendium-prompt.mjs'
 import { ensureArtDir, handleCompendiumArtRequest } from './compendium-art-fs.mjs'
 import { printErrorBlock } from './error-log.mjs'
 import { seedDemoLibrary } from './seed-library.mjs'
+import { handleSettingsRequest } from './settings-fs.mjs'
+import { handleUserDataRequest } from './userdata-fs.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const appRoot = path.resolve(here, '..')
@@ -94,6 +96,8 @@ const server = createServer(async (req, res) => {
     if (await handleCompendiumPromptRequest(req, res)) return
     if (await handleCompendiumArtRequest(req, res, appRoot)) return
     if (await handleProxyRequest(req, res)) return
+    if (await handleSettingsRequest(req, res, appRoot)) return
+    if (await handleUserDataRequest(req, res, appRoot)) return
     if (await handleLibraryRequest(req, res, appRoot)) return
     await serveStatic(req, res)
   } catch (error) {

@@ -13,9 +13,14 @@ coverage
 library/characters/*
 library/personas/*
 library/images/*
+library/backgrounds/*
+library/maps/*
+library/settings.json
 !library/characters/.gitkeep
 !library/personas/.gitkeep
 !library/images/.gitkeep
+!library/backgrounds/.gitkeep
+!library/maps/.gitkeep
 compendium-art/*
 !compendium-art/.gitkeep
 !compendium-art/README.md

@@ -5,6 +5,8 @@ import { activateLorebooks, formatLoreEntries } from './lorebookActivate'
 import type { Lorebook, LorebookBinding, LorebookSet } from '../types'
 import { assemblePresetPrompt } from './marinaraPreset'
 import { displayMessage } from './swipeImages'
+import { assembleDmBlock } from './dmPrompt'
+import { chatAgents } from './agentsRuntime'
 
 const GM_STYLES: Record<GmStyleId, string> = {
   cinematic: 'GM Style: Cinematic Storyteller. Paint vivid scenes, strong sensory detail, and dramatic turns.',
@@ -81,6 +83,10 @@ export function assemblePrompt(options: {
     statsBlocks.join('\n'),
     memory,
     options.searchContext ?? '',
+    chat?.chatSummary ? `Running summary:\n${chat.chatSummary}` : '',
+    chat?.sceneState ? `Scene state: ${chat.sceneState.location}; ${chat.sceneState.time}; weather ${chat.sceneState.weather}. Inventory: ${chat.sceneState.inventory || 'unchanged'}.` : '',
+    assembleDmBlock(chat, world),
+    chatAgents(chat).cyoa ? 'After the story beat, the studio will offer CYOA choices. Keep the reply playable.' : '',
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',
   ].filter(Boolean).join('\n\n')
 

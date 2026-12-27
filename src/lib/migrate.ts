@@ -12,6 +12,9 @@ import { sheetFromCharacter, sheetFromPersona } from './sheets'
 import { migrateCreatorNotesTitle } from './cardDisplay'
 import { reimportEmptyLorebooks } from './lorebooks'
 import { ensureIllustratorSettings } from './illustrator/defaults'
+import { ensureAppSettings, ensureChatAgents } from './appSettings'
+import { defaultSceneState } from './agentsRuntime'
+import { ensureCharacterFolders } from './chatFolders'
 
 export function defaultPersona(id = 'persona-wanderer', name = 'Wanderer'): Persona {
   return {
@@ -115,6 +118,19 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
         lorebookRuntime: chat.lorebookRuntime ?? {},
         illustrator: chat.illustrator ?? {},
         illustratorRuntime: chat.illustratorRuntime ?? { messagesSinceImage: 0 },
+        agents: ensureChatAgents(chat.agents),
+        quests: chat.quests ?? [],
+        relationships: chat.relationships ?? [],
+        sceneState: chat.sceneState ?? defaultSceneState(),
+        cyoaChoices: chat.cyoaChoices ?? [],
+        diceHistory: chat.diceHistory ?? [],
+        partyControl: chat.partyControl ?? 'all',
+        dmStrictness: chat.dmStrictness ?? 'slider',
+        dmSlider: chat.dmSlider ?? 60,
+        lastActiveLore: chat.lastActiveLore ?? [],
+        messagesSinceSummary: chat.messagesSinceSummary ?? 0,
+        folderId: chat.folderId ?? null,
+        parentChatId: chat.parentChatId ?? null,
       },
       characters,
       personas,
@@ -167,6 +183,10 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     },
     demoMode: saved.demoMode ?? true,
     illustrator: ensureIllustratorSettings(saved.illustrator),
+    appSettings: ensureAppSettings(saved.appSettings),
+    chatFolders: ensureCharacterFolders(saved.chatFolders ?? [], characters),
+    backgrounds: saved.backgrounds ?? [],
+    worldMaps: saved.worldMaps ?? {},
     sheetDockOpen: Boolean(saved.sheetDockOpen),
     sheetDockWidth: saved.sheetDockWidth ?? 520,
     sheetFullView: Boolean(saved.sheetFullView),
