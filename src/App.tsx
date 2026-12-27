@@ -28,6 +28,7 @@ import { castTagline, clampPlainLine, realCardTitle } from './lib/cardDisplay'
 import { ChatPresetsPanel } from './ui/ChatPresetsPanel'
 import { namePaintStyle, speakerColors, splitDialogue } from './lib/colors'
 import { displayMessage } from './lib/swipeImages'
+import { parseChatMessageContent } from './lib/messageImages'
 import { PresetVariablePickers } from './ui/PresetVariablePickers'
 import { resolveActivePreset } from './lib/chatPresets'
 import { IllustratorReviewModal } from './ui/IllustratorReviewModal'
@@ -292,11 +293,25 @@ function StyledMessage({ speakerId, content, player }: { speakerId?: string; con
   const personas = useAppStore((s) => s.personas)
   const owner = characters.find((item) => item.id === speakerId) ?? personas.find((item) => item.id === speakerId)
   const colors = speakerColors(owner)
+  const segments = parseChatMessageContent(content)
   return (
     <div className={`prose ${player ? 'player-line' : ''}`} style={{ color: colors.textColor || undefined, background: colors.messageBoxColor ? `color-mix(in srgb, ${colors.messageBoxColor} 28%, transparent)` : undefined }}>
-      {splitDialogue(content).map((part, index) => (
-        <span key={index} style={part.dialogue ? { color: colors.dialogueColor || undefined } : undefined}>{part.text}</span>
-      ))}
+      {segments.map((segment, segmentIndex) => {
+        if (segment.type === 'image') {
+          return (
+            <ZoomableImage
+              key={`img-${segmentIndex}`}
+              className="chat-inline-image"
+              src={segment.src}
+              alt={segment.alt || 'Chat image'}
+              title={segment.title || segment.alt || 'Chat image'}
+            />
+          )
+        }
+        return splitDialogue(segment.text).map((part, index) => (
+          <span key={`${segmentIndex}-${index}`} style={part.dialogue ? { color: colors.dialogueColor || undefined } : undefined}>{part.text}</span>
+        ))
+      })}
     </div>
   )
 }

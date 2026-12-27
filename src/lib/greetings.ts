@@ -1,5 +1,6 @@
-import type { Character, ChatMessage, ChatSwipe, Persona } from '../types'
-import { createSwipe } from './swipeImages'
+import type { Character, ChatMessage, ChatSession, ChatSwipe, Persona } from '../types'
+import { scanGreetingImages } from './greetingImages'
+import { createSwipe, migrateMessageSwipes } from './swipeImages'
 
 export function fillGreetingMacros(text: string, names: { user: string; char: string }): string {
   return text
@@ -54,4 +55,52 @@ export function seedCharacterGreeting(options: {
     activeSwipeIndex: index,
     greeting: true,
   }
+}
+
+export function greetingFingerprint(text: string): string {
+  let next = text
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, '{{IMG}}')
+    .replace(/<img\b[^>]*>/gi, '{{IMG}}')
+  const urls = new Set(scanGreetingImages(next).map((hit) => hit.url))
+  for (const match of next.matchAll(/(?:https?:\/\/[^\s"'<>]+|\/api\/library\/images\/[^\s"'<>]+|\.\/api\/library\/images\/[^\s"'<>]+|data:image\/[^\s"'<>]+)/gi)) {
+    urls.add(match[0].replace(/[),.;]+$/, ''))
+  }
+  for (const url of urls) next = next.split(url).join('{{IMG}}')
+  return next.replace(/\s+/g, ' ').trim()
+}
+
+export function refreshGreetingMessage(
+  message: ChatMessage,
+  character: Character | undefined,
+  persona: Persona | null,
+): ChatMessage {
+  if (!message.greeting || !character) return message
+  const names = { user: persona?.name || 'You', char: character.name }
+  const filled = characterGreetingList(character).map((item) => fillGreetingMacros(item, names))
+  if (!filled.length) return message
+  const migrated = migrateMessageSwipes(message)
+  const swipes = (migrated.swipes ?? []).map((swipe, index) => {
+    const byIndex = filled[index]
+    if (byIndex && greetingFingerprint(swipe.content) === greetingFingerprint(byIndex)) {
+      return swipe.content === byIndex ? swipe : { ...swipe, content: byIndex }
+    }
+    const match = filled.find((item) => greetingFingerprint(item) === greetingFingerprint(swipe.content))
+    if (match && swipe.content !== match) return { ...swipe, content: match }
+    return swipe
+  })
+  return migrateMessageSwipes({ ...migrated, swipes })
+}
+
+export function refreshChatGreetingMessages(
+  chat: ChatSession,
+  characters: Character[],
+  personas: Persona[],
+): ChatSession {
+  const persona = personas.find((item) => item.id === chat.personaId) ?? personas[0] ?? null
+  const messages = chat.messages.map((message) => {
+    const character = characters.find((item) => item.id === message.speakerId)
+      ?? characters.find((item) => chat.characterIds.includes(item.id))
+    return refreshGreetingMessage(message, character, persona)
+  })
+  return { ...chat, messages }
 }
