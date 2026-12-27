@@ -512,6 +512,8 @@ export function createSampleSnapshot(): AppSnapshot {
     demoMode: true,
     lorebooks: [],
     lorebookBindings: [],
+    lorebookSets: [],
+    editingLorebookId: null,
     chatPresets: [createDefaultVesperaPreset()],
     activeChatPresetId: 'vespera-default-preset',
     webSearch: { ...DEFAULT_WEB_SEARCH },

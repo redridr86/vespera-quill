@@ -16,6 +16,8 @@ import { helpFillField } from '../lib/helpFill'
 import { avatarPositionCss } from './Avatar'
 import { namePaintStyle } from '../lib/colors'
 import { GreetingStudio } from './GreetingStudio'
+import { CreatorNotesPanel } from './CreatorNotesPanel'
+import { realCardTitle } from '../lib/cardDisplay'
 
 type CardModel = Character | Persona
 
@@ -143,7 +145,7 @@ export function MarinaraCard() {
           <div>
             <b style={namePaintStyle(owner.colors?.nameColor)}>{owner.name}</b>
             <div className="small muted">{owner.creator || 'You'} · {owner.cardVersion || 'v1.0'}</div>
-            <div className="small" style={{ color: 'var(--violet-2)' }}>{owner.title || `${kindLabel} card`}</div>
+            <div className="small" style={{ color: 'var(--violet-2)' }}>{realCardTitle(owner) || `${kindLabel} card`}</div>
           </div>
         </div>
         <div className="toolbar" style={{ marginLeft: 'auto' }}>
@@ -337,12 +339,12 @@ export function MarinaraCard() {
           <Section id="prompts" title="Prompts & scripts" status={sectionStatus('prompts', owner)} tokens={tokenCount(owner.systemPrompt)}>
             <StoryField label="System prompt" hint="Author’s note and behavioral instructions." value={owner.systemPrompt} onChange={(systemPrompt) => patch({ systemPrompt })} card={owner} />
             <StoryField label="Post-history instructions" hint="Instructions applied after chat history." value={owner.postHistoryInstructions ?? ''} onChange={(postHistoryInstructions) => patch({ postHistoryInstructions })} card={owner} />
-            <StoryField label="Creator notes" hint="Private notes stored on the card." value={owner.creatorNotes ?? ''} onChange={(creatorNotes) => patch({ creatorNotes })} card={owner} />
           </Section>
           <Section id="details" title="Card details" status={sectionStatus('details', owner)} tokens={totalTokens}>
             <label className="field">Card version<input value={owner.cardVersion ?? 'v1.0'} onChange={(e) => patch({ cardVersion: e.target.value })} /></label>
             <p className="small muted">{kindLabel} card · {totalTokens} tokens across core fields.</p>
           </Section>
+          <CreatorNotesPanel notes={owner.creatorNotes ?? ''} onChange={(creatorNotes) => patch({ creatorNotes })} />
         </div>
       </div>
       {preview && (

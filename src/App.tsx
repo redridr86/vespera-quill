@@ -22,6 +22,9 @@ import { fetchPackUrl, searchWeb } from './lib/ai'
 import { ZoomableImage } from './ui/Lightbox'
 import { Avatar, avatarPositionCss } from './ui/Avatar'
 import { LorebooksPanel } from './ui/LorebooksPanel'
+import { LorebookEditor } from './ui/LorebookEditor'
+import { GreetingPicker } from './ui/GreetingPicker'
+import { castTagline, clampPlainLine, realCardTitle } from './lib/cardDisplay'
 import { ChatPresetsPanel } from './ui/ChatPresetsPanel'
 import { namePaintStyle, speakerColors, splitDialogue } from './lib/colors'
 import { displayMessage } from './lib/swipeImages'
@@ -429,7 +432,7 @@ function CastPanel() {
           <button className="avatar" style={{ border: 0, padding: 0 }} onClick={() => setSelectedSheetOwner(persona.id)} title="5e Sheet"><Avatar src={persona.portrait} name={persona.name} hue={persona.avatarHue} position={persona.avatarPosition} /></button>
           <div style={{ flex: 1 }}>
             <b style={namePaintStyle(persona.colors?.nameColor)}>{persona.name}</b>
-            <div className="small muted">{persona.title}</div>
+            <div className="small muted clamp-1">{clampPlainLine(castTagline(persona))}</div>
           </div>
           <button className="chip" onClick={() => openCardEditor('persona', persona.id)}>Edit</button>
         </div>
@@ -444,7 +447,7 @@ function CastPanel() {
           <button className="avatar" style={{ border: 0, padding: 0 }} onClick={(e) => { e.stopPropagation(); setSelectedSheetOwner(character.id) }} title="5e Sheet"><Avatar src={character.portrait} name={character.name} hue={character.avatarHue} position={character.avatarPosition} /></button>
           <div style={{ flex: 1 }}>
             <b style={namePaintStyle(character.colors?.nameColor)}>{character.name}</b>
-            <div className="small muted">{character.title}</div>
+            <div className="small muted clamp-1">{clampPlainLine(castTagline(character))}</div>
           </div>
           <button className="chip" onClick={(e) => { e.stopPropagation(); openCardEditor('character', character.id) }}>Edit</button>
           <input
@@ -550,7 +553,9 @@ function Stage() {
   const studioView = useAppStore((s) => s.studioView)
   const viewMode = useAppStore((s) => s.viewMode)
   const leftTab = useAppStore((s) => s.layout.leftTab)
+  const editingLorebookId = useAppStore((s) => s.editingLorebookId)
   if (studioView === 'library') return <LibraryView />
+  if (editingLorebookId) return <LorebookEditor bookId={editingLorebookId} />
   if (leftTab === 'presets') {
     return (
       <div className="preset-stage">
@@ -611,18 +616,29 @@ function SearchSources({ messageId }: { messageId: string }) {
 function SwipeControls({ messageId }: { messageId: string }) {
   const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
   const swipeMessage = useAppStore((s) => s.swipeMessage)
+  const setMessageSwipe = useAppStore((s) => s.setMessageSwipe)
   const createMessageSwipe = useAppStore((s) => s.createMessageSwipe)
   const copySwipeImage = useAppStore((s) => s.copySwipeImage)
+  const [picker, setPicker] = useState(false)
   if (!message || message.role === 'user' || message.role === 'system') return null
   const visible = displayMessage(message)
   const count = visible.swipes?.length ?? 1
   const index = visible.activeSwipeIndex ?? 0
+  const greetings = visible.swipes?.map((swipe) => swipe.content) ?? [visible.content]
   return (
     <div className="toolbar swipe-controls">
       <button className="chip" disabled={index <= 0} onClick={() => swipeMessage(messageId, -1)}>‹</button>
-      <span className="small muted">{index + 1}/{count}</span>
+      <button className="chip" onClick={() => setPicker(true)}>{index + 1} / {count}</button>
       <button className="chip" disabled={index >= count - 1} onClick={() => swipeMessage(messageId, 1)}>›</button>
       <button className="chip" onClick={() => void createMessageSwipe(messageId)}>+ Swipe</button>
+      {picker && (
+        <GreetingPicker
+          greetings={greetings}
+          activeIndex={index}
+          onPick={(next) => { setMessageSwipe(messageId, next); setPicker(false) }}
+          onClose={() => setPicker(false)}
+        />
+      )}
       {visible.imageUrl && count > 1 && (
         <select className="chip" defaultValue="" onChange={(e) => { if (e.target.value) copySwipeImage(messageId, Number(e.target.value)); e.target.value = '' }}>
           <option value="">Copy image to another swipe</option>
@@ -703,7 +719,7 @@ function VisualStage() {
       </div>
       <div className="dialogue-box">
         <div className="small" style={{ letterSpacing: '0.14em', ...namePaintStyle(speaker?.colors?.nameColor) }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
-        <div className="small muted">{speaker?.title}</div>
+        <div className="small muted clamp-1">{speaker ? clampPlainLine(realCardTitle(speaker) || castTagline(speaker)) : ''}</div>
         <StyledMessage speakerId={speaker?.id} content={last ? displayMessage(last).content : ''} />
         {last && <MessageImage message={last} />}
         {last && <SearchSources messageId={last.id} />}

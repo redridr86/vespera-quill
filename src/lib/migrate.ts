@@ -8,6 +8,8 @@ import { migrateChatMessages } from './swipeImages'
 import { createDefaultVesperaPreset } from './marinaraPreset'
 import { DEFAULT_WEB_SEARCH } from './chatSearch'
 import { sheetFromCharacter, sheetFromPersona } from './sheets'
+import { migrateCreatorNotesTitle } from './cardDisplay'
+import { reimportEmptyLorebooks } from './lorebooks'
 
 export function defaultPersona(id = 'persona-wanderer', name = 'Wanderer'): Persona {
   return {
@@ -19,13 +21,13 @@ export function defaultPersona(id = 'persona-wanderer', name = 'Wanderer'): Pers
 }
 
 function migrateCharacter(character: Character): Character {
-  return {
+  return migrateCreatorNotesTitle({
     ...character,
     alternateGreetings: character.alternateGreetings ?? [],
     loreIds: character.loreIds ?? [],
     outfits: character.outfits ?? [],
     gameStats: ensureGameStats(character.gameStats),
-  }
+  })
 }
 
 function migrateConnector(connector: ConnectorConfig): ConnectorConfig {
@@ -70,7 +72,7 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     loreIds: persona.loreIds ?? [],
     outfits: persona.outfits ?? [],
     tags: persona.tags ?? [],
-  }))
+  })).map((persona) => migrateCreatorNotesTitle(persona))
   const connectors = (saved.connectors?.length ? saved.connectors : defaultConnectors()).map(migrateConnector)
   if (!connectors.some((connector) => connector.kind === 'image' && connector.image)) {
     connectors.push(...defaultConnectors().filter((connector) => connector.kind === 'image').map(migrateConnector))
@@ -86,6 +88,10 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
         playMode: chat.playMode ?? 'roleplay',
         presetChoices: chat.presetChoices ?? {},
         webSearchEnabled: Boolean(chat.webSearchEnabled),
+        lorebookIds: chat.lorebookIds ?? [],
+        lorebookSetIds: chat.lorebookSetIds ?? [],
+        greetingIndex: chat.greetingIndex ?? 0,
+        lorebookRuntime: chat.lorebookRuntime ?? {},
       },
       characters,
       personas,
@@ -126,8 +132,10 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     selectedSheetOwnerId: saved.selectedSheetOwnerId ?? active.personaId,
     sceneTitle: active.sceneTitle,
     sceneBackdrop: active.portraitUrl || active.sceneBackdrop,
-    lorebooks: saved.lorebooks ?? [],
+    lorebooks: reimportEmptyLorebooks(saved.lorebooks ?? []),
     lorebookBindings: saved.lorebookBindings ?? [],
+    lorebookSets: saved.lorebookSets ?? [],
+    editingLorebookId: saved.editingLorebookId ?? null,
     chatPresets: saved.chatPresets?.length ? saved.chatPresets : [createDefaultVesperaPreset()],
     activeChatPresetId: saved.activeChatPresetId || (saved.chatPresets?.length ? saved.chatPresets[0].id : 'vespera-default-preset'),
     webSearch: {

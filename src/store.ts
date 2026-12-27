@@ -29,7 +29,8 @@ import { completeChat } from './lib/ai'
 import { demoReply } from './lib/demoAi'
 import { findDiceExpressions, rollAttack, rollDice } from './lib/dice'
 import { cardToCharacter, cardToPersona, loreToCards, type ParsedCard } from './lib/cards'
-import { bindLorebook, createLorebook } from './lib/lorebooks'
+import { bindLorebook, createLorebook, reimportEmptyLorebooks, reimportLorebook } from './lib/lorebooks'
+import { libraryRecordToCharacter, libraryRecordToPersona } from './lib/libraryCards'
 import { applyPresetToPowerUser, createChatPreset, parseChatPresetJson, resolveActivePreset } from './lib/chatPresets'
 import { detectSearchIntent, extractSearchQuery, parseSlashSearch, runChatSearch, searchContextBlock, DEFAULT_WEB_SEARCH } from './lib/chatSearch'
 import { addSwipe, attachImageToActiveSwipe, copyImageToSwipe, migrateChatMessages, setActiveSwipe } from './lib/swipeImages'
@@ -91,6 +92,7 @@ interface UiState {
   importQueue: ParsedCard[]
   toast: string | null
   editingCard: null | { kind: 'character' | 'persona'; id: string }
+  pendingNewChat: null | { characterIds: string[]; personaId?: string; title?: string }
   imageDraft: ImageDraft | null
   selectedConnectorId: string
   imageWidth: number
@@ -179,6 +181,10 @@ type Store = AppSnapshot &
     upsertLorebook: (book: Lorebook) => void
     deleteLorebook: (id: string) => void
     setLorebookBindings: (bindings: LorebookBinding[]) => void
+    setLorebookSets: (sets: AppSnapshot['lorebookSets']) => void
+    openLorebookEditor: (id: string | null) => void
+    reimportLorebookById: (id: string) => void
+    setMessageSwipe: (messageId: string, index: number) => void
     upsertChatPreset: (preset: ChatPreset) => void
     deleteChatPreset: (id: string) => void
     applyChatPreset: (id: string) => void
@@ -195,13 +201,13 @@ function snapshotOf(state: Store): AppSnapshot {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
-    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
+    lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
-    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
+    lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   }
 }
 
@@ -246,6 +252,7 @@ export const useAppStore = create<Store>((set, get) => ({
   importQueue: [],
   toast: null,
   editingCard: null,
+  pendingNewChat: null,
   imageDraft: null,
   selectedConnectorId: 'image-primary',
   imageWidth: 832,
@@ -256,10 +263,11 @@ export const useAppStore = create<Store>((set, get) => ({
   hydrate: async () => {
     const saved = await loadSnapshot()
     const migrated = migrateSnapshot(saved)
-    set({ ...migrated, hydrated: true })
+    set({ ...migrated, lorebooks: reimportEmptyLorebooks(migrated.lorebooks), hydrated: true })
     document.documentElement.dataset.theme = get().theme
     try {
       await seedLibraryFromCast()
+      await mergeLibraryIntoStore()
     } catch (error) {
       const { reportError } = await import('./lib/errorReport')
       reportError({
@@ -312,7 +320,7 @@ export const useAppStore = create<Store>((set, get) => ({
   },
   setDockWidth: (side, width) => {
     const layout = { ...get().layout }
-    if (side === 'left') layout.leftWidth = Math.min(420, Math.max(220, width))
+    if (side === 'left') layout.leftWidth = Math.min(760, Math.max(220, width))
     else layout.rightWidth = Math.min(440, Math.max(240, width))
     set({ layout })
   },
@@ -431,6 +439,14 @@ export const useAppStore = create<Store>((set, get) => ({
       const next = (message.activeSwipeIndex ?? 0) + direction
       return setActiveSwipe(message, next)
     })
+    set(withChat(get(), { ...chat, messages, updatedAt: Date.now() }))
+    void get().persist()
+  },
+  setMessageSwipe: (messageId, index) => {
+    const chat = currentChat(get())
+    const messages = migrateChatMessages(chat.messages).map((message) => (
+      message.id === messageId ? setActiveSwipe(message, index) : message
+    ))
     set(withChat(get(), { ...chat, messages, updatedAt: Date.now() }))
     void get().persist()
   },
@@ -599,9 +615,14 @@ export const useAppStore = create<Store>((set, get) => ({
           userText: content,
           lorebooks: get().lorebooks,
           lorebookBindings: get().lorebookBindings,
+          lorebookSets: get().lorebookSets,
           preset,
           searchContext,
         })
+        if (prompt.lorebookRuntime) {
+          const chat = { ...currentChat(get()), lorebookRuntime: prompt.lorebookRuntime }
+          set(withChat(get(), chat))
+        }
         const temperature = preset?.overrideGeneration ? preset.temperature : get().powerUser.temperature
         const topP = preset?.overrideGeneration ? preset.topP : get().powerUser.topP
         const maxTokens = preset?.overrideGeneration ? preset.maxTokens : get().powerUser.maxTokens
@@ -728,6 +749,7 @@ export const useAppStore = create<Store>((set, get) => ({
           userText: 'Write another version of the previous reply.',
           lorebooks: get().lorebooks,
           lorebookBindings: get().lorebookBindings,
+          lorebookSets: get().lorebookSets,
           preset,
         })
         reply = await completeChat({
@@ -884,6 +906,8 @@ export const useAppStore = create<Store>((set, get) => ({
       personaName: persona?.name ?? get().personaName,
       selectedSheetOwnerId: chat.personaId,
       modal: null,
+      editingLorebookId: null,
+      pendingNewChat: null,
       toast: `Created ${chat.title}.`,
       characters: get().characters.map((character) => ({ ...character, inScene: chat.characterIds.includes(character.id) })),
     })
@@ -1130,6 +1154,24 @@ export const useAppStore = create<Store>((set, get) => ({
     set({ lorebookBindings })
     void get().persist()
   },
+  setLorebookSets: (lorebookSets) => {
+    set({ lorebookSets })
+    void get().persist()
+  },
+  openLorebookEditor: (editingLorebookId) => {
+    set({ editingLorebookId, layout: { ...get().layout, leftTab: 'lorebooks' }, studioView: 'play' })
+    void get().persist()
+  },
+  reimportLorebookById: (id) => {
+    const book = get().lorebooks.find((item) => item.id === id)
+    if (!book) return
+    const next = reimportLorebook(book)
+    set({
+      lorebooks: get().lorebooks.map((item) => item.id === id ? next : item),
+      toast: next.entries.length ? `Re-imported ${next.entries.length} entries into ${next.name}.` : `Could not recover entries for ${next.name}.`,
+    })
+    void get().persist()
+  },
   upsertChatPreset: (preset) => {
     const exists = get().chatPresets.some((item) => item.id === preset.id)
     set({ chatPresets: exists ? get().chatPresets.map((item) => item.id === preset.id ? preset : item) : [preset, ...get().chatPresets] })
@@ -1198,6 +1240,23 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob | undefined> {
   if (!dataUrl.startsWith('data:')) return undefined
   const res = await fetch(dataUrl)
   return res.blob()
+}
+
+async function mergeLibraryIntoStore(): Promise<void> {
+  const characters = await listLibrary('characters')
+  const personas = await listLibrary('personas')
+  const state = useAppStore.getState()
+  const nextCharacters = [...state.characters]
+  for (const item of characters) {
+    if (nextCharacters.some((character) => character.id === item.id)) continue
+    nextCharacters.unshift(libraryRecordToCharacter(item))
+  }
+  const nextPersonas = [...state.personas]
+  for (const item of personas) {
+    if (nextPersonas.some((persona) => persona.id === item.id)) continue
+    nextPersonas.unshift(libraryRecordToPersona(item))
+  }
+  useAppStore.setState({ characters: nextCharacters, personas: nextPersonas })
 }
 
 async function seedLibraryFromCast(): Promise<void> {

@@ -141,7 +141,7 @@ describe('v0.0.5 marinara presets', () => {
     expect(roundtrip.sections?.[0].content).toBe('You are {{role}}!')
     expect(exportChatPresetJson(roundtrip).type).toBe('marinara_preset')
     expect(createDefaultVesperaPreset().choiceBlocks?.length).toBeGreaterThan(3)
-    expect(APP_VERSION).toBe('0.0.6')
+    expect(APP_VERSION).toBe('0.0.7')
   })
 })
 

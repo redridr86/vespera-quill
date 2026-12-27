@@ -427,6 +427,7 @@ export interface ChatMessage {
   activeSwipeIndex?: number
   searchSources?: ChatSearchHit[]
   searchQuery?: string
+  greeting?: boolean
 }
 
 export interface ChatSession {
@@ -447,9 +448,37 @@ export interface ChatSession {
   playMode?: ChatPlayMode
   presetChoices?: Record<string, string>
   webSearchEnabled?: boolean
+  lorebookIds?: string[]
+  lorebookSetIds?: string[]
+  greetingIndex?: number
+  lorebookRuntime?: Record<string, LorebookEntryRuntime>
   createdAt: number
   updatedAt: number
 }
+
+export interface LorebookEntryRuntime {
+  stickyCount: number
+  cooldownRemaining: number
+  delayRemaining: number
+  activations: number
+}
+
+export interface LorebookFolder {
+  id: string
+  name: string
+  enabled: boolean
+  parentFolderId: string | null
+  order: number
+}
+
+export interface LorebookSet {
+  id: string
+  name: string
+  lorebookIds: string[]
+}
+
+export type LorebookFilterMode = 'any' | 'include' | 'exclude'
+export type LorebookPosition = 'before_char' | 'after_char' | 'at_depth' | 'outlet'
 
 export interface LorebookEntry {
   id: string
@@ -474,6 +503,20 @@ export interface LorebookEntry {
   caseSensitive: boolean | null
   matchWholeWords: boolean | null
   group: string
+  groupWeight?: number
+  sticky?: number | null
+  cooldown?: number | null
+  delay?: number | null
+  ephemeral?: number | null
+  folderId?: string | null
+  locked?: boolean
+  useRegex?: boolean
+  outletName?: string
+  characterFilterMode?: LorebookFilterMode
+  characterFilterIds?: string[]
+  characterTagFilterMode?: LorebookFilterMode
+  characterTagFilters?: string[]
+  tags?: string[]
   raw?: Record<string, unknown>
 }
 
@@ -488,6 +531,15 @@ export interface Lorebook {
   entries: LorebookEntry[]
   sourceFormat: 'marinara' | 'sillytavern' | 'ccv2' | 'ccv3' | 'vespera'
   raw?: Record<string, unknown>
+  category?: 'world' | 'character' | 'npc' | 'spellbook' | 'uncategorized'
+  entryLimit?: number
+  maxRecursionDepth?: number
+  isGlobal?: boolean
+  characterIds?: string[]
+  personaIds?: string[]
+  chatIds?: string[]
+  folders?: LorebookFolder[]
+  tags?: string[]
 }
 
 export interface LorebookBinding {
@@ -722,6 +774,8 @@ export interface AppSnapshot {
   cards: StoryCard[]
   lorebooks: Lorebook[]
   lorebookBindings: LorebookBinding[]
+  lorebookSets: LorebookSet[]
+  editingLorebookId?: string | null
   chatPresets: ChatPreset[]
   activeChatPresetId: string
   messages: ChatMessage[]
@@ -770,4 +824,7 @@ export interface CreateChatInput {
   chatPresetId?: string
   presetChoices?: Record<string, string>
   webSearchEnabled?: boolean
+  greetingIndex?: number
+  lorebookIds?: string[]
+  lorebookSetIds?: string[]
 }
