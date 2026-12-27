@@ -56,7 +56,18 @@ export function MarinaraCard() {
     })).filter((group) => group.items.length)
   }, [query])
 
-  if (!editingCard || !owner) return <p>Select a character or persona to edit.</p>
+  if (!editingCard || !owner) {
+    return (
+      <div className="marinara-shell">
+        <header className="marinara-top">
+          <button className="ghost" onClick={() => { useAppStore.setState({ editingCard: null }); setModal(null) }}>← Back</button>
+        </header>
+        <div className="marinara-pane">
+          <p>Select a character or persona to edit.</p>
+        </div>
+      </div>
+    )
+  }
   const card = owner
   const editing = editingCard
 
