@@ -8,6 +8,8 @@ import { handleLibraryRequest } from './scripts/library-fs.mjs'
 import { handleProxyRequest } from './scripts/proxy.mjs'
 import { handleLogErrorRequest } from './scripts/log-error.mjs'
 import { handleWebSearchRequest } from './scripts/web-search.mjs'
+import { handleChatSearchRequest } from './scripts/chat-search.mjs'
+import { handleFetchImageRequest } from './scripts/fetch-image.mjs'
 import { handleCompendiumPromptRequest } from './scripts/compendium-prompt.mjs'
 import { handleCompendiumArtRequest } from './scripts/compendium-art-fs.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
@@ -26,6 +28,14 @@ function libraryBridgePlugin(): Plugin {
       }
       if (url.startsWith('/api/web-search')) {
         void handleWebSearchRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/chat-search')) {
+        void handleChatSearchRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/library/fetch-image')) {
+        void handleFetchImageRequest(req, res, root)
         return
       }
       if (url.startsWith('/api/compendium/incoming-prompt')) {

@@ -1,4 +1,7 @@
 export type ViewMode = 'novel' | 'visual' | 'messenger'
+export type ChatPlayMode = 'roleplay' | 'conversation' | 'game'
+export type WrapFormat = 'xml' | 'markdown' | 'none'
+export type WebSearchProvider = 'auto' | 'duckduckgo' | 'wikipedia' | 'tavily' | 'brave' | 'searxng'
 export type StudioView = 'play' | 'library'
 export type LibraryTab = 'characters' | 'personas' | 'images'
 export type LeftDockTab = 'cast' | 'bible' | 'packs' | 'chats' | 'lorebooks' | 'presets'
@@ -331,6 +334,13 @@ export interface CompendiumSearchSettings {
   lilUseTextConnector: boolean
 }
 
+export interface WebSearchSettings {
+  provider: WebSearchProvider
+  tavilyKey: string
+  braveKey: string
+  searxngUrl: string
+}
+
 export interface SecretFact {
   id: string
   text: string
@@ -383,6 +393,23 @@ export interface DiceRoll {
   damageType?: string
 }
 
+export interface ChatSwipe {
+  id: string
+  content: string
+  createdAt: number
+  imageUrl?: string
+  imageId?: string
+  imagePrompt?: string
+}
+
+export interface ChatSearchHit {
+  title: string
+  snippet: string
+  url: string
+  source: string
+  domain?: string
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant' | 'system' | 'gm'
@@ -396,6 +423,10 @@ export interface ChatMessage {
   imageUrl?: string
   imageId?: string
   imagePrompt?: string
+  swipes?: ChatSwipe[]
+  activeSwipeIndex?: number
+  searchSources?: ChatSearchHit[]
+  searchQuery?: string
 }
 
 export interface ChatSession {
@@ -413,6 +444,9 @@ export interface ChatSession {
   sceneBackdrop: string
   portraitUrl?: string
   chatPresetId?: string
+  playMode?: ChatPlayMode
+  presetChoices?: Record<string, string>
+  webSearchEnabled?: boolean
   createdAt: number
   updatedAt: number
 }
@@ -466,6 +500,58 @@ export interface LorebookBinding {
   enabled: boolean
 }
 
+export interface PresetSection {
+  id: string
+  presetId: string
+  identifier: string
+  name: string
+  content: string
+  role: string
+  enabled: boolean
+  isMarker: boolean
+  groupId: string | null
+  markerConfig: unknown
+  injectionPosition: string
+  injectionDepth: number
+  injectionOrder: number
+  wrapInXml: boolean
+  xmlTagName: string
+  forbidOverrides: boolean
+  skipWrap: boolean
+  extra?: Record<string, unknown>
+}
+
+export interface PresetGroup {
+  id: string
+  presetId: string
+  name: string
+  parentGroupId: string | null
+  order: number
+  enabled: boolean
+  extra?: Record<string, unknown>
+}
+
+export interface PresetChoiceOption {
+  id: string
+  label: string
+  value: string
+}
+
+export interface PresetChoiceBlock {
+  id: string
+  presetId: string
+  variableName: string
+  question: string
+  options: PresetChoiceOption[]
+  multiSelect: boolean
+  separator: string
+  randomPick: boolean
+  displayMode: string
+  optionSort: string
+  sortOrder: number
+  extra?: Record<string, unknown>
+}
+
 export interface ChatPreset {
   id: string
   name: string
@@ -482,6 +568,24 @@ export interface ChatPreset {
   dropdowns: Record<string, string>
   prompts: Array<{ id: string; name: string; enabled: boolean; role: string; content: string }>
   raw: Record<string, unknown>
+  author?: string
+  description?: string
+  imagePath?: string | null
+  conversationPrompt?: string
+  gamePrompt?: string
+  gameStorySettings?: string
+  wrapFormat?: WrapFormat
+  scopedRegexMode?: string
+  defaultChoices?: Record<string, string>
+  isDefault?: boolean
+  sections?: PresetSection[]
+  groups?: PresetGroup[]
+  choiceBlocks?: PresetChoiceBlock[]
+  sectionOrder?: string[]
+  groupOrder?: string[]
+  variableGroups?: unknown
+  variableValues?: Record<string, string>
+  overrideGeneration?: boolean
 }
 
 export interface AiDials {
@@ -629,6 +733,7 @@ export interface AppSnapshot {
   compendiumDockOpen: boolean
   compendiumDockWidth: number
   compendiumSearch: CompendiumSearchSettings
+  webSearch: WebSearchSettings
   viewMode: ViewMode
   theme: ThemeId
   layout: LayoutState
@@ -651,6 +756,7 @@ export interface AppSnapshot {
   sheetDockWidth: number
   sheetFullView: boolean
   sheetOwnerId: string
+  chatSettingsOpen?: boolean
 }
 
 export interface CreateChatInput {
@@ -660,4 +766,8 @@ export interface CreateChatInput {
   personaId: string
   characterIds: string[]
   ruleset: RulesetId
+  playMode?: ChatPlayMode
+  chatPresetId?: string
+  presetChoices?: Record<string, string>
+  webSearchEnabled?: boolean
 }

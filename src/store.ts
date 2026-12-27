@@ -3,8 +3,10 @@ import type {
   AppSnapshot,
   Character,
   ChatMessage,
+  ChatPlayMode,
   ChatPreset,
   ChatSession,
+  WebSearchSettings,
   ConnectorConfig,
   CreateChatInput,
   FiveESheet,
@@ -28,7 +30,10 @@ import { demoReply } from './lib/demoAi'
 import { findDiceExpressions, rollAttack, rollDice } from './lib/dice'
 import { cardToCharacter, cardToPersona, loreToCards, type ParsedCard } from './lib/cards'
 import { bindLorebook, createLorebook } from './lib/lorebooks'
-import { applyPresetToPowerUser, createChatPreset, parseChatPresetJson } from './lib/chatPresets'
+import { applyPresetToPowerUser, createChatPreset, parseChatPresetJson, resolveActivePreset } from './lib/chatPresets'
+import { detectSearchIntent, extractSearchQuery, parseSlashSearch, runChatSearch, searchContextBlock, DEFAULT_WEB_SEARCH } from './lib/chatSearch'
+import { addSwipe, attachImageToActiveSwipe, copyImageToSwipe, migrateChatMessages, setActiveSwipe } from './lib/swipeImages'
+import { resolvePresetChoices } from './lib/marinaraPreset'
 import { connectorCanLeaveDemo, liveTextError, shouldUseDemoResponder } from './lib/demoMode'
 import { extractKeywords } from './lib/memory'
 import { listLibrary, saveLibraryItem } from './lib/libraryApi'
@@ -69,6 +74,7 @@ export type ModalId =
   | 'new-chat'
   | 'card'
   | 'image'
+  | 'chat-settings'
 
 interface ImageDraft {
   source: 'composer' | 'message' | 'backdrop' | 'portrait' | 'test'
@@ -161,6 +167,14 @@ type Store = AppSnapshot &
     setImageSize: (width: number, height: number) => void
     setCompendiumFullView: (open: boolean) => void
     setCompendiumSearch: (patch: Partial<AppSnapshot['compendiumSearch']>) => void
+    setWebSearch: (patch: Partial<WebSearchSettings>) => void
+    setChatPlayMode: (mode: ChatPlayMode) => void
+    setChatPresetChoices: (choices: Record<string, string>) => void
+    setChatWebSearch: (enabled: boolean) => void
+    swipeMessage: (messageId: string, direction: -1 | 1) => void
+    createMessageSwipe: (messageId: string) => Promise<void>
+    copySwipeImage: (messageId: string, toIndex: number) => void
+    runManualSearch: (query?: string) => Promise<void>
     setDemoMode: (demoMode: boolean) => void
     upsertLorebook: (book: Lorebook) => void
     deleteLorebook: (id: string) => void
@@ -181,13 +195,13 @@ function snapshotOf(state: Store): AppSnapshot {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
-    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId,
+    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
     autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
-    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId,
+    lorebooks, lorebookBindings, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   }
 }
 
@@ -263,7 +277,10 @@ export const useAppStore = create<Store>((set, get) => ({
   activeChat: () => currentChat(get()),
 
   setStudioView: (studioView) => {
-    set({ studioView })
+    const layout = studioView === 'library' && get().layout.leftTab === 'presets'
+      ? { ...get().layout, leftTab: 'chats' as const }
+      : get().layout
+    set({ studioView, layout })
     void get().persist()
   },
   setLibraryTab: (libraryTab) => {
@@ -299,7 +316,7 @@ export const useAppStore = create<Store>((set, get) => ({
     else layout.rightWidth = Math.min(440, Math.max(240, width))
     set({ layout })
   },
-  setLeftTab: (leftTab) => set({ layout: { ...get().layout, leftTab } }),
+  setLeftTab: (leftTab) => set({ layout: { ...get().layout, leftTab }, studioView: leftTab === 'presets' ? 'play' : get().studioView }),
   setRightTab: (rightTab) => set({ layout: { ...get().layout, rightTab } }),
   cueSpeaker: (id) => set({ activeSpeakerId: id, autoDirector: id ? false : get().autoDirector, selectedSheetOwnerId: id ?? get().selectedSheetOwnerId }),
   setAutoDirector: (autoDirector) => set({ autoDirector, activeSpeakerId: autoDirector ? get().activeSpeakerId : get().activeSpeakerId }),
@@ -386,6 +403,43 @@ export const useAppStore = create<Store>((set, get) => ({
   },
   setCompendiumSearch: (patch) => {
     set({ compendiumSearch: { ...get().compendiumSearch, ...patch } })
+    void get().persist()
+  },
+  setWebSearch: (patch) => {
+    set({ webSearch: { ...DEFAULT_WEB_SEARCH, ...get().webSearch, ...patch } })
+    void get().persist()
+  },
+  setChatPlayMode: (playMode) => {
+    const chat = { ...currentChat(get()), playMode, updatedAt: Date.now() }
+    set(withChat(get(), chat))
+    void get().persist()
+  },
+  setChatPresetChoices: (presetChoices) => {
+    const chat = { ...currentChat(get()), presetChoices, updatedAt: Date.now() }
+    set(withChat(get(), chat))
+    void get().persist()
+  },
+  setChatWebSearch: (webSearchEnabled) => {
+    const chat = { ...currentChat(get()), webSearchEnabled, updatedAt: Date.now() }
+    set(withChat(get(), chat))
+    void get().persist()
+  },
+  swipeMessage: (messageId, direction) => {
+    const chat = currentChat(get())
+    const messages = migrateChatMessages(chat.messages).map((message) => {
+      if (message.id !== messageId) return message
+      const next = (message.activeSwipeIndex ?? 0) + direction
+      return setActiveSwipe(message, next)
+    })
+    set(withChat(get(), { ...chat, messages, updatedAt: Date.now() }))
+    void get().persist()
+  },
+  copySwipeImage: (messageId, toIndex) => {
+    const chat = currentChat(get())
+    const messages = migrateChatMessages(chat.messages).map((message) => (
+      message.id === messageId ? copyImageToSwipe(message, message.activeSwipeIndex ?? 0, toIndex) : message
+    ))
+    set(withChat(get(), { ...chat, messages, updatedAt: Date.now() }))
     void get().persist()
   },
 
@@ -489,11 +543,36 @@ export const useAppStore = create<Store>((set, get) => ({
     const world = get().worlds.find((w) => w.id === get().activeWorldId)!
     const primary = get().connectors.find((c) => c.id === 'text-primary')
     const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
+    const chatNow = currentChat(get())
+    const preset = resolveActivePreset({
+      presets: get().chatPresets,
+      activeChatPresetId: get().activeChatPresetId,
+      chat: chatNow,
+      world,
+    })
+    const slashQuery = parseSlashSearch(content)
+    let searchHits: ChatMessage['searchSources']
+    let searchQuery = ''
+    let searchContext = ''
+    const shouldSearch = slashQuery != null || (Boolean(chatNow.webSearchEnabled) && detectSearchIntent(content))
+    if (shouldSearch) {
+      searchQuery = slashQuery || extractSearchQuery(content)
+      if (searchQuery) {
+        try {
+          const result = await runChatSearch(searchQuery, get().webSearch ?? DEFAULT_WEB_SEARCH)
+          searchHits = result.hits
+          searchContext = searchContextBlock(searchQuery, result.hits)
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Web search failed'
+          void import('./lib/errorReport').then(({ reportError }) => reportError({ source: 'chat-search', message }))
+        }
+      }
+    }
     let reply = ''
     try {
       if (shouldUseDemoResponder({ demoMode: get().demoMode, connector: primary })) {
         reply = demoReply({
-          userText: content,
+          userText: searchContext ? `${content}\n\n${searchContext}` : content,
           speaker,
           world,
           mode: get().viewMode,
@@ -501,6 +580,7 @@ export const useAppStore = create<Store>((set, get) => ({
           lastRoll: rolls[0],
           ooc: get().combat.oocWhisper,
         })
+        if (searchHits?.length) reply = `${reply}\n\nI checked ${searchHits.length} live source${searchHits.length === 1 ? '' : 's'} for “${searchQuery}”.`
       } else {
         const blocked = liveTextError(primary)
         if (blocked) throw new Error(blocked)
@@ -519,14 +599,19 @@ export const useAppStore = create<Store>((set, get) => ({
           userText: content,
           lorebooks: get().lorebooks,
           lorebookBindings: get().lorebookBindings,
+          preset,
+          searchContext,
         })
+        const temperature = preset?.overrideGeneration ? preset.temperature : get().powerUser.temperature
+        const topP = preset?.overrideGeneration ? preset.topP : get().powerUser.topP
+        const maxTokens = preset?.overrideGeneration ? preset.maxTokens : get().powerUser.maxTokens
         reply = await completeChat({
           connector: primary!,
           system: prompt.system,
           messages: prompt.messages,
-          temperature: get().powerUser.temperature,
-          topP: get().powerUser.topP,
-          maxTokens: get().powerUser.maxTokens,
+          temperature,
+          topP,
+          maxTokens,
         })
       }
     } catch (error) {
@@ -558,6 +643,10 @@ export const useAppStore = create<Store>((set, get) => ({
       content: reply,
       createdAt: Date.now(),
       ooc: get().combat.oocWhisper,
+      searchSources: searchHits,
+      searchQuery,
+      swipes: [{ id: crypto.randomUUID(), content: reply, createdAt: Date.now() }],
+      activeSwipeIndex: 0,
     }
 
     const newCards = [...get().cards]
@@ -587,6 +676,78 @@ export const useAppStore = create<Store>((set, get) => ({
 
   continueStory: async () => {
     await get().sendMessage('Continue the scene.', { silent: true })
+  },
+
+  runManualSearch: async (query) => {
+    const text = (query ?? get().composer).trim()
+    if (!text) {
+      set({ toast: 'Type a search query first.' })
+      return
+    }
+    await get().sendMessage(text.startsWith('/search') ? text : `/search ${text}`)
+  },
+
+  createMessageSwipe: async (messageId) => {
+    const state = get()
+    if (state.busy) return
+    const chat = currentChat(state)
+    const target = migrateChatMessages(chat.messages).find((message) => message.id === messageId)
+    if (!target) return
+    set({ busy: true })
+    const speaker = nextSpeaker(get())
+    const world = get().worlds.find((w) => w.id === get().activeWorldId)!
+    const primary = get().connectors.find((c) => c.id === 'text-primary')
+    const persona = get().personas.find((item) => item.id === get().activePersonaId) ?? null
+    const preset = resolveActivePreset({ presets: get().chatPresets, activeChatPresetId: get().activeChatPresetId, chat, world })
+    let reply = ''
+    try {
+      if (shouldUseDemoResponder({ demoMode: get().demoMode, connector: primary })) {
+        reply = demoReply({
+          userText: 'Offer another take on the last beat.',
+          speaker,
+          world,
+          mode: get().viewMode,
+          combat: get().combat,
+          ooc: get().combat.oocWhisper,
+        })
+      } else {
+        const blocked = liveTextError(primary)
+        if (blocked) throw new Error(blocked)
+        const prompt = assemblePrompt({
+          world,
+          speaker,
+          cast: get().characters,
+          cards: get().cards,
+          messages: get().messages.filter((message) => message.id !== messageId),
+          dials: get().dials,
+          powerUser: get().powerUser,
+          combat: get().combat,
+          personaName: get().personaName,
+          persona,
+          chat,
+          userText: 'Write another version of the previous reply.',
+          lorebooks: get().lorebooks,
+          lorebookBindings: get().lorebookBindings,
+          preset,
+        })
+        reply = await completeChat({
+          connector: primary!,
+          system: prompt.system,
+          messages: prompt.messages,
+          temperature: get().powerUser.temperature,
+          topP: get().powerUser.topP,
+          maxTokens: get().powerUser.maxTokens,
+        })
+      }
+      const messages = migrateChatMessages(currentChat(get()).messages).map((message) => (
+        message.id === messageId ? addSwipe(message, reply) : message
+      ))
+      set({ ...withChat(get(), { ...currentChat(get()), messages, updatedAt: Date.now() }), busy: false })
+      void get().persist()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not create a new swipe'
+      set({ busy: false, toast: message })
+    }
   },
 
   applyImportedCards: (cards) => {
@@ -699,7 +860,17 @@ export const useAppStore = create<Store>((set, get) => ({
   },
 
   createChat: (input) => {
-    const chat = createChatSession({ input, characters: get().characters, personas: get().personas })
+    const preset = get().chatPresets.find((item) => item.id === (input.chatPresetId || get().activeChatPresetId)) ?? get().chatPresets[0]
+    const chat = createChatSession({
+      input: {
+        ...input,
+        chatPresetId: input.chatPresetId || preset?.id,
+        presetChoices: input.presetChoices ?? (preset ? resolvePresetChoices(preset, preset.defaultChoices) : {}),
+        playMode: input.playMode ?? 'roleplay',
+      },
+      characters: get().characters,
+      personas: get().personas,
+    })
     const persona = get().personas.find((item) => item.id === chat.personaId)
     set({
       chats: [chat, ...get().chats],
@@ -904,16 +1075,27 @@ export const useAppStore = create<Store>((set, get) => ({
         get().setSceneImage('backdrop', result.dataUrl || saved.url)
       } else if (draft.source === 'portrait') {
         get().setSceneImage('portrait', result.dataUrl || saved.url)
+      } else if (draft.source === 'message' && draft.messageId) {
+        const imageUrl = result.dataUrl || saved.url
+        const messages = migrateChatMessages(get().messages).map((message) => (
+          message.id === draft.messageId
+            ? attachImageToActiveSwipe(message, { imageUrl, imageId: saved.id, imagePrompt: draft.prompt })
+            : message
+        ))
+        set(withChat(get(), { ...currentChat(get()), messages, updatedAt: Date.now() }))
       } else {
+        const imageUrl = result.dataUrl || saved.url
         const message: ChatMessage = {
           id: crypto.randomUUID(),
           role: 'assistant',
           speakerName: 'Illustration',
-          content: draft.source === 'message' ? 'Illustrated message.' : 'Generated scene.',
+          content: 'Generated scene.',
           createdAt: Date.now(),
-          imageUrl: result.dataUrl || saved.url,
+          imageUrl,
           imageId: saved.id,
           imagePrompt: draft.prompt,
+          swipes: [{ id: crypto.randomUUID(), content: 'Generated scene.', createdAt: Date.now(), imageUrl, imageId: saved.id, imagePrompt: draft.prompt }],
+          activeSwipeIndex: 0,
         }
         const nextChat = { ...currentChat(get()), messages: [...get().messages, message], updatedAt: Date.now() }
         set(withChat(get(), nextChat))

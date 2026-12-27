@@ -1,8 +1,10 @@
-import type { AiDials, Character, ChatMessage, ChatSession, CombatState, GmStyleId, Persona, PowerUserSettings, StoryCard, World } from '../types'
+import type { AiDials, Character, ChatMessage, ChatPreset, ChatSession, CombatState, GmStyleId, Persona, PowerUserSettings, StoryCard, World } from '../types'
 import { buildWhoKnowsWhatBlock } from './memory'
 import { gameStatsPromptBlock } from './gameStats'
 import { lorebookPromptBlock, stackLorebooks } from './lorebooks'
 import type { Lorebook, LorebookBinding } from '../types'
+import { assemblePresetPrompt } from './marinaraPreset'
+import { displayMessage } from './swipeImages'
 
 const GM_STYLES: Record<GmStyleId, string> = {
   cinematic: 'GM Style: Cinematic Storyteller. Paint vivid scenes, strong sensory detail, and dramatic turns.',
@@ -26,8 +28,18 @@ export function assemblePrompt(options: {
   userText: string
   lorebooks?: Lorebook[]
   lorebookBindings?: LorebookBinding[]
+  preset?: ChatPreset | null
+  searchContext?: string
 }): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[] } {
   const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, persona, chat, userText } = options
+  const presetBlock = options.preset
+    ? assemblePresetPrompt({
+      preset: options.preset,
+      playMode: chat?.playMode ?? 'roleplay',
+      choices: chat?.presetChoices,
+      storySettings: chat?.premise,
+    })
+    : ''
   const stacked = lorebookPromptBlock(stackLorebooks({
     lorebooks: options.lorebooks ?? [],
     bindings: options.lorebookBindings ?? [],
@@ -46,7 +58,7 @@ export function assemblePrompt(options: {
   ].filter(Boolean)
 
   const system = [
-    powerUser.systemOverride.trim() || 'You are the Vespera Quill story engine. Stay in the active scene and never invent dice totals.',
+    presetBlock || powerUser.systemOverride.trim() || 'You are the Vespera Quill story engine. Stay in the active scene and never invent dice totals.',
     GM_STYLES[world.gmStyle],
     `World: ${world.name}. Ruleset: ${chat?.ruleset ?? world.ruleset}. Content boundary: ${dials.contentBoundary}.`,
     `Pacing ${dials.pacing}/100, prose richness ${dials.prose}/100, GM strictness ${dials.gmStrictness}/100, drama ${dials.drama}/100.`,
@@ -57,13 +69,17 @@ export function assemblePrompt(options: {
     statsBlocks.join('\n'),
     memory,
     stacked,
+    options.searchContext ?? '',
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',
-  ].join('\n\n')
+  ].filter(Boolean).join('\n\n')
 
-  const history = messages.slice(-Math.max(4, Math.floor(powerUser.contextBudget / 400))).map((message) => ({
-    role: (message.role === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
-    content: `${message.speakerName}: ${message.content}`,
-  }))
+  const history = messages.slice(-Math.max(4, Math.floor(powerUser.contextBudget / 400))).map((message) => {
+    const visible = displayMessage(message)
+    return {
+      role: (visible.role === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `${visible.speakerName}: ${visible.content}`,
+    }
+  })
 
   return {
     system,

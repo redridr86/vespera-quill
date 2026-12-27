@@ -7,6 +7,8 @@ import { ensureLibraryDirs, handleLibraryRequest } from './library-fs.mjs'
 import { handleProxyRequest } from './proxy.mjs'
 import { handleLogErrorRequest } from './log-error.mjs'
 import { handleWebSearchRequest } from './web-search.mjs'
+import { handleChatSearchRequest } from './chat-search.mjs'
+import { handleFetchImageRequest } from './fetch-image.mjs'
 import { handleCompendiumPromptRequest } from './compendium-prompt.mjs'
 import { ensureArtDir, handleCompendiumArtRequest } from './compendium-art-fs.mjs'
 import { printErrorBlock } from './error-log.mjs'
@@ -30,6 +32,8 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 }
@@ -85,6 +89,8 @@ const server = createServer(async (req, res) => {
   try {
     if (await handleLogErrorRequest(req, res)) return
     if (await handleWebSearchRequest(req, res)) return
+    if (await handleChatSearchRequest(req, res)) return
+    if (await handleFetchImageRequest(req, res, appRoot)) return
     if (await handleCompendiumPromptRequest(req, res)) return
     if (await handleCompendiumArtRequest(req, res, appRoot)) return
     if (await handleProxyRequest(req, res)) return

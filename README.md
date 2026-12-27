@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.0.4**
+**v0.0.5**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -60,6 +60,15 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.0.5 features
+
+- In-app AI web search with a free DuckDuckGo + Wikipedia backend, optional Tavily / Brave / SearXNG providers, per-chat toggle, Search button, `/search`, and collapsible Sources pills.
+- Character-card greeting image and GIF scan, preview, and Download to Library with local URL rewrite so remote links cannot rot.
+- Per-swipe chat image binding, swipe navigation, and Copy image to another swipe.
+- Dense Library thumbnail galleries for Images, Characters, and Personas.
+- Marinara-style Greetings & dialogue editor, alternate-greeting import/export, and AI helper popovers.
+- Chat Prompt Presets rebuilt around `marinara_preset` v1 sections, groups, variables, wrap formats, and Roleplay / Conversation / Game modes.
 
 ## v0.0.4 features
 

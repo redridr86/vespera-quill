@@ -78,6 +78,10 @@ export function createChatSession(options: {
     trackerByOwner,
     sceneTitle: options.input.title.trim() || defaultTitle(options.input.mode),
     sceneBackdrop: options.input.mode === 'visual' ? 'stage' : '',
+    playMode: options.input.playMode ?? 'roleplay',
+    chatPresetId: options.input.chatPresetId,
+    presetChoices: options.input.presetChoices,
+    webSearchEnabled: Boolean(options.input.webSearchEnabled),
     createdAt: now,
     updatedAt: now,
   }

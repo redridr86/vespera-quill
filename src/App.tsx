@@ -24,6 +24,9 @@ import { Avatar, avatarPositionCss } from './ui/Avatar'
 import { LorebooksPanel } from './ui/LorebooksPanel'
 import { ChatPresetsPanel } from './ui/ChatPresetsPanel'
 import { namePaintStyle, speakerColors, splitDialogue } from './lib/colors'
+import { displayMessage } from './lib/swipeImages'
+import { PresetVariablePickers } from './ui/PresetVariablePickers'
+import { resolveActivePreset } from './lib/chatPresets'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -361,7 +364,7 @@ function LeftDock({ hidden }: { hidden?: boolean }) {
       {layout.leftTab === 'bible' && <BiblePanel />}
       {layout.leftTab === 'packs' && <WorldPanel />}
       {layout.leftTab === 'lorebooks' && <LorebooksPanel />}
-      {layout.leftTab === 'presets' && <ChatPresetsPanel />}
+      {layout.leftTab === 'presets' && <p className="small muted">The full Marinara preset editor is open in the main stage.</p>}
     </aside>
   )
 }
@@ -546,7 +549,19 @@ function WorldPanel() {
 function Stage() {
   const studioView = useAppStore((s) => s.studioView)
   const viewMode = useAppStore((s) => s.viewMode)
+  const leftTab = useAppStore((s) => s.layout.leftTab)
   if (studioView === 'library') return <LibraryView />
+  if (leftTab === 'presets') {
+    return (
+      <div className="preset-stage">
+        <div className="stage-head">
+          <h1>Chat Prompt Presets</h1>
+          <p>— MARINARA SECTIONS, VARIABLES, AND THREE CHAT MODES —</p>
+        </div>
+        <ChatPresetsPanel />
+      </div>
+    )
+  }
   if (viewMode === 'visual') return <VisualStage />
   if (viewMode === 'messenger') return <MessengerStage />
   return <NovelStage />
@@ -563,20 +578,72 @@ function useStickToBottom(dep: number) {
   return ref
 }
 
-function MessageImage({ url }: { url?: string }) {
+function MessageImage({ message }: { message: { imageUrl?: string; swipes?: Array<{ imageUrl?: string }>; activeSwipeIndex?: number } }) {
+  const visible = displayMessage(message as never)
+  const url = visible.imageUrl
   if (!url) return null
   return <ZoomableImage className="chat-image" src={url} alt="Generated illustration" title="Generated illustration" />
+}
+
+function SearchSources({ messageId }: { messageId: string }) {
+  const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
+  const [open, setOpen] = useState(false)
+  const sources = message?.searchSources ?? []
+  if (!sources.length) return null
+  return (
+    <div className="sources-pill-wrap">
+      <button className="chip sources-pill" onClick={() => setOpen((value) => !value)}>Sources ({sources.length})</button>
+      {open && (
+        <div className="sources-list">
+          {sources.map((source) => (
+            <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="source-row">
+              <b>{source.title}</b>
+              <div className="small muted">{source.domain || source.source}</div>
+              <div className="small">{source.snippet}</div>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SwipeControls({ messageId }: { messageId: string }) {
+  const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
+  const swipeMessage = useAppStore((s) => s.swipeMessage)
+  const createMessageSwipe = useAppStore((s) => s.createMessageSwipe)
+  const copySwipeImage = useAppStore((s) => s.copySwipeImage)
+  if (!message || message.role === 'user' || message.role === 'system') return null
+  const visible = displayMessage(message)
+  const count = visible.swipes?.length ?? 1
+  const index = visible.activeSwipeIndex ?? 0
+  return (
+    <div className="toolbar swipe-controls">
+      <button className="chip" disabled={index <= 0} onClick={() => swipeMessage(messageId, -1)}>‹</button>
+      <span className="small muted">{index + 1}/{count}</span>
+      <button className="chip" disabled={index >= count - 1} onClick={() => swipeMessage(messageId, 1)}>›</button>
+      <button className="chip" onClick={() => void createMessageSwipe(messageId)}>+ Swipe</button>
+      {visible.imageUrl && count > 1 && (
+        <select className="chip" defaultValue="" onChange={(e) => { if (e.target.value) copySwipeImage(messageId, Number(e.target.value)); e.target.value = '' }}>
+          <option value="">Copy image to another swipe</option>
+          {visible.swipes?.map((swipe, swipeIndex) => swipeIndex === index ? null : <option key={swipe.id} value={swipeIndex}>Swipe {swipeIndex + 1}</option>)}
+        </select>
+      )}
+    </div>
+  )
 }
 
 function MessageActions({ messageId }: { messageId: string }) {
   const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
   const openImageDraft = useAppStore((s) => s.openImageDraft)
   if (!message) return null
+  const visible = displayMessage(message)
   return (
     <div className="toolbar message-actions">
-      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'message'))}><ImageIcon size={14} /> Illustrate message</button>
-      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'backdrop'))}>Set VN backdrop</button>
-      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(message, 'portrait'))}>Set VN portrait</button>
+      <SwipeControls messageId={messageId} />
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'message'))}><ImageIcon size={14} /> Illustrate message</button>
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'backdrop'))}>Set VN backdrop</button>
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'portrait'))}>Set VN portrait</button>
     </div>
   )
 }
@@ -597,8 +664,9 @@ function NovelStage() {
         {messages.map((message) => (
           <article key={message.id} className={`story-beat ${message.role}`}>
             <MessageSpeaker messageSpeakerId={message.speakerId} speakerName={message.speakerName} role={message.role} />
-            <StyledMessage speakerId={message.speakerId} content={message.content} player={message.role === 'user'} />
-            <MessageImage url={message.imageUrl} />
+            <StyledMessage speakerId={message.speakerId} content={displayMessage(message).content} player={message.role === 'user'} />
+            <MessageImage message={message} />
+            <SearchSources messageId={message.id} />
             {message.roll && <RollCard messageId={message.id} />}
             <MessageActions messageId={message.id} />
           </article>
@@ -636,8 +704,9 @@ function VisualStage() {
       <div className="dialogue-box">
         <div className="small" style={{ letterSpacing: '0.14em', ...namePaintStyle(speaker?.colors?.nameColor) }}>{(speaker?.name ?? 'NARRATOR').toUpperCase()}</div>
         <div className="small muted">{speaker?.title}</div>
-        <StyledMessage speakerId={speaker?.id} content={last?.content ?? ''} />
-        <MessageImage url={last?.imageUrl} />
+        <StyledMessage speakerId={speaker?.id} content={last ? displayMessage(last).content : ''} />
+        {last && <MessageImage message={last} />}
+        {last && <SearchSources messageId={last.id} />}
         {last && <MessageActions messageId={last.id} />}
         <div className="vn-composer-pin">
           <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
@@ -659,8 +728,9 @@ function MessengerStage() {
               <MessageSpeaker messageSpeakerId={message.speakerId} speakerName={message.speakerName} role={message.role} />
               <div className="small muted">{new Date(message.createdAt).toLocaleTimeString()}</div>
             </div>
-            <StyledMessage speakerId={message.speakerId} content={message.content} player={message.role === 'user'} />
-            <MessageImage url={message.imageUrl} />
+            <StyledMessage speakerId={message.speakerId} content={displayMessage(message).content} player={message.role === 'user'} />
+            <MessageImage message={message} />
+            <SearchSources messageId={message.id} />
             {message.roll && <RollCard messageId={message.id} />}
             <MessageActions messageId={message.id} />
           </div>
@@ -700,6 +770,12 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
   const combat = useAppStore((s) => s.combat)
   const setOoc = useAppStore((s) => s.setOoc)
   const openImageDraft = useAppStore((s) => s.openImageDraft)
+  const runManualSearch = useAppStore((s) => s.runManualSearch)
+  const setModal = useAppStore((s) => s.setModal)
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const setChatWebSearch = useAppStore((s) => s.setChatWebSearch)
+  const chat = chats.find((item) => item.id === activeChatId)
 
   return (
     <div className="composer" style={compact ? { margin: '10px 0 0', background: 'transparent', border: 0, padding: 0 } : undefined}>
@@ -723,6 +799,9 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
         <button className="chip" onClick={() => rollExpression('1d20', 'd20')}><Dices size={14} /> Roll</button>
         <button className="chip" onClick={() => void continueStory()} disabled={busy}><Sparkles size={14} /> AI Continue</button>
         <button className="chip" onClick={() => openImageDraft(draftPromptForComposer())}><ImageIcon size={14} /> Generate Scene / Image</button>
+        <button className="chip" onClick={() => void runManualSearch()} disabled={busy}><Search size={14} /> Search</button>
+        <button className={`chip ${chat?.webSearchEnabled ? 'active' : ''}`} onClick={() => setChatWebSearch(!chat?.webSearchEnabled)}>Web Search</button>
+        <button className="chip" onClick={() => setModal('chat-settings')}>Chat Settings</button>
         <button className="chip" onClick={attackTarget}><Swords size={14} /> Attack</button>
         <button className={`chip ${combat.oocWhisper ? 'active' : ''}`} onClick={() => setOoc(!combat.oocWhisper)}>OOC Whisper</button>
         <button className="violet-btn" style={{ marginLeft: 'auto' }} onClick={() => void sendMessage()} disabled={busy}><Send size={14} /> Send</button>
@@ -959,6 +1038,7 @@ function Modals() {
         {modal === 'new-chat' && <CreateChatModal />}
         {modal === 'card' && null}
         {modal === 'image' && <ImageGenModal />}
+        {modal === 'chat-settings' && <ChatSettingsModal />}
       </div>
     </div>
   )
@@ -977,6 +1057,7 @@ function modalTitle(modal: string) {
     'new-chat': 'Create New Chat',
     card: 'Character & Persona Card',
     image: 'Generate Image',
+    'chat-settings': 'Chat Settings',
   }[modal] ?? 'Studio'
 }
 
@@ -1120,10 +1201,69 @@ function SettingsModal() {
       <DemoModeSettings />
       <div className="section-label">Chat presets</div>
       <ChatPresetsPanel />
+      <WebSearchSettingsPanel />
       <CompendiumSearchSettings />
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
       <InstallSettings />
       <p className="small muted" style={{ marginTop: 16 }}>Vespera Quill v{APP_VERSION}</p>
+    </>
+  )
+}
+
+function ChatSettingsModal() {
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const chat = chats.find((item) => item.id === activeChatId)
+  const presets = useAppStore((s) => s.chatPresets)
+  const setChatPlayMode = useAppStore((s) => s.setChatPlayMode)
+  const setChatPresetChoices = useAppStore((s) => s.setChatPresetChoices)
+  const setChatWebSearch = useAppStore((s) => s.setChatWebSearch)
+  const applyChatPreset = useAppStore((s) => s.applyChatPreset)
+  const preset = resolveActivePreset({ presets, activeChatPresetId: useAppStore.getState().activeChatPresetId, chat, world: useAppStore.getState().worlds[0] })
+  if (!chat) return <p>No active chat.</p>
+  return (
+    <>
+      <div className="section-label">Chat mode</div>
+      <div className="pill-row">
+        {([['roleplay', 'Roleplay Mode'], ['conversation', 'Conversation Mode'], ['game', 'Game Mode']] as const).map(([id, label]) => (
+          <button key={id} className={`chip ${ (chat.playMode ?? 'roleplay') === id ? 'active' : ''}`} onClick={() => setChatPlayMode(id)}>{label}</button>
+        ))}
+      </div>
+      <label className="field">Preset
+        <select value={chat.chatPresetId || preset?.id || ''} onChange={(e) => {
+          applyChatPreset(e.target.value)
+          const next = { ...chat, chatPresetId: e.target.value, updatedAt: Date.now() }
+          useAppStore.setState({ chats: chats.map((item) => item.id === chat.id ? next : item) })
+        }}>
+          {presets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+      <label className="small"><input type="checkbox" checked={Boolean(chat.webSearchEnabled)} onChange={(e) => setChatWebSearch(e.target.checked)} /> Automatically search the web when a message needs live or factual info</label>
+      <PresetVariablePickers preset={preset} values={chat.presetChoices ?? {}} onChange={setChatPresetChoices} />
+    </>
+  )
+}
+
+function WebSearchSettingsPanel() {
+  const settings = useAppStore((s) => s.webSearch)
+  const setWebSearch = useAppStore((s) => s.setWebSearch)
+  return (
+    <>
+      <div className="section-label">Web Search</div>
+      <p className="small muted">Default search uses DuckDuckGo and Wikipedia through the local server. Optional API-key providers stay redacted in logs.</p>
+      <label className="field">Provider
+        <select value={settings?.provider ?? 'auto'} onChange={(e) => setWebSearch({ provider: e.target.value as typeof settings.provider })}>
+          <option value="auto">Auto (DuckDuckGo + Wikipedia)</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="wikipedia">Wikipedia</option>
+          <option value="tavily">Tavily</option>
+          <option value="brave">Brave Search</option>
+          <option value="searxng">SearXNG</option>
+        </select>
+      </label>
+      <label className="field">Tavily API key<input type="password" value={settings?.tavilyKey ?? ''} onChange={(e) => setWebSearch({ tavilyKey: e.target.value })} /></label>
+      <label className="field">Brave Search API key<input type="password" value={settings?.braveKey ?? ''} onChange={(e) => setWebSearch({ braveKey: e.target.value })} /></label>
+      <label className="field">SearXNG base URL<input value={settings?.searxngUrl ?? ''} onChange={(e) => setWebSearch({ searxngUrl: e.target.value })} placeholder="https://searx.example" /></label>
     </>
   )
 }

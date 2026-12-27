@@ -2,6 +2,8 @@ import type { AppSnapshot, Character, ChatSession, Persona, StoryCard } from '..
 import { defaultConnectors } from '../lib/ai'
 import { emptyGameStats } from '../lib/gameStats'
 import { sheetFromCharacter, sheetFromPersona } from '../lib/sheets'
+import { createDefaultVesperaPreset } from '../lib/marinaraPreset'
+import { DEFAULT_WEB_SEARCH } from '../lib/chatSearch'
 
 const abilities = (str: number, dex: number, con: number, int: number, wis: number, cha: number) => ({
   str, dex, con, int, wis, cha,
@@ -510,8 +512,9 @@ export function createSampleSnapshot(): AppSnapshot {
     demoMode: true,
     lorebooks: [],
     lorebookBindings: [],
-    chatPresets: [],
-    activeChatPresetId: '',
+    chatPresets: [createDefaultVesperaPreset()],
+    activeChatPresetId: 'vespera-default-preset',
+    webSearch: { ...DEFAULT_WEB_SEARCH },
     sheetDockOpen: false,
     sheetDockWidth: 520,
     sheetFullView: false,
