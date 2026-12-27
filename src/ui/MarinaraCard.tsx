@@ -15,6 +15,7 @@ import { ColorEditor } from './ColorEditor'
 import { helpFillField } from '../lib/helpFill'
 import { avatarPositionCss } from './Avatar'
 import { namePaintStyle } from '../lib/colors'
+import { GreetingStudio } from './GreetingStudio'
 
 type CardModel = Character | Persona
 
@@ -266,11 +267,7 @@ export function MarinaraCard() {
             <StoryField label="Personality" hint="How they think, speak, and react." value={owner.personality} onChange={(personality) => patch({ personality })} card={owner} />
             <StoryField label="Backstory" hint="History kept separate from the public description." value={'backstory' in owner ? owner.backstory ?? '' : ''} onChange={(backstory) => patch({ backstory })} card={owner} />
             <StoryField label="Scenario" hint="The situation this card expects to open in." value={owner.scenario ?? ''} onChange={(scenario) => patch({ scenario })} card={owner} />
-            <StoryField label="Example Dialogue" hint="A short sample of their voice." value={owner.exampleDialogue} onChange={(exampleDialogue) => patch({ exampleDialogue })} card={owner} />
-            <button className="chip" onClick={() => patch({ alternativeFields: [...(owner.alternativeFields ?? []), { id: crypto.randomUUID(), label: 'Alternate field', value: '' }] })}>+ Add Alternative Field</button>
-            {(owner.alternativeFields ?? []).map((field) => (
-              <StoryField key={field.id} label={field.label} hint="Custom alternate field." value={field.value} onChange={(value) => patch({ alternativeFields: (owner.alternativeFields ?? []).map((item) => item.id === field.id ? { ...item, value } : item) })} card={owner} />
-            ))}
+            <p className="small muted">Example Dialogue and alternate fields live in Greetings & dialogue.</p>
           </Section>
 
           <Section id="appearance" title="Appearance" status={sectionStatus('appearance', owner)} tokens={tokenCount(owner.appearance)}>
@@ -300,9 +297,8 @@ export function MarinaraCard() {
             </label>
             <div className="pill-row">{[owner.portrait, ...(owner.images ?? []), ...(owner.outfits ?? [])].filter(Boolean).map((src) => <ZoomableImage key={String(src).slice(0, 32)} src={src} alt="" title={owner.name} className="library-thumb" />)}</div>
           </Section>
-          <Section id="greetings" title="Greetings & dialogue" status={sectionStatus('greetings', owner)} tokens={tokenCount(owner.greeting)}>
-            <StoryField label="First message" hint="The greeting shown when a chat begins." value={owner.greeting} onChange={(greeting) => patch({ greeting })} card={owner} />
-            <StoryField label="Alternate greetings" hint="One greeting per line." value={(owner.alternateGreetings ?? []).join('\n')} onChange={(value) => patch({ alternateGreetings: value.split('\n').map((line) => line.trim()).filter(Boolean) })} card={owner} />
+          <Section id="greetings" title="Greetings & dialogue" status={sectionStatus('greetings', owner)} tokens={tokenCount([owner.greeting, owner.exampleDialogue, ...(owner.alternateGreetings ?? [])].join(' '))}>
+            <GreetingStudio card={owner} onPatch={patch} />
           </Section>
           <Section id="player" title="Player Setup" status={sectionStatus('player', owner)} tokens={tokenCount(owner.playerSetup ?? '')}>
             <StoryField label="Player setup" hint={editingCard.kind === 'persona' ? 'How this persona enters a new chat.' : 'Optional player-facing setup notes.'} value={owner.playerSetup ?? ''} onChange={(playerSetup) => patch({ playerSetup })} card={owner} />

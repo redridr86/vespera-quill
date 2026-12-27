@@ -1,4 +1,4 @@
-const SECRET_KEYS = /^(authorization|api[_-]?key|access[_-]?token|x-api-key|cookie|set-cookie)$/i
+const SECRET_KEYS = /^(authorization|api[_-]?key|access[_-]?token|x-api-key|x-subscription-token|tavilyKey|braveKey|cookie|set-cookie)$/i
 
 export function redactSecrets(value) {
   if (value == null) return value
@@ -6,7 +6,7 @@ export function redactSecrets(value) {
     return value
       .replace(/(Bearer\s+)[A-Za-z0-9._\-+=\/]+/gi, '$1[REDACTED]')
       .replace(/((?:api[_-]?key|access[_-]?token|authorization)\s*[:=]\s*)([^\s,;]+)/gi, '$1[REDACTED]')
-      .replace(/\b(sk-|nai-|ghp_|xai-)[A-Za-z0-9_\-]{8,}\b/g, '[REDACTED]')
+      .replace(/\b(sk-|nai-|ghp_|xai-|tvly-)[A-Za-z0-9_\-]{8,}\b/g, '[REDACTED]')
   }
   if (Array.isArray(value)) return value.map((item) => redactSecrets(item))
   if (typeof value === 'object') {

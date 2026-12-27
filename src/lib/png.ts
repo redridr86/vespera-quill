@@ -19,6 +19,33 @@ function decodeUtf8(bytes: Uint8Array): string {
   return new TextDecoder('utf-8').decode(bytes)
 }
 
+function inflateMaybe(bytes: Uint8Array): string {
+  try {
+    const inflated = inflateSyncNode(bytes)
+    if (inflated) return decodeUtf8(inflated)
+  } catch {
+    // Compressed chunks that cannot inflate stay unread in the sync parser.
+  }
+  return ''
+}
+
+function inflateSyncNode(bytes: Uint8Array): Uint8Array | null {
+  const zlib = (globalThis as { process?: { getBuiltinModule?: (id: string) => { inflateSync: (input: Uint8Array) => Uint8Array } } }).process?.getBuiltinModule?.('node:zlib')
+    ?? (globalThis as { process?: { getBuiltinModule?: (id: string) => { inflateSync: (input: Uint8Array) => Uint8Array } } }).process?.getBuiltinModule?.('zlib')
+  if (!zlib?.inflateSync) return null
+  return zlib.inflateSync(bytes)
+}
+
+export async function inflateZlib(bytes: Uint8Array): Promise<Uint8Array> {
+  const node = inflateSyncNode(bytes)
+  if (node) return node
+  if (typeof DecompressionStream === 'function') {
+    const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))
+    return new Uint8Array(await new Response(stream).arrayBuffer())
+  }
+  return bytes
+}
+
 export function isPng(bytes: Uint8Array): boolean {
   return PNG_SIG.every((value, index) => bytes[index] === value)
 }
@@ -53,9 +80,17 @@ export function readPngTextChunks(bytes: Uint8Array): PngTextChunk[] {
         cursor = langEnd + 1
         const translatedEnd = data.indexOf(0, cursor)
         cursor = translatedEnd + 1
-        if (!compressed) {
-          chunks.push({ keyword, text: decodeUtf8(data.slice(cursor)) })
-        }
+        const payload = data.slice(cursor)
+        const text = compressed ? inflateMaybe(payload) : decodeUtf8(payload)
+        if (text) chunks.push({ keyword, text })
+      }
+    } else if (type === 'zTXt') {
+      const split = data.indexOf(0)
+      if (split >= 0) {
+        const keyword = latin1(data.slice(0, split))
+        const payload = data.slice(split + 2)
+        const text = inflateMaybe(payload)
+        if (text) chunks.push({ keyword, text })
       }
     }
     offset = dataEnd + 4

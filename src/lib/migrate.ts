@@ -4,6 +4,9 @@ import { defaultConnectors } from './ai'
 import { defaultImageSettings, ensureImageSettings } from './imageSettings'
 import { emptyGameStats, ensureGameStats } from './gameStats'
 import { ensureChatSheets } from './chats'
+import { migrateChatMessages } from './swipeImages'
+import { createDefaultVesperaPreset } from './marinaraPreset'
+import { DEFAULT_WEB_SEARCH } from './chatSearch'
 import { sheetFromCharacter, sheetFromPersona } from './sheets'
 
 export function defaultPersona(id = 'persona-wanderer', name = 'Wanderer'): Persona {
@@ -79,7 +82,10 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
         sheets: chat.sheets ?? {},
         trackerByOwner: chat.trackerByOwner ?? {},
         characterIds: chat.characterIds ?? characters.filter((c) => c.inScene).map((c) => c.id),
-        messages: chat.messages ?? [],
+        messages: migrateChatMessages(chat.messages ?? []),
+        playMode: chat.playMode ?? 'roleplay',
+        presetChoices: chat.presetChoices ?? {},
+        webSearchEnabled: Boolean(chat.webSearchEnabled),
       },
       characters,
       personas,
@@ -122,8 +128,12 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     sceneBackdrop: active.portraitUrl || active.sceneBackdrop,
     lorebooks: saved.lorebooks ?? [],
     lorebookBindings: saved.lorebookBindings ?? [],
-    chatPresets: saved.chatPresets ?? [],
-    activeChatPresetId: saved.activeChatPresetId ?? '',
+    chatPresets: saved.chatPresets?.length ? saved.chatPresets : [createDefaultVesperaPreset()],
+    activeChatPresetId: saved.activeChatPresetId || (saved.chatPresets?.length ? saved.chatPresets[0].id : 'vespera-default-preset'),
+    webSearch: {
+      ...DEFAULT_WEB_SEARCH,
+      ...(saved.webSearch ?? {}),
+    },
     demoMode: saved.demoMode ?? true,
     sheetDockOpen: Boolean(saved.sheetDockOpen),
     sheetDockWidth: saved.sheetDockWidth ?? 520,

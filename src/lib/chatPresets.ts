@@ -1,4 +1,5 @@
 import type { ChatPreset, ChatPresetScope, ChatSession, PowerUserSettings, World } from '../types'
+import { createDefaultVesperaPreset, exportMarinaraPreset, isMarinaraPresetJson, parseMarinaraPreset } from './marinaraPreset'
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null
@@ -16,20 +17,18 @@ function num(value: unknown, fallback: number): number {
 }
 
 export function createChatPreset(name = 'New Chat Preset', power?: PowerUserSettings): ChatPreset {
+  const preset = createDefaultVesperaPreset()
   return {
+    ...preset,
     id: crypto.randomUUID(),
     name,
-    scope: 'global',
-    sourceFormat: 'vespera',
-    temperature: power?.temperature ?? 0.8,
-    topP: power?.topP ?? 0.9,
-    maxTokens: power?.maxTokens ?? 800,
-    contextBudget: power?.contextBudget ?? 8000,
+    isDefault: false,
+    temperature: power?.temperature ?? preset.temperature,
+    topP: power?.topP ?? preset.topP,
+    maxTokens: power?.maxTokens ?? preset.maxTokens,
+    contextBudget: power?.contextBudget ?? preset.contextBudget,
     systemPrompt: power?.systemOverride ?? '',
-    toggles: {},
-    dropdowns: {},
-    prompts: [],
-    raw: {},
+    sections: (preset.sections ?? []).map((section) => ({ ...section, id: crypto.randomUUID(), presetId: '' })),
   }
 }
 
@@ -80,6 +79,7 @@ export function detectPresetFormat(raw: unknown): ChatPreset['sourceFormat'] {
 }
 
 export function parseChatPresetJson(raw: unknown, fallbackName = 'Imported Preset'): ChatPreset {
+  if (isMarinaraPresetJson(raw)) return parseMarinaraPreset(raw, fallbackName)
   const record = asRecord(raw) ?? {}
   const nested = asRecord(record.data) ?? record
   const toggles: Record<string, boolean> = {}
@@ -118,6 +118,7 @@ function setPath(target: Record<string, unknown>, path: string, value: unknown):
 }
 
 export function exportChatPresetJson(preset: ChatPreset): Record<string, unknown> {
+  if (preset.sourceFormat === 'marinara' || preset.sections?.length) return exportMarinaraPreset(preset)
   const next: Record<string, unknown> = { ...(preset.raw ?? {}) }
   next.name = preset.name
   next.temperature = preset.temperature

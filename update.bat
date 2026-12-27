@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 echo Vespera Quill in-place updater
-echo User data in library\, compendium-art\, public\compendium-art\, and local app storage is preserved.
+echo User data in library\, compendium-art\, public\compendium-art\, .env files, and local app storage is preserved.
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -26,7 +26,7 @@ if exist "%TARGET%\.git" (
   echo No .git folder. Using zip-overlay update.
   if /I not "%SOURCE%"=="%TARGET%" (
     echo Overlaying files from "%SOURCE%" into "%TARGET%"...
-    robocopy "%SOURCE%" "%TARGET%" /E /XD library compendium-art node_modules dist .git /XF .env .env.local >nul
+    robocopy "%SOURCE%" "%TARGET%" /E /XD library compendium-art public\compendium-art node_modules dist .git /XF .env .env.local .env.production .env.development .vq-package-version >nul
     if errorlevel 8 (
       echo Overlay copy failed.
       exit /b 1
@@ -34,7 +34,7 @@ if exist "%TARGET%\.git" (
   ) else (
     echo Place the new release files in this folder, or run:
     echo   update.bat C:\path\to\new-vespera-quill
-    echo Existing library, art, and settings folders will be kept.
+    echo Existing library, art, .env files, and settings folders will be kept.
   )
 )
 
@@ -64,8 +64,9 @@ if errorlevel 1 exit /b 1
 for /f "delims=" %%V in ('node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)"') do set "VERSION=%%V"
 echo Installed version: %VERSION%
 node -e "const fs=require('fs'); fs.writeFileSync('.vq-package-version', JSON.parse(fs.readFileSync('package.json','utf8')).version)"
-if not "%VERSION%"=="0.0.4" (
-  echo Warning: expected in-app version 0.0.4 after this release update.
+node -e "const fs=require('fs'); const pkg=JSON.parse(fs.readFileSync('package.json','utf8')).version; const shown=fs.readFileSync('src/version.ts','utf8'); if(!shown.includes('pkg.version') && !shown.includes(pkg)) process.exit(2)"
+if errorlevel 2 (
+  echo Warning: in-app version source may not match package.json %VERSION%.
 )
 echo Update complete. Launch with start-windows.bat and confirm the header shows v%VERSION%.
 endlocal

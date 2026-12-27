@@ -93,6 +93,8 @@ export function mimeTypeFor(filename) {
   if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg'
   if (lower.endsWith('.webp')) return 'image/webp'
   if (lower.endsWith('.gif')) return 'image/gif'
+  if (lower.endsWith('.avif')) return 'image/avif'
+  if (lower.endsWith('.bmp')) return 'image/bmp'
   if (lower.endsWith('.svg')) return 'image/svg+xml'
   return 'application/octet-stream'
 }

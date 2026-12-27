@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Plus, Trash2, Upload } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { MessageSquare, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react'
 import { useAppStore } from '../store'
 import { parseCardFile, type ParsedCard } from '../lib/cards'
 import {
@@ -12,7 +12,8 @@ import {
 import type { Character, LibraryTab, Persona } from '../types'
 import { emptyGameStats } from '../lib/gameStats'
 import { defaultPersona } from '../lib/migrate'
-import { ZoomableImage } from './Lightbox'
+import { useLightbox } from './Lightbox'
+import { avatarPositionCss } from './Avatar'
 
 const TABS: { id: LibraryTab; label: string }[] = [
   { id: 'characters', label: 'Characters' },
@@ -25,14 +26,12 @@ export function LibraryView() {
   const setLibraryTab = useAppStore((s) => s.setLibraryTab)
   const [items, setItems] = useState<LibraryRecord[]>([])
   const [bridge, setBridge] = useState<'filesystem' | 'indexeddb'>('indexeddb')
-  const [selected, setSelected] = useState<LibraryRecord | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [preview, setPreview] = useState<LibraryRecord | null>(null)
 
-  async function refresh(tab = libraryTab, selectId?: string) {
+  async function refresh(tab = libraryTab) {
     setBridge(await libraryBridgeMode())
-    const next = await listLibrary(tab)
-    setItems(next)
-    setSelected((current) => next.find((item) => item.id === (selectId ?? current?.id)) ?? next[0] ?? null)
+    setItems(await listLibrary(tab))
   }
 
   useEffect(() => {
@@ -60,36 +59,20 @@ export function LibraryView() {
         <span className="small muted">{bridge === 'filesystem' ? 'Saving to library/ folders' : 'Saving to IndexedDB'}</span>
       </div>
       {error && <p style={{ color: 'var(--danger)', padding: '0 24px' }}>{error}</p>}
-      <div className="library-grid">
-        <div className="library-list">
-          <LibraryActions tab={libraryTab} onChanged={(id) => void refresh(libraryTab, id)} />
-          {items.map((item) => (
-            <button key={item.id} className={`list-card ${selected?.id === item.id ? 'active' : ''}`} onClick={() => setSelected(item)}>
-              {item.imageUrl ? <ZoomableImage className="library-thumb" src={item.imageUrl} alt="" title={item.name} /> : <div className="avatar" style={{ ['--hue' as string]: 40 }}>{item.name[0]}</div>}
-              <div>
-                <b>{item.name}</b>
-                <div className="small muted">{item.folder}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-        <div className="library-detail">
-          {selected ? (
-            <LibraryEditor
-              item={selected}
-              tab={libraryTab}
-              onChanged={() => void refresh()}
-            />
-          ) : (
-            <div className="widget">No items yet. Create one or import a card.</div>
-          )}
-        </div>
+      <div className="library-gallery-wrap">
+        <LibraryActions tab={libraryTab} onChanged={() => void refresh(libraryTab)} />
+        {libraryTab === 'images' ? (
+          <ImageGallery items={items} onPreview={setPreview} onChanged={() => void refresh('images')} />
+        ) : (
+          <CardGallery items={items} tab={libraryTab} onChanged={() => void refresh(libraryTab)} />
+        )}
       </div>
+      {preview && <ImagePreview item={preview} onClose={() => setPreview(null)} onChanged={() => { setPreview(null); void refresh('images') }} />}
     </div>
   )
 }
 
-function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: string) => void }) {
+function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: () => void }) {
   const setToast = useAppStore((s) => s.setToast)
 
   async function createBlank() {
@@ -98,37 +81,10 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: 
     const state = useAppStore.getState()
     if (tab === 'characters') {
       const character: Character = {
-        id: saved.id,
-        name,
-        title: 'New character',
-        role: 'ally',
-        species: '',
-        className: '',
-        level: 1,
-        hp: 8,
-        maxHp: 8,
-        tempHp: 0,
-        ac: 10,
-        initiativeBonus: 0,
-        speed: 30,
-        proficiency: 2,
-        abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-        spellSlots: [],
-        conditions: [],
-        inventory: [],
-        abilitiesNotes: [],
-        personality: '',
-        description: '',
-        backstory: '',
-        appearance: '',
-        scenario: '',
-        greeting: '',
-        exampleDialogue: '',
-        systemPrompt: '',
-        tags: [],
-        avatarHue: 40,
-        inScene: false,
-        gameStats: emptyGameStats(),
+        id: saved.id, name, title: 'New character', role: 'ally', species: '', className: '', level: 1, hp: 8, maxHp: 8, tempHp: 0, ac: 10,
+        initiativeBonus: 0, speed: 30, proficiency: 2, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+        spellSlots: [], conditions: [], inventory: [], abilitiesNotes: [], personality: '', description: '', backstory: '', appearance: '',
+        scenario: '', greeting: '', exampleDialogue: '', systemPrompt: '', tags: [], avatarHue: 40, inScene: false, gameStats: emptyGameStats(),
       }
       useAppStore.setState({ characters: [character, ...state.characters] })
       state.openCardEditor('character', character.id)
@@ -138,7 +94,7 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: 
       state.upsertPersona(persona)
       state.openCardEditor('persona', persona.id)
     }
-    onChanged(saved.id)
+    onChanged()
   }
 
   async function importFiles(files: FileList | null) {
@@ -162,16 +118,10 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: (id?: 
   }
 
   return (
-    <div className="toolbar" style={{ marginBottom: 10 }}>
-      <button className="chip" onClick={() => void createBlank().catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Could not create library item'
-        setToast(message)
-      })}><Plus size={14} /> New</button>
+    <div className="toolbar" style={{ marginBottom: 12 }}>
+      <button className="chip" onClick={() => void createBlank().catch((err: unknown) => setToast(err instanceof Error ? err.message : 'Could not create library item'))}><Plus size={14} /> New</button>
       <label className="chip"><Upload size={14} /> Import
-        <input type="file" hidden multiple accept={tab === 'images' ? 'image/*' : '.json,.png,.marinara,image/*'} onChange={(e) => void importFiles(e.target.files).catch((err: unknown) => {
-          const message = err instanceof Error ? err.message : 'Import failed'
-          setToast(message)
-        })} />
+        <input type="file" hidden multiple accept={tab === 'images' ? 'image/*' : '.json,.png,.marinara,image/*'} onChange={(e) => void importFiles(e.target.files).catch((err: unknown) => setToast(err instanceof Error ? err.message : 'Import failed'))} />
       </label>
     </div>
   )
@@ -187,9 +137,8 @@ async function saveParsedCard(tab: LibraryTab, card: ParsedCard) {
       name: card.name,
       description: card.fields.description ?? '',
       personality: card.fields.personality ?? '',
-      backstory: card.fields.backstory ?? '',
-      appearance: card.fields.appearance ?? '',
-      greeting: card.greetings[0] ?? '',
+      greeting: card.fields.greeting ?? card.greetings[0] ?? '',
+      alternateGreetings: card.greetings.slice(1),
       format: card.format,
     },
     blob,
@@ -197,123 +146,117 @@ async function saveParsedCard(tab: LibraryTab, card: ParsedCard) {
   })
 }
 
-function LibraryEditor({ item, tab, onChanged }: { item: LibraryRecord; tab: LibraryTab; onChanged: () => void }) {
-  const updateCharacter = useAppStore((s) => s.updateCharacter)
-  const characters = useAppStore((s) => s.characters)
-  const setActivePersona = useAppStore((s) => s.setActivePersona)
+function classLabel(item: LibraryRecord, tab: LibraryTab): string {
+  const state = useAppStore.getState()
+  const owner = tab === 'personas'
+    ? state.personas.find((persona) => persona.id === item.id)
+    : state.characters.find((character) => character.id === item.id)
+  const sheet = owner?.gameStats?.startingSheets?.['dnd-5.2.1']
+  const className = sheet?.className || (owner && 'className' in owner ? owner.className : String(item.meta.className ?? ''))
+  const level = sheet?.level || (owner && 'level' in owner ? owner.level : Number(item.meta.level ?? 0))
+  if (!className) return ''
+  return level ? `Level ${level} ${className}` : className
+}
+
+function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: LibraryTab; onChanged: () => void }) {
+  const openCardEditor = useAppStore((s) => s.openCardEditor)
+  const createChat = useAppStore((s) => s.createChat)
   const setToast = useAppStore((s) => s.setToast)
-  const [name, setName] = useState(item.name)
-  const [description, setDescription] = useState(String(item.meta.description ?? ''))
-
-  useEffect(() => {
-    setName(item.name)
-    setDescription(String(item.meta.description ?? ''))
-  }, [item])
-
-  async function save() {
-    await saveLibraryItem(tab, {
-      id: item.id,
-      name,
-      meta: { ...item.meta, name, description },
-    })
-    if (tab === 'characters') {
-      const existing = characters.find((character) => character.id === item.id)
-      if (existing) updateCharacter(existing.id, { name, description })
-    }
-    if (tab === 'personas') setActivePersona(item.id, name)
-    setToast(`Saved ${name} to the Library.`)
-    onChanged()
-  }
-
-  async function addToCast() {
-    const character = metaToCharacter(item)
-    const state = useAppStore.getState()
-    if (!state.characters.some((entry) => entry.id === character.id)) {
-      useAppStore.setState({ characters: [character, ...state.characters] })
-    } else {
-      updateCharacter(character.id, { inScene: true, name: character.name })
-    }
-    setToast(`${character.name} added to the cast.`)
-    void state.persist()
-  }
-
   return (
-    <div className="widget">
-      {item.imageUrl && <ZoomableImage className="library-hero" src={item.imageUrl} alt={item.name} title={item.name} />}
-      <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
-      <label className="field">Description<textarea rows={6} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
-      <label className="field">Replace image
-        <input type="file" accept="image/*" onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (!file) return
-          void saveLibraryItem(tab, { id: item.id, name, meta: { ...item.meta, name, description }, blob: file, imageName: file.name.replace(/[^a-zA-Z0-9._-]/g, '_') }).then(onChanged)
-        }} />
-      </label>
-      <div className="toolbar">
-        <button className="gold-btn" onClick={() => void save()}>Save</button>
-        {tab === 'characters' && <button className="chip" onClick={() => {
-          const state = useAppStore.getState()
-          if (!state.characters.some((character) => character.id === item.id)) {
-            useAppStore.setState({ characters: [metaToCharacter(item), ...state.characters] })
-          }
-          state.openCardEditor('character', item.id)
-        }}>Edit card</button>}
-        {tab === 'personas' && <button className="chip" onClick={() => {
-          const state = useAppStore.getState()
-          if (!state.personas.some((persona) => persona.id === item.id)) {
-            state.upsertPersona({
-              ...defaultPersona(item.id, item.name),
-              description: String(item.meta.description ?? ''),
-              personality: String(item.meta.personality ?? ''),
-              appearance: String(item.meta.appearance ?? ''),
-              greeting: String(item.meta.greeting ?? ''),
-              portrait: item.imageUrl,
-            })
-          }
-          state.openCardEditor('persona', item.id)
-        }}>Edit card</button>}
-        {tab === 'characters' && <button className="chip" onClick={() => void addToCast()}>Add to cast</button>}
-        {tab === 'personas' && <button className="chip" onClick={() => setActivePersona(item.id, name)}>Use persona</button>}
-        <button className="chip" onClick={() => void deleteLibraryItem(tab, item.id).then(onChanged)}><Trash2 size={14} /> Delete</button>
-      </div>
-      <div className="small muted" style={{ marginTop: 8 }}>Folder: library/{tab}/{item.folder}/</div>
+    <div className="thumb-grid cards">
+      {items.map((item) => {
+        const state = useAppStore.getState()
+        const owner = tab === 'personas' ? state.personas.find((persona) => persona.id === item.id) : state.characters.find((character) => character.id === item.id)
+        const portrait = owner?.portrait || item.imageUrl
+        const position = owner?.avatarPosition
+        return (
+          <article key={item.id} className="thumb-tile card-tile">
+            <button className="thumb-hit" onClick={() => openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)}>
+              {portrait ? (
+                <img src={portrait} alt="" style={{ objectPosition: avatarPositionCss(position) }} />
+              ) : (
+                <div className="monogram-tile">{item.name[0] ?? '?'}</div>
+              )}
+            </button>
+            <div className="thumb-meta">
+              <b>{item.name}</b>
+              <div className="small muted">{classLabel(item, tab)}</div>
+            </div>
+            <div className="thumb-actions">
+              <button className="icon-btn" title="Start Chat" onClick={() => {
+                const personaId = useAppStore.getState().activePersonaId
+                createChat({
+                  title: item.name,
+                  mode: 'novel',
+                  premise: '',
+                  personaId: tab === 'personas' ? item.id : personaId,
+                  characterIds: tab === 'characters' ? [item.id] : [],
+                  ruleset: 'dnd-5.2.1',
+                })
+              }}><MessageSquare size={14} /></button>
+              <button className="icon-btn" title="Edit" onClick={() => openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)}><Pencil size={14} /></button>
+              <button className="icon-btn" title="Delete" onClick={() => void deleteLibraryItem(tab, item.id).then(() => {
+                if (tab === 'characters') useAppStore.setState({ characters: useAppStore.getState().characters.filter((character) => character.id !== item.id) })
+                if (tab === 'personas') useAppStore.setState({ personas: useAppStore.getState().personas.filter((persona) => persona.id !== item.id) })
+                setToast(`Deleted ${item.name}.`)
+                onChanged()
+              })}><Trash2 size={14} /></button>
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }
 
-function metaToCharacter(item: LibraryRecord): Character {
-  const meta = item.meta
-  return {
-    id: item.id,
-    name: item.name,
-    title: String(meta.title ?? 'Library'),
-    role: (meta.role as Character['role']) ?? 'ally',
-    species: String(meta.species ?? 'Unknown'),
-    className: String(meta.className ?? 'Adventurer'),
-    level: Number(meta.level ?? 1),
-    hp: Number(meta.hp ?? 10),
-    maxHp: Number(meta.maxHp ?? 10),
-    tempHp: Number(meta.tempHp ?? 0),
-    ac: Number(meta.ac ?? 10),
-    initiativeBonus: Number(meta.initiativeBonus ?? 0),
-    speed: Number(meta.speed ?? 30),
-    proficiency: Number(meta.proficiency ?? 2),
-    abilities: (meta.abilities as Character['abilities']) ?? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-    spellSlots: (meta.spellSlots as Character['spellSlots']) ?? [],
-    conditions: (meta.conditions as string[]) ?? [],
-    inventory: (meta.inventory as Character['inventory']) ?? [],
-    abilitiesNotes: (meta.abilitiesNotes as string[]) ?? [],
-    personality: String(meta.personality ?? ''),
-    description: String(meta.description ?? ''),
-    backstory: String(meta.backstory ?? ''),
-    appearance: String(meta.appearance ?? ''),
-    scenario: String(meta.scenario ?? ''),
-    greeting: String(meta.greeting ?? ''),
-    exampleDialogue: String(meta.exampleDialogue ?? ''),
-    systemPrompt: String(meta.systemPrompt ?? ''),
-    tags: (meta.tags as string[]) ?? [],
-    avatarHue: Number(meta.avatarHue ?? 40),
-    portrait: item.imageUrl,
-    inScene: true,
-  }
+function ImageGallery({ items, onPreview, onChanged }: { items: LibraryRecord[]; onPreview: (item: LibraryRecord) => void; onChanged: () => void }) {
+  const lightbox = useLightbox()
+  return (
+    <div className="thumb-grid images">
+      {items.map((item) => (
+        <article key={item.id} className="thumb-tile image-tile">
+          <button className="thumb-hit" onClick={() => onPreview(item)}>
+            {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <div className="monogram-tile">{item.name[0] ?? '?'}</div>}
+          </button>
+          <div className="thumb-actions">
+            <button className="icon-btn" title="Preview" onClick={() => item.imageUrl && lightbox.open({ src: item.imageUrl, title: item.name })}><Search size={14} /></button>
+            <button className="icon-btn" title="Edit" onClick={() => onPreview(item)}><Pencil size={14} /></button>
+            <button className="icon-btn" title="Delete" onClick={() => void deleteLibraryItem('images', item.id).then(onChanged)}><Trash2 size={14} /></button>
+          </div>
+        </article>
+      ))}
+    </div>
+  )
+}
+
+function ImagePreview({ item, onClose, onChanged }: { item: LibraryRecord; onClose: () => void; onChanged: () => void }) {
+  const [name, setName] = useState(item.name)
+  const meta = useMemo(() => item.meta, [item])
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal wide" onClick={(e) => e.stopPropagation()}>
+        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+          <b>{item.name}</b>
+          <button className="chip" onClick={onClose}>Close</button>
+        </div>
+        {item.imageUrl && <img className="library-lightbox-image" src={item.imageUrl} alt={item.name} />}
+        <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <div className="small muted">Folder: library/images/{item.folder}/</div>
+        {typeof meta.characterName === 'string' && meta.characterName && <div className="small muted">Linked card: {meta.characterName}</div>}
+        {typeof meta.sourceUrl === 'string' && meta.sourceUrl && <div className="small muted">Source: {meta.sourceUrl}</div>}
+        <div className="toolbar">
+          <button className="gold-btn" onClick={() => void saveLibraryItem('images', { id: item.id, name, meta: { ...item.meta, name } }).then(onChanged)}>Save</button>
+          {item.imageUrl && <a className="chip" href={item.imageUrl} download={item.name}>Download</a>}
+          {item.imageUrl && <button className="chip" onClick={() => void navigator.clipboard.writeText(item.imageUrl || '')}>Copy URL</button>}
+          <label className="chip">Replace
+            <input type="file" hidden accept="image/*" onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              void saveLibraryItem('images', { id: item.id, name, meta: { ...item.meta, name }, blob: file, imageName: file.name.replace(/[^a-zA-Z0-9._-]/g, '_') }).then(onChanged)
+            }} />
+          </label>
+        </div>
+      </div>
+    </div>
+  )
 }
