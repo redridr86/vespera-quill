@@ -1,6 +1,6 @@
 import { printErrorBlock, redactSecrets } from './error-log.mjs'
 
-const UA = 'VesperaQuill/0.0.6'
+const UA = 'VesperaQuill/0.0.7'
 
 function sendJson(res, status, body) {
   res.statusCode = status

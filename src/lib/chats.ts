@@ -11,6 +11,7 @@ import type {
 } from '../types'
 import { copyTrackerFields, ensureGameStats } from './gameStats'
 import { sheetFromCharacter, sheetFromPersona } from './sheets'
+import { seedCharacterGreeting } from './greetings'
 
 export function sheetRulesetFor(ruleset: RulesetId): SheetRulesetId | null {
   if (ruleset === 'dnd-5.1') return 'dnd-5.1'
@@ -54,15 +55,18 @@ export function createChatSession(options: {
       createdAt: now,
       modeHint: options.input.mode,
     })
-  } else if (persona?.greeting) {
-    messages.push({
-      id: crypto.randomUUID(),
-      role: 'user',
-      speakerName: persona.name,
-      content: persona.greeting,
-      createdAt: now,
-      modeHint: options.input.mode,
-    })
+  } else {
+    const opener = cast[0]
+    const greeting = opener
+      ? seedCharacterGreeting({
+        character: opener,
+        persona: persona ?? null,
+        greetingIndex: options.input.greetingIndex,
+        now,
+        modeHint: options.input.mode,
+      })
+      : null
+    if (greeting) messages.push(greeting)
   }
 
   return {
@@ -82,6 +86,9 @@ export function createChatSession(options: {
     chatPresetId: options.input.chatPresetId,
     presetChoices: options.input.presetChoices,
     webSearchEnabled: Boolean(options.input.webSearchEnabled),
+    lorebookIds: options.input.lorebookIds ?? [],
+    lorebookSetIds: options.input.lorebookSetIds ?? [],
+    greetingIndex: options.input.greetingIndex ?? 0,
     createdAt: now,
     updatedAt: now,
   }

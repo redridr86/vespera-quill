@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.0.6**
+**v0.0.7**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -60,6 +60,13 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.0.7 features
+
+- Creator notes live in a collapsed, sanitized panel at the bottom of the card. The header shows name, creator, and the real title only.
+- Cast and Persona rows show one clamped line: D&D class and level, plus Title/comment. Importers never copy creator notes into `title`.
+- Lorebooks import SillyTavern numbered-object and array entries, including `extensions` flags, and run with Marinara-style scan depth, whole words, secondary logic, budget, recursion, placement, sticky/cooldown/delay, groups, and filters.
+- New chats open with the character greeting and alternate-greeting swipes. Library characters appear in the New Story / Chat wizard.
 
 ## v0.0.6 features
 
@@ -166,6 +173,10 @@ See [NOTICE-SRD.md](./NOTICE-SRD.md). This work includes material from the Syste
 ## Character sheet attribution
 
 The native React 5e character sheet is modeled after [Majsnic/OneDnD-Character-sheet](https://github.com/Majsnic/OneDnD-Character-sheet), used under the MIT License.
+
+## Marinara Engine attribution
+
+Lorebook, greeting, creator-notes, and new-chat behavior in v0.0.7 is modeled on [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) v2.5.4. Marinara Engine is licensed under AGPLv3; Vespera Quill reimplements the observed behavior in original MIT-licensed code and does not copy Marinara source.
 
 ## License
 

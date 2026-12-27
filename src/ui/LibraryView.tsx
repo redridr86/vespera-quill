@@ -183,6 +183,13 @@ async function saveParsedCard(tab: LibraryTab, card: ParsedCard) {
   const portrait = saved.imageUrl || card.avatar
   if (kind === 'personas') {
     const persona = parsedCardToLibraryPersona(card, saved.id, portrait)
+    if (card.lorebook) {
+      const book = { ...card.lorebook, id: crypto.randomUUID(), personaIds: [persona.id] }
+      const state = useAppStore.getState()
+      state.upsertLorebook(book)
+      state.setLorebookBindings([...state.lorebookBindings, { id: crypto.randomUUID(), lorebookId: book.id, scope: 'character', characterId: persona.id, priority: 80, enabled: true }])
+      persona.loreIds = [...(persona.loreIds ?? []), book.id]
+    }
     upsertLibraryPersona(persona)
     await saveLibraryItem(kind, {
       id: saved.id,
@@ -192,6 +199,13 @@ async function saveParsedCard(tab: LibraryTab, card: ParsedCard) {
     })
   } else {
     const character = parsedCardToLibraryCharacter(card, saved.id, portrait)
+    if (card.lorebook) {
+      const book = { ...card.lorebook, id: crypto.randomUUID(), characterIds: [character.id] }
+      const state = useAppStore.getState()
+      state.upsertLorebook(book)
+      state.setLorebookBindings([...state.lorebookBindings, { id: crypto.randomUUID(), lorebookId: book.id, scope: 'character', characterId: character.id, priority: 80, enabled: true }])
+      character.loreIds = [...(character.loreIds ?? []), book.id]
+    }
     upsertLibraryCharacter(character)
     await saveLibraryItem(kind, {
       id: saved.id,
@@ -217,7 +231,6 @@ function classLabel(item: LibraryRecord, tab: LibraryTab): string {
 
 function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: LibraryTab; onChanged: () => void }) {
   const openCardEditor = useAppStore((s) => s.openCardEditor)
-  const createChat = useAppStore((s) => s.createChat)
   const setToast = useAppStore((s) => s.setToast)
   return (
     <div className="thumb-grid cards">
@@ -246,13 +259,14 @@ function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: L
               <button className="icon-btn" title="Start Chat" onClick={() => {
                 ensureLibraryCardInStore(item, tab)
                 const personaId = useAppStore.getState().activePersonaId
-                createChat({
-                  title: item.name,
-                  mode: 'novel',
-                  premise: '',
-                  personaId: tab === 'personas' ? item.id : personaId,
-                  characterIds: tab === 'characters' ? [item.id] : [],
-                  ruleset: 'dnd-5.2.1',
+                useAppStore.setState({
+                  pendingNewChat: {
+                    characterIds: tab === 'characters' ? [item.id] : [],
+                    personaId: tab === 'personas' ? item.id : personaId,
+                    title: item.name,
+                  },
+                  modal: 'new-chat',
+                  studioView: 'play',
                 })
               }}><MessageSquare size={14} /></button>
               <button className="icon-btn" title="Edit" onClick={() => {

@@ -2,6 +2,7 @@ import type { CardColors, Character, FiveESheet, Persona } from '../types'
 import { decodeBase64Json, isPng, readPngTextChunks } from './png'
 import { parseLorebookJson } from './lorebooks'
 import { sheetFromUnknown } from './sheetImport'
+import { titleFromCardFields } from './cardDisplay'
 
 export type CardFormat = 'marinara' | 'marinara_character' | 'marinara_persona' | 'v2' | 'v3' | 'persona' | 'unknown'
 
@@ -217,7 +218,13 @@ export function parseCardJson(raw: unknown, avatar?: string): ParsedCard {
   take('creator', ['creator'])
   take('characterVersion', ['character_version', 'characterVersion'])
   take('world', ['world'], { ...data, ...extensions })
+  take('title', ['title', 'comment'])
   if (!fields.summary) take('summary', ['summary'], envelope)
+  const metadata = asRecord(envelope.metadata) ?? asRecord(root.metadata)
+  if (!fields.title && metadata) {
+    const comment = str(metadata.comment).trim()
+    if (comment) fields.title = comment
+  }
 
   const alternateGreetings = collectAlternateGreetings(data, envelope, root, extensions)
   const greetings = [fields.greeting, ...alternateGreetings].filter(Boolean)
@@ -348,7 +355,7 @@ export function cardToCharacter(card: ParsedCard, overrides?: Partial<Character>
   return {
     id: overrides?.id ?? crypto.randomUUID(),
     name: overrides?.name ?? card.name,
-    title: card.fields.creatorNotes || (card.kind === 'persona' ? 'Persona' : 'Imported'),
+    title: titleFromCardFields({ title: card.fields.title, comment: card.fields.title, creatorNotes: card.fields.creatorNotes }),
     role: card.kind === 'persona' ? 'player' : 'ally',
     species: sheet?.species || 'Unknown',
     className: sheet?.className || (card.kind === 'persona' ? 'Persona' : 'Adventurer'),
@@ -400,7 +407,7 @@ export function cardToPersona(card: ParsedCard, id = crypto.randomUUID()): Parti
   return {
     id,
     name: card.name,
-    title: card.fields.creatorNotes || 'Persona',
+    title: titleFromCardFields({ title: card.fields.title, comment: card.fields.title, creatorNotes: card.fields.creatorNotes }),
     tags: card.tags,
     description: card.fields.description ?? '',
     personality: card.fields.personality ?? '',
@@ -473,7 +480,7 @@ export function exportMarinaraCard(owner: Character | Persona, kind: 'character'
     scenario: owner.scenario ?? previousInner.scenario ?? '',
     first_mes: owner.greeting ?? '',
     mes_example: owner.exampleDialogue ?? '',
-    creator_notes: owner.creatorNotes ?? owner.title ?? '',
+    creator_notes: owner.creatorNotes ?? '',
     system_prompt: owner.systemPrompt ?? '',
     post_history_instructions: owner.postHistoryInstructions ?? previousInner.post_history_instructions ?? '',
     tags: owner.tags ?? [],

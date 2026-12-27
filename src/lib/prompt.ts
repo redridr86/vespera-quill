@@ -1,8 +1,8 @@
 import type { AiDials, Character, ChatMessage, ChatPreset, ChatSession, CombatState, GmStyleId, Persona, PowerUserSettings, StoryCard, World } from '../types'
 import { buildWhoKnowsWhatBlock } from './memory'
 import { gameStatsPromptBlock } from './gameStats'
-import { lorebookPromptBlock, stackLorebooks } from './lorebooks'
-import type { Lorebook, LorebookBinding } from '../types'
+import { activateLorebooks, formatLoreEntries } from './lorebookActivate'
+import type { Lorebook, LorebookBinding, LorebookSet } from '../types'
 import { assemblePresetPrompt } from './marinaraPreset'
 import { displayMessage } from './swipeImages'
 
@@ -28,9 +28,10 @@ export function assemblePrompt(options: {
   userText: string
   lorebooks?: Lorebook[]
   lorebookBindings?: LorebookBinding[]
+  lorebookSets?: LorebookSet[]
   preset?: ChatPreset | null
   searchContext?: string
-}): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[] } {
+}): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[]; lorebookRuntime?: ChatSession['lorebookRuntime'] } {
   const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, persona, chat, userText } = options
   const presetBlock = options.preset
     ? assemblePresetPrompt({
@@ -40,14 +41,23 @@ export function assemblePrompt(options: {
       storySettings: chat?.premise,
     })
     : ''
-  const stacked = lorebookPromptBlock(stackLorebooks({
+  const chatCast = chat
+    ? cast.filter((character) => chat.characterIds.includes(character.id))
+    : cast.filter((character) => character.inScene)
+  const lore = activateLorebooks({
     lorebooks: options.lorebooks ?? [],
     bindings: options.lorebookBindings ?? [],
     worldId: world.id,
-    characterIds: [persona?.id, speaker?.id, ...cast.filter((c) => c.inScene).map((c) => c.id)].filter((id): id is string => Boolean(id)),
-    haystack: `${userText}\n${messages.slice(-8).map((m) => m.content).join('\n')}`,
-  }))
-  const sceneCast = cast.filter((c) => c.inScene).map((c) => `${c.name} (${c.title})`).join(', ')
+    characters: chatCast,
+    persona,
+    chat,
+    messages,
+    userText,
+    sets: options.lorebookSets,
+  })
+  const beforeChar = formatLoreEntries(lore.beforeChar)
+  const afterChar = formatLoreEntries(lore.afterChar)
+  const sceneCast = chatCast.map((c) => `${c.name}${c.title ? ` (${c.title})` : ''}`).join(', ')
   const memory = buildWhoKnowsWhatBlock(cards, speaker, `${userText}\n${messages.slice(-8).map((m) => m.content).join('\n')}`)
   const combatBlock = combat.active
     ? `Combat is active, round ${combat.round}. Turn order: ${combat.order.map((c) => `${c.name} ${c.hp}/${c.maxHp} HP`).join('; ')}.`
@@ -64,11 +74,12 @@ export function assemblePrompt(options: {
     `Pacing ${dials.pacing}/100, prose richness ${dials.prose}/100, GM strictness ${dials.gmStrictness}/100, drama ${dials.drama}/100.`,
     `Reply length ${dials.replyLength}/100, narration vs dialogue ${dials.narrationVsDialogue}/100.`,
     `Player persona: ${personaName}. Active speaker cue: ${speaker?.name ?? 'Auto-Director'}.`,
+    beforeChar,
     `Cast in scene: ${sceneCast || 'none'}.`,
+    afterChar,
     combatBlock,
     statsBlocks.join('\n'),
     memory,
-    stacked,
     options.searchContext ?? '',
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',
   ].filter(Boolean).join('\n\n')
@@ -81,8 +92,17 @@ export function assemblePrompt(options: {
     }
   })
 
+  const withDepth: { role: 'system' | 'user' | 'assistant'; content: string }[] = [...history]
+  for (const item of lore.atDepth) {
+    const depth = Math.max(0, item.entry.depth || 4)
+    const index = Math.max(0, withDepth.length - depth)
+    const role = item.entry.role === 'user' || item.entry.role === 'assistant' ? item.entry.role : 'system'
+    withDepth.splice(index, 0, { role, content: item.entry.content })
+  }
+
   return {
     system,
-    messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: userText }],
+    messages: [{ role: 'system', content: system }, ...withDepth, { role: 'user', content: userText }],
+    lorebookRuntime: lore.runtime,
   }
 }
