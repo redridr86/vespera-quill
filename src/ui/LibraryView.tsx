@@ -12,6 +12,14 @@ import {
 import type { Character, LibraryTab, Persona } from '../types'
 import { emptyGameStats } from '../lib/gameStats'
 import { defaultPersona } from '../lib/migrate'
+import {
+  libraryCardSnapshot,
+  libraryRecordToCharacter,
+  libraryRecordToPersona,
+  libraryTabKind,
+  parsedCardToLibraryCharacter,
+  parsedCardToLibraryPersona,
+} from '../lib/libraryCards'
 import { useLightbox } from './Lightbox'
 import { avatarPositionCss } from './Avatar'
 
@@ -127,23 +135,72 @@ function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: () => 
   )
 }
 
+function upsertLibraryCharacter(character: Character) {
+  const characters = useAppStore.getState().characters
+  const exists = characters.some((item) => item.id === character.id)
+  useAppStore.setState({
+    characters: exists ? characters.map((item) => (item.id === character.id ? character : item)) : [character, ...characters],
+  })
+}
+
+function upsertLibraryPersona(persona: Persona) {
+  const personas = useAppStore.getState().personas
+  const exists = personas.some((item) => item.id === persona.id)
+  useAppStore.setState({
+    personas: exists ? personas.map((item) => (item.id === persona.id ? persona : item)) : [persona, ...personas],
+  })
+}
+
+export function ensureLibraryCardInStore(item: LibraryRecord, tab: LibraryTab) {
+  const state = useAppStore.getState()
+  if (tab === 'personas') {
+    if (state.personas.some((persona) => persona.id === item.id)) return
+    upsertLibraryPersona(libraryRecordToPersona(item))
+    return
+  }
+  if (state.characters.some((character) => character.id === item.id)) return
+  upsertLibraryCharacter(libraryRecordToCharacter(item))
+}
+
 async function saveParsedCard(tab: LibraryTab, card: ParsedCard) {
-  const kind = card.kind === 'persona' || tab === 'personas' ? 'personas' : 'characters'
+  const kind = libraryTabKind(tab, card)
   let blob: Blob | undefined
   if (card.avatar?.startsWith('data:')) blob = await (await fetch(card.avatar)).blob()
-  await saveLibraryItem(kind, {
+  const summary = {
     name: card.name,
-    meta: {
-      name: card.name,
-      description: card.fields.description ?? '',
-      personality: card.fields.personality ?? '',
-      greeting: card.fields.greeting ?? card.greetings[0] ?? '',
-      alternateGreetings: card.greetings.slice(1),
-      format: card.format,
-    },
+    description: card.fields.description ?? '',
+    personality: card.fields.personality ?? '',
+    greeting: card.fields.greeting ?? card.greetings[0] ?? '',
+    alternateGreetings: card.greetings.slice(1),
+    format: card.format,
+  }
+  const saved = await saveLibraryItem(kind, {
+    name: card.name,
+    meta: summary,
     blob,
     imageName: blob ? 'portrait.png' : undefined,
   })
+  const portrait = saved.imageUrl || card.avatar
+  if (kind === 'personas') {
+    const persona = parsedCardToLibraryPersona(card, saved.id, portrait)
+    upsertLibraryPersona(persona)
+    await saveLibraryItem(kind, {
+      id: saved.id,
+      name: persona.name,
+      meta: { ...summary, cardData: libraryCardSnapshot(persona) },
+      imageName: saved.imageName,
+    })
+  } else {
+    const character = parsedCardToLibraryCharacter(card, saved.id, portrait)
+    upsertLibraryCharacter(character)
+    await saveLibraryItem(kind, {
+      id: saved.id,
+      name: character.name,
+      meta: { ...summary, cardData: libraryCardSnapshot(character) },
+      imageName: saved.imageName,
+    })
+  }
+  void useAppStore.getState().persist()
 }
 
 function classLabel(item: LibraryRecord, tab: LibraryTab): string {
@@ -171,7 +228,10 @@ function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: L
         const position = owner?.avatarPosition
         return (
           <article key={item.id} className="thumb-tile card-tile">
-            <button className="thumb-hit" onClick={() => openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)}>
+            <button className="thumb-hit" onClick={() => {
+              ensureLibraryCardInStore(item, tab)
+              openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)
+            }}>
               {portrait ? (
                 <img src={portrait} alt="" style={{ objectPosition: avatarPositionCss(position) }} />
               ) : (
@@ -184,6 +244,7 @@ function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: L
             </div>
             <div className="thumb-actions">
               <button className="icon-btn" title="Start Chat" onClick={() => {
+                ensureLibraryCardInStore(item, tab)
                 const personaId = useAppStore.getState().activePersonaId
                 createChat({
                   title: item.name,
@@ -194,7 +255,10 @@ function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: L
                   ruleset: 'dnd-5.2.1',
                 })
               }}><MessageSquare size={14} /></button>
-              <button className="icon-btn" title="Edit" onClick={() => openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)}><Pencil size={14} /></button>
+              <button className="icon-btn" title="Edit" onClick={() => {
+                ensureLibraryCardInStore(item, tab)
+                openCardEditor(tab === 'personas' ? 'persona' : 'character', item.id)
+              }}><Pencil size={14} /></button>
               <button className="icon-btn" title="Delete" onClick={() => void deleteLibraryItem(tab, item.id).then(() => {
                 if (tab === 'characters') useAppStore.setState({ characters: useAppStore.getState().characters.filter((character) => character.id !== item.id) })
                 if (tab === 'personas') useAppStore.setState({ personas: useAppStore.getState().personas.filter((persona) => persona.id !== item.id) })
