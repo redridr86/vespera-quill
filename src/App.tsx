@@ -30,6 +30,9 @@ import { namePaintStyle, speakerColors, splitDialogue } from './lib/colors'
 import { displayMessage } from './lib/swipeImages'
 import { PresetVariablePickers } from './ui/PresetVariablePickers'
 import { resolveActivePreset } from './lib/chatPresets'
+import { IllustratorReviewModal } from './ui/IllustratorReviewModal'
+import { ChatGalleryModal } from './ui/ChatGalleryModal'
+import { IllustratorChatSettings, IllustratorGlobalSettings } from './ui/IllustratorPanel'
 
 const THEMES: { id: ThemeId; name: string }[] = [
   { id: 'midnight', name: 'Vespera Midnight' },
@@ -652,12 +655,14 @@ function SwipeControls({ messageId }: { messageId: string }) {
 function MessageActions({ messageId }: { messageId: string }) {
   const message = useAppStore((s) => s.messages.find((item) => item.id === messageId))
   const openImageDraft = useAppStore((s) => s.openImageDraft)
+  const runIllustrator = useAppStore((s) => s.runIllustrator)
   if (!message) return null
   const visible = displayMessage(message)
   return (
     <div className="toolbar message-actions">
       <SwipeControls messageId={messageId} />
-      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'message'))}><ImageIcon size={14} /> Illustrate message</button>
+      <button className="chip" data-testid={`illustrate-message-${messageId}`} onClick={() => void runIllustrator({ trigger: 'manual', messageId })}><ImageIcon size={14} /> Illustrate</button>
+      <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'message'))}><ImageIcon size={14} /> Edit image prompt</button>
       <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'backdrop'))}>Set VN backdrop</button>
       <button className="chip" onClick={() => openImageDraft(draftPromptForMessage(visible, 'portrait'))}>Set VN portrait</button>
     </div>
@@ -815,6 +820,8 @@ function Composer({ placeholder, compact }: { placeholder: string; compact?: boo
         <button className="chip" onClick={() => rollExpression('1d20', 'd20')}><Dices size={14} /> Roll</button>
         <button className="chip" onClick={() => void continueStory()} disabled={busy}><Sparkles size={14} /> AI Continue</button>
         <button className="chip" onClick={() => openImageDraft(draftPromptForComposer())}><ImageIcon size={14} /> Generate Scene / Image</button>
+        <button className="chip" data-testid="open-gallery" onClick={() => setModal('gallery')}><ImageIcon size={14} /> Gallery</button>
+        <button className="chip" data-testid="composer-illustrate" onClick={() => void useAppStore.getState().runIllustrator({ trigger: 'manual' })}><ImageIcon size={14} /> Illustrate</button>
         <button className="chip" onClick={() => void runManualSearch()} disabled={busy}><Search size={14} /> Search</button>
         <button className={`chip ${chat?.webSearchEnabled ? 'active' : ''}`} onClick={() => setChatWebSearch(!chat?.webSearchEnabled)}>Web Search</button>
         <button className="chip" onClick={() => setModal('chat-settings')}>Chat Settings</button>
@@ -1055,6 +1062,8 @@ function Modals() {
         {modal === 'card' && null}
         {modal === 'image' && <ImageGenModal />}
         {modal === 'chat-settings' && <ChatSettingsModal />}
+        {modal === 'gallery' && <ChatGalleryModal />}
+        {modal === 'illustrator-review' && <IllustratorReviewModal />}
       </div>
     </div>
   )
@@ -1074,6 +1083,8 @@ function modalTitle(modal: string) {
     card: 'Character & Persona Card',
     image: 'Generate Image',
     'chat-settings': 'Chat Settings',
+    gallery: 'Gallery',
+    'illustrator-review': 'Review Image Prompt',
   }[modal] ?? 'Studio'
 }
 
@@ -1220,6 +1231,7 @@ function SettingsModal() {
       <WebSearchSettingsPanel />
       <CompendiumSearchSettings />
       <button className="ghost" onClick={resetSample}>Restore sample campaign</button>
+      <IllustratorGlobalSettings />
       <InstallSettings />
       <p className="small muted" style={{ marginTop: 16 }}>Vespera Quill v{APP_VERSION}</p>
     </>
@@ -1256,6 +1268,7 @@ function ChatSettingsModal() {
       </label>
       <label className="small"><input type="checkbox" checked={Boolean(chat.webSearchEnabled)} onChange={(e) => setChatWebSearch(e.target.checked)} /> Automatically search the web when a message needs live or factual info</label>
       <PresetVariablePickers preset={preset} values={chat.presetChoices ?? {}} onChange={setChatPresetChoices} />
+      <IllustratorChatSettings />
     </>
   )
 }

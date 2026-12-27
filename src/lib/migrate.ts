@@ -10,6 +10,7 @@ import { DEFAULT_WEB_SEARCH } from './chatSearch'
 import { sheetFromCharacter, sheetFromPersona } from './sheets'
 import { migrateCreatorNotesTitle } from './cardDisplay'
 import { reimportEmptyLorebooks } from './lorebooks'
+import { ensureIllustratorSettings } from './illustrator/defaults'
 
 export function defaultPersona(id = 'persona-wanderer', name = 'Wanderer'): Persona {
   return {
@@ -77,6 +78,10 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
   if (!connectors.some((connector) => connector.kind === 'image' && connector.image)) {
     connectors.push(...defaultConnectors().filter((connector) => connector.kind === 'image').map(migrateConnector))
   }
+  if (!connectors.some((connector) => connector.id === 'text-agent')) {
+    const agent = defaultConnectors().find((connector) => connector.id === 'text-agent')
+    if (agent) connectors.push(agent)
+  }
   const chats = (saved.chats?.length ? saved.chats : [fallbackChat(saved, characters, personas)]).map((chat) =>
     ensureChatSheets(
       {
@@ -92,6 +97,8 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
         lorebookSetIds: chat.lorebookSetIds ?? [],
         greetingIndex: chat.greetingIndex ?? 0,
         lorebookRuntime: chat.lorebookRuntime ?? {},
+        illustrator: chat.illustrator ?? {},
+        illustratorRuntime: chat.illustratorRuntime ?? { messagesSinceImage: 0 },
       },
       characters,
       personas,
@@ -143,6 +150,7 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
       ...(saved.webSearch ?? {}),
     },
     demoMode: saved.demoMode ?? true,
+    illustrator: ensureIllustratorSettings(saved.illustrator),
     sheetDockOpen: Boolean(saved.sheetDockOpen),
     sheetDockWidth: saved.sheetDockWidth ?? 520,
     sheetFullView: Boolean(saved.sheetFullView),
