@@ -30,6 +30,8 @@ export function ZoomableImage({
   alt,
   title,
   caption,
+  prompt,
+  negative,
   className,
   style,
 }: {
@@ -37,6 +39,8 @@ export function ZoomableImage({
   alt?: string
   title?: string
   caption?: string
+  prompt?: string
+  negative?: string
   className?: string
   style?: React.CSSProperties
 }) {
@@ -51,7 +55,7 @@ export function ZoomableImage({
       style={{ cursor: 'zoom-in', ...style }}
       onClick={(event) => {
         event.stopPropagation()
-        lightbox.open({ src, title: title ?? alt, caption })
+        lightbox.open({ src, title: title ?? alt, caption, prompt, negative })
       }}
     />
   )
@@ -68,6 +72,8 @@ function LightboxModal({
   const drag = useRef<{ x: number; y: number } | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [dims, setDims] = useState('')
+  const [promptsOpen, setPromptsOpen] = useState(false)
+  const hasPrompts = Boolean(image.prompt || image.negative)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -99,9 +105,20 @@ function LightboxModal({
           <button className="chip" onClick={() => setState((current) => resetLightbox(current, 'fit'))}>Fit</button>
           <button className="chip" onClick={() => setState((current) => resetLightbox(current, '100%'))}>100%</button>
           <button className="chip" onClick={() => setState((current) => resetLightbox(current, 'reset'))}>Reset</button>
+          {hasPrompts && (
+            <button className="chip" data-testid="image-prompt-dropdown" onClick={() => setPromptsOpen((value) => !value)}>
+              Prompts {promptsOpen ? '▴' : '▾'}
+            </button>
+          )}
           <a className="chip" href={image.src} download={`${(image.title || 'vespera-image').replace(/\s+/g, '-')}.png`}>Download</a>
           <button className="chip" onClick={() => setState(closedLightbox())}>Close</button>
         </div>
+        {promptsOpen && hasPrompts && (
+          <div className="lightbox-prompts" data-testid="image-prompt-panel">
+            <div><b>Positive</b><p className="small">{image.prompt || '—'}</p></div>
+            <div><b>Negative</b><p className="small">{image.negative || '—'}</p></div>
+          </div>
+        )}
         <div
           ref={stageRef}
           className="lightbox-stage"
@@ -123,6 +140,9 @@ function LightboxModal({
               transform: `translate(${state.panX}px, ${state.panY}px) scale(${state.fit ? 1 : state.zoom})`,
               maxWidth: state.fit ? '100%' : 'none',
               maxHeight: state.fit ? '100%' : 'none',
+              width: state.fit ? 'auto' : undefined,
+              height: state.fit ? 'auto' : undefined,
+              objectFit: 'contain',
               cursor: state.zoom > 1 || !state.fit ? 'grab' : 'zoom-in',
             }}
             onLoad={(event) => {

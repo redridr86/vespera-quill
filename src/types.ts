@@ -3,8 +3,16 @@ export type ChatPlayMode = 'roleplay' | 'conversation' | 'game'
 export type WrapFormat = 'xml' | 'markdown' | 'none'
 export type WebSearchProvider = 'auto' | 'duckduckgo' | 'wikipedia' | 'tavily' | 'brave' | 'searxng'
 export type StudioView = 'play' | 'library'
-export type LibraryTab = 'characters' | 'personas' | 'images'
+export type LibraryTab = 'characters' | 'personas' | 'images' | 'backgrounds'
 export type LeftDockTab = 'cast' | 'bible' | 'packs' | 'chats' | 'lorebooks' | 'presets'
+export type RightDockTab = 'sheet' | 'combat' | 'director' | 'dials' | 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls'
+export type AgentId = 'illustrator' | 'summarizer' | 'state' | 'dice' | 'quests' | 'relationships' | 'cyoa' | 'lorekeeper' | 'maps'
+export type CyoaUseMode = 'send' | 'insert'
+export type DicePlayMode = 'auto' | 'physical'
+export type PartyControlMode = 'all' | 'own' | 'per-character'
+export type DmStrictnessMode = 'strict' | 'loose' | 'slider'
+export type WeatherKind = 'clear' | 'rain' | 'snow' | 'fog' | 'storm' | 'wind'
+export type ChatExportFormat = 'jsonl' | 'text' | 'markdown' | 'html'
 export type LorebookScope = 'global' | 'world' | 'character'
 export type ChatPresetScope = 'global' | 'world' | 'chat'
 export type InventoryBag = 'equipment' | 'backpack' | 'party'
@@ -405,6 +413,7 @@ export interface ChatSwipe {
   imageUrl?: string
   imageId?: string
   imagePrompt?: string
+  imageNegative?: string
 }
 
 export interface ChatSearchHit {
@@ -428,11 +437,13 @@ export interface ChatMessage {
   imageUrl?: string
   imageId?: string
   imagePrompt?: string
+  imageNegative?: string
   swipes?: ChatSwipe[]
   activeSwipeIndex?: number
   searchSources?: ChatSearchHit[]
   searchQuery?: string
   greeting?: boolean
+  hiddenSwipeIds?: string[]
 }
 
 export interface ChatSession {
@@ -461,6 +472,26 @@ export interface ChatSession {
   illustratorRuntime?: IllustratorRuntime
   chatSummary?: string
   authorNotes?: string
+  folderId?: string | null
+  parentChatId?: string | null
+  branchFromMessageId?: string | null
+  agents?: ChatAgents
+  textConnectorId?: string
+  textModel?: string
+  quests?: QuestEntry[]
+  relationships?: RelationshipEntry[]
+  sceneState?: SceneState
+  cyoaChoices?: CyoaChoice[]
+  cyoaEditing?: boolean
+  diceHistory?: DiceRoll[]
+  partyControl?: PartyControlMode
+  controlledCharacterIds?: string[]
+  dmStrictness?: DmStrictnessMode
+  dmSlider?: number
+  backgroundId?: string
+  weather?: WeatherKind
+  lastActiveLore?: ActiveLoreHit[]
+  messagesSinceSummary?: number
   createdAt: number
   updatedAt: number
 }
@@ -627,6 +658,7 @@ export interface Lorebook {
   chatIds?: string[]
   folders?: LorebookFolder[]
   tags?: string[]
+  semanticSearch?: boolean
 }
 
 export interface LorebookBinding {
@@ -792,7 +824,7 @@ export interface LayoutState {
   leftCollapsed: boolean
   rightCollapsed: boolean
   leftTab: LeftDockTab
-  rightTab: 'sheet' | 'combat' | 'director' | 'dials'
+  rightTab: RightDockTab
 }
 
 export interface LayoutPreset {
@@ -801,6 +833,103 @@ export interface LayoutPreset {
   viewMode: ViewMode
   theme: ThemeId
   layout: LayoutState
+}
+
+export interface ChatAgents {
+  illustrator: boolean
+  summarizer: boolean
+  state: boolean
+  dice: boolean
+  quests: boolean
+  relationships: boolean
+  cyoa: boolean
+  lorekeeper: boolean
+  maps: boolean
+}
+
+export interface QuestEntry {
+  id: string
+  title: string
+  status: 'active' | 'complete' | 'failed'
+  notes: string
+}
+
+export interface RelationshipEntry {
+  id: string
+  fromName: string
+  toName: string
+  label: string
+  score: number
+}
+
+export interface SceneState {
+  location: string
+  time: string
+  weather: WeatherKind
+  inventory: string
+  notes: string
+}
+
+export interface CyoaChoice {
+  id: string
+  label: string
+  text: string
+}
+
+export interface ActiveLoreHit {
+  bookId: string
+  bookName: string
+  entryId: string
+  title: string
+  source: 'constant' | 'keyword' | 'sticky' | 'recursive' | 'semantic'
+  matchedKeys: string[]
+}
+
+export interface ChatFolder {
+  id: string
+  name: string
+  parentId: string | null
+  characterId?: string
+  order: number
+}
+
+export interface BackgroundAsset {
+  id: string
+  name: string
+  url: string
+  place: string
+  tags: string[]
+  source: 'upload' | 'generated'
+  prompt?: string
+  negative?: string
+  createdAt: number
+}
+
+export interface MapPin {
+  id: string
+  name: string
+  x: number
+  y: number
+  notes: string
+}
+
+export interface WorldMapRecord {
+  worldId: string
+  imageUrl: string
+  prompt?: string
+  pins: MapPin[]
+}
+
+export interface AppSettings {
+  openBrowserOnStart: boolean
+  cyoaChoiceCount: number
+  cyoaUseMode: CyoaUseMode
+  summarizeEvery: number
+  diceSounds: boolean
+  dicePlayMode: DicePlayMode
+  weatherEnabled: boolean
+  weatherIntensity: number
+  starredModels: string[]
 }
 
 export interface Combatant {
@@ -813,6 +942,8 @@ export interface Combatant {
   ac: number
   enemy: boolean
   conditions: string[]
+  conditionDurations?: Record<string, number>
+  initiativeRolled?: boolean
 }
 
 export interface CombatState {
@@ -899,6 +1030,10 @@ export interface AppSnapshot {
   sheetFullView: boolean
   sheetOwnerId: string
   chatSettingsOpen?: boolean
+  appSettings: AppSettings
+  chatFolders: ChatFolder[]
+  backgrounds: BackgroundAsset[]
+  worldMaps: Record<string, WorldMapRecord>
 }
 
 export interface CreateChatInput {
@@ -915,4 +1050,10 @@ export interface CreateChatInput {
   greetingIndex?: number
   lorebookIds?: string[]
   lorebookSetIds?: string[]
+  agents?: ChatAgents
+  textConnectorId?: string
+  textModel?: string
+  partyControl?: PartyControlMode
+  dmStrictness?: DmStrictnessMode
+  dmSlider?: number
 }

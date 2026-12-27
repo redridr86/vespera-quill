@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../store'
-import type { ChatPlayMode, RulesetId, ViewMode } from '../types'
+import type { ChatAgents, ChatPlayMode, RulesetId, ViewMode } from '../types'
 import { RULESET_PRESETS } from '../lib/srd'
 import { PresetVariablePickers } from './PresetVariablePickers'
 import { resolvePresetChoices } from '../lib/marinaraPreset'
 import { characterGreetingList, greetingPreview, greetingTitle } from '../lib/greetings'
 import { castTagline } from '../lib/cardDisplay'
+import { DEFAULT_CHAT_AGENTS } from '../lib/appSettings'
+import { AgentsStep } from './AgentsStep'
 
 type WizardStep = 'name' | 'preset' | 'variables' | 'cast' | 'lorebooks' | 'agents'
 
@@ -15,7 +17,7 @@ const STEPS: { id: WizardStep; title: string; body: string }[] = [
   { id: 'variables', title: 'Preset variables', body: 'Choose values for the selected preset.' },
   { id: 'cast', title: 'Persona & Characters', body: 'Choose who you are and who joins the scene.' },
   { id: 'lorebooks', title: 'Lorebooks', body: 'Attach lorebooks or a lorebook set to this chat.' },
-  { id: 'agents', title: 'Agents', body: 'Illustrator is built into Vespera Quill. You can change its chat settings after the chat is created.' },
+  { id: 'agents', title: 'Agents', body: 'Turn Illustrator and the other story agents on for this chat.' },
 ]
 
 export function CreateChatModal() {
@@ -47,6 +49,7 @@ export function CreateChatModal() {
   const [lorebookIds, setLorebookIds] = useState<string[]>([])
   const [lorebookSetIds, setLorebookSetIds] = useState<string[]>([])
   const [connectorId, setConnectorId] = useState(connectors.find((item) => item.kind === 'text')?.id ?? '')
+  const [agents, setAgents] = useState<ChatAgents>({ ...DEFAULT_CHAT_AGENTS })
 
   useEffect(() => {
     if (!pending) return
@@ -75,6 +78,8 @@ export function CreateChatModal() {
       greetingIndex,
       lorebookIds,
       lorebookSetIds,
+      agents,
+      textConnectorId: connectorId,
     })
     useAppStore.setState({ pendingNewChat: null })
   }
@@ -214,9 +219,7 @@ export function CreateChatModal() {
           ))}
         </>
       )}
-      {current.id === 'agents' && (
-        <p>Illustrator is built into Vespera Quill. After this chat starts, open Chat Settings to choose a prompt mode, writer model, and image connection.</p>
-      )}
+      {current.id === 'agents' && <AgentsStep agents={agents} onChange={setAgents} />}
       <label className="small"><input type="checkbox" checked={webSearchEnabled} onChange={(e) => setWebSearchEnabled(e.target.checked)} /> Enable web search for this chat</label>
       <div className="toolbar">
         <button className="ghost" onClick={() => step === 0 ? setPhase('path') : setStep(step - 1)}>Back</button>

@@ -1,0 +1,117 @@
+import { useAppStore } from '../store'
+import { ZoomableImage } from './Lightbox'
+
+export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls' }) {
+  const chats = useAppStore((s) => s.chats)
+  const activeChatId = useAppStore((s) => s.activeChatId)
+  const chat = chats.find((item) => item.id === activeChatId)
+  const updateActiveChat = useAppStore((s) => s.updateActiveChat)
+  const summarizeNow = useAppStore((s) => s.summarizeNow)
+  const worldMaps = useAppStore((s) => s.worldMaps)
+  const activeWorldId = useAppStore((s) => s.activeWorldId)
+  const addWorldPin = useAppStore((s) => s.addWorldPin)
+  if (!chat) return <p className="small muted">No active chat.</p>
+
+  if (tab === 'quests') {
+    return (
+      <div data-testid="quest-tracker">
+        <div className="section-label">Quests</div>
+        {(chat.quests ?? []).map((quest) => (
+          <div key={quest.id} className="widget" style={{ marginBottom: 8 }}>
+            <b>{quest.title}</b>
+            <div className="small muted">{quest.status}</div>
+            <textarea rows={2} value={quest.notes} onChange={(e) => updateActiveChat({ quests: (chat.quests ?? []).map((item) => item.id === quest.id ? { ...item, notes: e.target.value } : item) })} />
+          </div>
+        ))}
+        <button className="chip" onClick={() => updateActiveChat({ quests: [{ id: crypto.randomUUID(), title: 'New quest', status: 'active', notes: '' }, ...(chat.quests ?? [])] })}>Add quest</button>
+      </div>
+    )
+  }
+
+  if (tab === 'relationships') {
+    return (
+      <div data-testid="relationship-tracker">
+        <div className="section-label">Relationships</div>
+        {(chat.relationships ?? []).map((row) => (
+          <div key={row.id} className="widget" style={{ marginBottom: 8 }}>
+            <b>{row.fromName} → {row.toName}</b>
+            <div className="small muted">{row.label} · {row.score}</div>
+          </div>
+        ))}
+        {!(chat.relationships ?? []).length && <p className="small muted">No tracked relationships yet.</p>}
+      </div>
+    )
+  }
+
+  if (tab === 'state') {
+    const state = chat.sceneState ?? { location: '', time: '', weather: 'clear' as const, inventory: '', notes: '' }
+    return (
+      <div data-testid="state-tracker">
+        <div className="section-label">State</div>
+        <label className="field">Location<input value={state.location} onChange={(e) => updateActiveChat({ sceneState: { ...state, location: e.target.value } })} /></label>
+        <label className="field">Time<input value={state.time} onChange={(e) => updateActiveChat({ sceneState: { ...state, time: e.target.value } })} /></label>
+        <label className="field">Weather<input value={state.weather} onChange={(e) => updateActiveChat({ sceneState: { ...state, weather: e.target.value as typeof state.weather }, weather: e.target.value as typeof state.weather })} /></label>
+        <label className="field">Inventory<textarea rows={3} value={state.inventory} onChange={(e) => updateActiveChat({ sceneState: { ...state, inventory: e.target.value } })} /></label>
+      </div>
+    )
+  }
+
+  if (tab === 'map') {
+    const map = worldMaps[activeWorldId]
+    return (
+      <div data-testid="world-map">
+        <div className="section-label">World Map</div>
+        {map?.imageUrl ? <ZoomableImage className="world-map-image" src={map.imageUrl} alt="World map" title="World map" prompt={map.prompt} /> : <p className="small muted">Generate or upload a map in Chat Settings.</p>}
+        <div className="world-map-pins">
+          {(map?.pins ?? []).map((pin) => (
+            <div key={pin.id} className="widget" style={{ marginTop: 8 }}>
+              <b>{pin.name}</b>
+              <div className="small muted">{pin.notes || 'Discovered'}</div>
+            </div>
+          ))}
+        </div>
+        <button className="chip" onClick={() => {
+          const name = window.prompt('Place name')
+          if (name) addWorldPin(name)
+        }}>Add pin</button>
+      </div>
+    )
+  }
+
+  if (tab === 'summary') {
+    return (
+      <div data-testid="chat-summary">
+        <div className="section-label">Running summary</div>
+        <textarea rows={10} value={chat.chatSummary ?? ''} onChange={(e) => updateActiveChat({ chatSummary: e.target.value })} />
+        <button className="gold-btn" onClick={() => summarizeNow()}>Summarize now</button>
+      </div>
+    )
+  }
+
+  if (tab === 'context') {
+    return (
+      <div data-testid="active-context">
+        <div className="section-label">Active Context</div>
+        {(chat.lastActiveLore ?? []).map((hit) => (
+          <div key={`${hit.bookId}-${hit.entryId}`} className="widget" style={{ marginBottom: 8 }}>
+            <b>{hit.title}</b>
+            <div className="small muted">{hit.bookName} · {hit.source} · {hit.matchedKeys.join(', ')}</div>
+          </div>
+        ))}
+        {!(chat.lastActiveLore ?? []).length && <p className="small muted">No lore fired on the last reply.</p>}
+      </div>
+    )
+  }
+
+  return (
+    <div data-testid="roll-history">
+      <div className="section-label">Roll history</div>
+      {(chat.diceHistory ?? []).map((roll, index) => (
+        <div key={`${roll.detail}-${index}`} className="widget" style={{ marginBottom: 8 }}>
+          <b>{roll.label ?? roll.expression}</b>
+          <div className="small muted">{roll.detail}</div>
+        </div>
+      ))}
+    </div>
+  )
+}

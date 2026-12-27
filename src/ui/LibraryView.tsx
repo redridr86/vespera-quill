@@ -22,11 +22,13 @@ import {
 } from '../lib/libraryCards'
 import { useLightbox } from './Lightbox'
 import { avatarPositionCss } from './Avatar'
+import { BackgroundsLibrary } from './BackgroundsLibrary'
 
 const TABS: { id: LibraryTab; label: string }[] = [
   { id: 'characters', label: 'Characters' },
   { id: 'personas', label: 'Personas' },
   { id: 'images', label: 'Images' },
+  { id: 'backgrounds', label: 'Backgrounds' },
 ]
 
 export function LibraryView() {
@@ -39,7 +41,11 @@ export function LibraryView() {
 
   async function refresh(tab = libraryTab) {
     setBridge(await libraryBridgeMode())
-    setItems(await listLibrary(tab))
+    if (tab === 'backgrounds') {
+      setItems([])
+      return
+    }
+    setItems(await listLibrary(tab as 'characters' | 'personas' | 'images'))
   }
 
   useEffect(() => {
@@ -68,9 +74,11 @@ export function LibraryView() {
       </div>
       {error && <p style={{ color: 'var(--danger)', padding: '0 24px' }}>{error}</p>}
       <div className="library-gallery-wrap">
-        <LibraryActions tab={libraryTab} onChanged={() => void refresh(libraryTab)} />
+        {libraryTab !== 'backgrounds' && <LibraryActions tab={libraryTab} onChanged={() => void refresh(libraryTab)} />}
         {libraryTab === 'images' ? (
           <ImageGallery items={items} onPreview={setPreview} onChanged={() => void refresh('images')} />
+        ) : libraryTab === 'backgrounds' ? (
+          <BackgroundsLibrary />
         ) : (
           <CardGallery items={items} tab={libraryTab} onChanged={() => void refresh(libraryTab)} />
         )}
@@ -80,7 +88,7 @@ export function LibraryView() {
   )
 }
 
-function LibraryActions({ tab, onChanged }: { tab: LibraryTab; onChanged: () => void }) {
+function LibraryActions({ tab, onChanged }: { tab: Exclude<LibraryTab, 'backgrounds'>; onChanged: () => void }) {
   const setToast = useAppStore((s) => s.setToast)
 
   async function createBlank() {
@@ -229,7 +237,7 @@ function classLabel(item: LibraryRecord, tab: LibraryTab): string {
   return level ? `Level ${level} ${className}` : className
 }
 
-function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: LibraryTab; onChanged: () => void }) {
+function CardGallery({ items, tab, onChanged }: { items: LibraryRecord[]; tab: Exclude<LibraryTab, 'backgrounds' | 'images'>; onChanged: () => void }) {
   const openCardEditor = useAppStore((s) => s.openCardEditor)
   const setToast = useAppStore((s) => s.setToast)
   return (

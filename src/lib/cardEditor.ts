@@ -1,4 +1,5 @@
 import type { Character, Persona } from '../types'
+import { cardGalleryImages } from './cardGallery'
 
 export type CardSectionId =
   | 'basics'
@@ -38,7 +39,7 @@ export function sectionStatus(id: CardSectionId, card: Partial<Character> & Part
   if (id === 'personality') return `${personalityFilled(card)} of 5`
   if (id === 'appearance') return card.appearance?.trim() ? 'Filled' : 'Empty'
   if (id === 'colors') return card.colors?.nameColor || card.colors?.dialogueColor || card.colors?.primary ? 'Set' : 'Empty'
-  if (id === 'images') return `${(card.images?.length ?? 0) + (card.outfits?.length ?? 0) + (card.portrait ? 1 : 0)}`
+  if (id === 'images') return `${cardGalleryImages(card).length}`
   if (id === 'greetings') {
     const count = (card.greeting ? 1 : 0) + (card.alternateGreetings?.length ?? 0)
     return count ? String(count) : 'None'

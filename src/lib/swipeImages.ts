@@ -8,6 +8,7 @@ export function createSwipe(content: string, extras: Partial<ChatSwipe> = {}): C
     imageUrl: extras.imageUrl,
     imageId: extras.imageId,
     imagePrompt: extras.imagePrompt,
+    imageNegative: extras.imageNegative,
   }
 }
 
@@ -21,6 +22,7 @@ export function migrateMessageSwipes(message: ChatMessage): ChatMessage {
       imageUrl: active.imageUrl,
       imageId: active.imageId,
       imagePrompt: active.imagePrompt,
+      imageNegative: active.imageNegative,
       activeSwipeIndex: index,
     }
   }
@@ -29,6 +31,7 @@ export function migrateMessageSwipes(message: ChatMessage): ChatMessage {
     imageUrl: message.imageUrl,
     imageId: message.imageId,
     imagePrompt: message.imagePrompt,
+    imageNegative: message.imageNegative,
   })
   return {
     ...message,
@@ -65,16 +68,16 @@ export function addSwipe(message: ChatMessage, content: string): ChatMessage {
 
 export function attachImageToActiveSwipe(
   message: ChatMessage,
-  image: { imageUrl: string; imageId?: string; imagePrompt?: string },
+  image: { imageUrl: string; imageId?: string; imagePrompt?: string; imageNegative?: string },
 ): ChatMessage {
   const migrated = migrateMessageSwipes(message)
   const index = migrated.activeSwipeIndex ?? 0
   const swipes = (migrated.swipes ?? []).map((swipe, swipeIndex) => (
     swipeIndex === index
-      ? { ...swipe, imageUrl: image.imageUrl, imageId: image.imageId, imagePrompt: image.imagePrompt }
+      ? { ...swipe, imageUrl: image.imageUrl, imageId: image.imageId, imagePrompt: image.imagePrompt, imageNegative: image.imageNegative }
       : swipe
   ))
-  return migrateMessageSwipes({ ...migrated, swipes, imageUrl: undefined, imageId: undefined, imagePrompt: undefined })
+  return migrateMessageSwipes({ ...migrated, swipes, imageUrl: undefined, imageId: undefined, imagePrompt: undefined, imageNegative: undefined })
 }
 
 export function copyImageToSwipe(message: ChatMessage, fromIndex: number, toIndex: number): ChatMessage {
@@ -88,6 +91,7 @@ export function copyImageToSwipe(message: ChatMessage, fromIndex: number, toInde
     imageUrl: source.imageUrl,
     imageId: source.imageId,
     imagePrompt: source.imagePrompt,
+    imageNegative: source.imageNegative,
   }
   return migrateMessageSwipes({ ...migrated, swipes })
 }

@@ -13,6 +13,8 @@ import { handleFetchImageRequest } from './scripts/fetch-image.mjs'
 import { handleCompendiumPromptRequest } from './scripts/compendium-prompt.mjs'
 import { handleCompendiumArtRequest } from './scripts/compendium-art-fs.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
+import { handleSettingsRequest } from './scripts/settings-fs.mjs'
+import { handleUserDataRequest } from './scripts/userdata-fs.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const appVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
@@ -48,6 +50,14 @@ function libraryBridgePlugin(): Plugin {
       }
       if (url.startsWith('/api/proxy')) {
         void handleProxyRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/settings')) {
+        void handleSettingsRequest(req, res, root)
+        return
+      }
+      if (url.startsWith('/api/userdata')) {
+        void handleUserDataRequest(req, res, root)
         return
       }
       if (!url.startsWith('/api/library')) {

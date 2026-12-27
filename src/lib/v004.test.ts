@@ -154,6 +154,6 @@ describe('5e sheet importer and state', () => {
     expect(ddb.abilities.str).toBe(16)
     const blank = createBlankSheet({ ownerId: 'x', ownerKind: 'character', name: 'X', ruleset: 'dnd-5.2.1' })
     expect(blank.attunement).toEqual(['', '', ''])
-    expect(APP_VERSION).toBe('0.0.9')
+    expect(APP_VERSION).toBe('0.1.0')
   })
 })

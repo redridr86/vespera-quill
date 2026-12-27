@@ -2,6 +2,8 @@ export interface LightboxImage {
   src: string
   title?: string
   caption?: string
+  prompt?: string
+  negative?: string
 }
 
 export interface LightboxViewState {

@@ -89,6 +89,7 @@ export function LorebookEditor({ bookId }: { bookId: string }) {
               <div className="lorebook-toggle-row">
                 <Toggle label="Enabled" hint="When off, entries in this lorebook won't activate" checked={current.enabled} onChange={(enabled) => patch({ enabled })} />
                 <Toggle label="Global" hint="Active in every chat when this lorebook is enabled" checked={Boolean(current.isGlobal)} onChange={(isGlobal) => patch({ isGlobal })} />
+                <Toggle label="Semantic search" hint="Optional. Keyword matching stays the default. Uses a local embedding model, or a connected provider when available." checked={Boolean(current.semanticSearch)} onChange={(semanticSearch) => patch({ semanticSearch })} />
               </div>
               <div className="section-label">Linked Characters</div>
               <div className="pill-row">

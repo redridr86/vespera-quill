@@ -10,13 +10,14 @@ import type {
   Persona,
 } from '../types'
 import { estimateTokens, testPrimaryKeys, testSecondaryKeys, type KeywordMatchOptions } from './lorebookMatch'
+import { semanticMatch } from './semanticLore'
 import { resolvePosition } from './lorebooks'
 
 export interface ActivatedLore {
   book: Lorebook
   entry: LorebookEntry
   matchedKeys: string[]
-  source: 'constant' | 'keyword' | 'sticky' | 'recursive'
+  source: 'constant' | 'keyword' | 'sticky' | 'recursive' | 'semantic'
 }
 
 export interface LorebookScanResult {
@@ -217,9 +218,15 @@ export function activateLorebooks(options: {
     const depth = entry.scanDepth == null ? book.scanDepth : entry.scanDepth
     const haystack = depth === 0 ? scanText(options.messages, options.userText, 0) : (text || scanText(options.messages, options.userText, depth || book.scanDepth))
     const hit = entryMatches(entry, haystack)
-    if (!hit.matched) return
+    const semantic = !hit.matched && book.semanticSearch ? semanticMatch(haystack, `${entry.keys.join(' ')} ${entry.comment} ${entry.content}`) : { matched: false, score: 0 }
+    if (!hit.matched && !semantic.matched) return
     if (entry.useProbability && random() * 100 >= entry.probability) return
-    activated.push({ book, entry, matchedKeys: hit.keys, source: entry.constant ? 'constant' : recursionPass ? 'recursive' : 'keyword' })
+    activated.push({
+      book,
+      entry,
+      matchedKeys: hit.matched ? hit.keys : [`semantic:${semantic.score.toFixed(2)}`],
+      source: entry.constant ? 'constant' : recursionPass ? 'recursive' : hit.matched ? 'keyword' : 'semantic',
+    })
     seen.add(key)
   }
 

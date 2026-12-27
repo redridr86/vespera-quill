@@ -11,6 +11,8 @@ if errorlevel 1 (
 if not exist "library\characters" mkdir "library\characters"
 if not exist "library\personas" mkdir "library\personas"
 if not exist "library\images" mkdir "library\images"
+if not exist "library\backgrounds" mkdir "library\backgrounds"
+if not exist "library\maps" mkdir "library\maps"
 if not exist "compendium-art" mkdir "compendium-art"
 
 if not exist "dist\index.html" (
@@ -41,7 +43,12 @@ timeout /t 1 /nobreak >nul
 goto waitloop
 
 :ready
-start "" http://127.0.0.1:4173
+set "OPEN_BROWSER=1"
+if exist "library\settings.json" (
+  for /f "delims=" %%A in ('node -e "try{const s=JSON.parse(require('fs').readFileSync('library/settings.json','utf8')); console.log(s.openBrowserOnStart===false?'0':'1')}catch{console.log('1')}"') do set "OPEN_BROWSER=%%A"
+)
+if "%OPEN_BROWSER%"=="1" start "" http://127.0.0.1:4173
+if "%OPEN_BROWSER%"=="0" echo Browser auto-open is off. Open http://127.0.0.1:4173 yourself.
 echo Vespera Quill is running. Keep this window open.
 pause
 endlocal

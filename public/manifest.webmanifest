@@ -1,7 +1,7 @@
 {
   "name": "Vespera Quill",
   "short_name": "Vespera Quill",
-  "version": "0.0.9",
+  "version": "0.1.0",
   "description": "The Open, Modular AI Roleplay Studio",
   "start_url": "./",
   "scope": "./",
