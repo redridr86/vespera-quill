@@ -35,6 +35,11 @@ export type SrdCollection =
   | 'glossary'
 export type TransparentBackgrounds = 'automatic' | 'off' | 'always'
 export type CardEditorTab = 'profile' | 'game-stats' | 'sheets'
+export type IllustratorAspectRatio = 'landscape' | 'portrait' | 'square'
+export type IllustratorCardFace = 'off' | 'full' | 'public'
+export type IllustratorLorebookPosition = 'off' | 'before' | 'after'
+export type IllustratorTrackerMode = 'off' | 'all' | 'pick'
+export type IllustratorTrigger = 'auto' | 'manual'
 
 export interface AbilityScores {
   str: number
@@ -452,8 +457,90 @@ export interface ChatSession {
   lorebookSetIds?: string[]
   greetingIndex?: number
   lorebookRuntime?: Record<string, LorebookEntryRuntime>
+  illustrator?: ChatIllustratorOverrides
+  illustratorRuntime?: IllustratorRuntime
+  chatSummary?: string
+  authorNotes?: string
   createdAt: number
   updatedAt: number
+}
+
+export interface IllustratorPromptOption {
+  id: string
+  name: string
+  description: string
+  promptTemplate: string
+  builtIn?: boolean
+}
+
+export interface IllustratorContextSources {
+  chatHistory: boolean
+  characters: IllustratorCardFace
+  persona: IllustratorCardFace
+  lorebook: IllustratorLorebookPosition
+  chatSummary: boolean
+  authorNotes: boolean
+  tracker: IllustratorTrackerMode
+}
+
+export interface IllustratorSettings {
+  enabled: boolean
+  runInterval: number
+  videoRunInterval: number
+  writerConnectorId: string
+  writerModel: string
+  imageConnectorId: string
+  imageModel: string
+  positiveTags: string
+  negativeTags: string
+  sendAvatarReferences: boolean
+  attachAppearance: boolean
+  contextSize: number
+  maxOutputTokens: number
+  contextSources: IllustratorContextSources
+  generateBackgrounds: boolean
+  styleProfile: string
+  imagesPerGeneration: number
+  illustrationWidth: number
+  illustrationHeight: number
+  reviewPrompts: boolean
+  reasonToasts: boolean
+  defaultTemplateId: string
+  promptTemplates: IllustratorPromptOption[]
+}
+
+export interface ChatIllustratorOverrides {
+  enabled?: boolean
+  runInterval?: number
+  writerConnectorId?: string
+  writerModel?: string
+  imageConnectorId?: string
+  imageModel?: string
+  promptTemplateId?: string
+  sendAvatarReferences?: boolean
+  attachAppearance?: boolean
+  generateBackgrounds?: boolean
+  styleProfile?: string
+  imagesPerGeneration?: number
+}
+
+export interface IllustratorRuntime {
+  messagesSinceImage: number
+  lastLocation?: string
+}
+
+export interface IllustratorReviewDraft {
+  messageId: string
+  prompt: string
+  negativePrompt: string
+  style: string
+  aspectRatio: IllustratorAspectRatio
+  width: number
+  height: number
+  reason: string
+  characters: string[]
+  trigger: IllustratorTrigger
+  generateBackground: boolean
 }
 
 export interface LorebookEntryRuntime {
@@ -806,6 +893,7 @@ export interface AppSnapshot {
   sceneTitle: string
   sceneBackdrop: string
   demoMode: boolean
+  illustrator: IllustratorSettings
   sheetDockOpen: boolean
   sheetDockWidth: number
   sheetFullView: boolean

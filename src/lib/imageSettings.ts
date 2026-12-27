@@ -68,7 +68,7 @@ export function modelsForProvider(provider: string): Array<{ id: string; name: s
   if (provider === 'flux') return [{ id: 'flux-pro', name: 'Flux Pro' }, { id: 'flux-dev', name: 'Flux Dev' }, { id: 'flux-schnell', name: 'Flux Schnell' }]
   if (provider === 'replicate') return [{ id: 'black-forest-labs/flux-schnell', name: 'Flux Schnell' }, { id: 'stability-ai/sdxl', name: 'SDXL' }]
   if (provider === 'fal') return [{ id: 'fal-ai/flux/dev', name: 'Fal Flux Dev' }, { id: 'fal-ai/fast-sdxl', name: 'Fal Fast SDXL' }]
-  if (provider === 'xai-image') return [{ id: 'grok-2-image', name: 'Grok 2 Image' }, { id: 'flux', name: 'Flux' }]
+  if (provider === 'xai-image') return [{ id: 'grok-imagine-image', name: 'Grok Imagine Image' }, { id: 'grok-2-image', name: 'Grok 2 Image' }, { id: 'flux', name: 'Flux' }]
   if (provider === 'a1111') return [{ id: 'sdxl', name: 'SDXL checkpoint' }, { id: 'sd15', name: 'SD 1.5 checkpoint' }]
   if (provider === 'invokeai') return [{ id: 'sdxl', name: 'Invoke SDXL' }, { id: 'flux', name: 'Invoke Flux' }]
   return [{ id: 'flux', name: 'ComfyUI Flux' }, { id: 'sdxl', name: 'ComfyUI SDXL' }, { id: 'sd15', name: 'ComfyUI SD 1.5' }]

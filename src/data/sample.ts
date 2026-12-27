@@ -4,6 +4,7 @@ import { emptyGameStats } from '../lib/gameStats'
 import { sheetFromCharacter, sheetFromPersona } from '../lib/sheets'
 import { createDefaultVesperaPreset } from '../lib/marinaraPreset'
 import { DEFAULT_WEB_SEARCH } from '../lib/chatSearch'
+import { defaultIllustratorSettings } from '../lib/illustrator/defaults'
 
 const abilities = (str: number, dex: number, con: number, int: number, wis: number, cha: number) => ({
   str, dex, con, int, wis, cha,
@@ -510,6 +511,7 @@ export function createSampleSnapshot(): AppSnapshot {
     sceneTitle: 'The Ashen Gate',
     sceneBackdrop: 'northmarch',
     demoMode: true,
+    illustrator: defaultIllustratorSettings(),
     lorebooks: [],
     lorebookBindings: [],
     lorebookSets: [],

@@ -9,7 +9,7 @@ if /I "%~2"=="--no-pause" set "NO_PAUSE=1"
 echo ==================================================
 echo   Vespera Quill In-Place Updater
 echo ==================================================
-echo Preserves: library\, compendium-art\, public\compendium-art\, .env files, and local settings.
+echo Preserves: library\, compendium-art\, public\compendium-art\, .env files, settings, chats, lorebooks, and presets.
 echo.
 
 where node >nul 2>nul

@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.0.7**
+**v0.0.8**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -60,6 +60,14 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.0.8 features
+
+- Built-in Illustrator, not an add-on: a text model writes a scene prompt, then the image connection draws the picture.
+- Automatic post-reply illustration with a default interval of 5 messages, plus manual Illustrate actions in Gallery and on each message.
+- Optional prompt review dialog, named prompt modes (Illustration, Comic Page, Colored Manga, B&W Manga, Background, Selfie), and global plus per-chat settings.
+- xAI writer and image models (`grok-4.7`, `grok-imagine-image`) and NovelAI writer/image support, including native NovelAI negatives, tag-weight preservation, and 832×1216 / 1216×832 / 1024×1024 sizes.
+- Active lorebook entries reach the prompt writer. Providers without a native negative field receive an `Avoid:` clause.
 
 ## v0.0.7 features
 
@@ -176,7 +184,7 @@ The native React 5e character sheet is modeled after [Majsnic/OneDnD-Character-s
 
 ## Marinara Engine attribution
 
-Lorebook, greeting, creator-notes, and new-chat behavior in v0.0.7 is modeled on [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) v2.5.4. Marinara Engine is licensed under AGPLv3; Vespera Quill reimplements the observed behavior in original MIT-licensed code and does not copy Marinara source.
+Lorebook, greeting, creator-notes, and new-chat behavior in v0.0.7 is modeled on [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) v2.5.4. Illustrator behavior in v0.0.8 is modeled on Marinara Engine's Illustrator agent v1.0.4. Marinara Engine is licensed under AGPLv3; Vespera Quill reimplements the observed behavior in original MIT-licensed code and does not copy Marinara source.
 
 ## License
 

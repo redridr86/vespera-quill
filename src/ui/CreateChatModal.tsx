@@ -15,7 +15,7 @@ const STEPS: { id: WizardStep; title: string; body: string }[] = [
   { id: 'variables', title: 'Preset variables', body: 'Choose values for the selected preset.' },
   { id: 'cast', title: 'Persona & Characters', body: 'Choose who you are and who joins the scene.' },
   { id: 'lorebooks', title: 'Lorebooks', body: 'Attach lorebooks or a lorebook set to this chat.' },
-  { id: 'agents', title: 'Agents', body: 'Vespera Quill has no agent runtime yet. This step is a placeholder and can be skipped.' },
+  { id: 'agents', title: 'Agents', body: 'Illustrator is built into Vespera Quill. You can change its chat settings after the chat is created.' },
 ]
 
 export function CreateChatModal() {
@@ -215,7 +215,7 @@ export function CreateChatModal() {
         </>
       )}
       {current.id === 'agents' && (
-        <p>Agents are not implemented in Vespera Quill yet. Continue to start the chat; nothing is skipped silently.</p>
+        <p>Illustrator is built into Vespera Quill. After this chat starts, open Chat Settings to choose a prompt mode, writer model, and image connection.</p>
       )}
       <label className="small"><input type="checkbox" checked={webSearchEnabled} onChange={(e) => setWebSearchEnabled(e.target.checked)} /> Enable web search for this chat</label>
       <div className="toolbar">

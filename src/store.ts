@@ -21,6 +21,9 @@ import type {
   TrackerField,
   ViewMode,
   WorldPack,
+  IllustratorSettings,
+  ChatIllustratorOverrides,
+  IllustratorReviewDraft,
 } from './types'
 import { createSampleSnapshot } from './data/sample'
 import { loadSnapshot, saveSnapshot } from './lib/storage'
@@ -62,6 +65,9 @@ import {
 } from './lib/srdCatalog'
 import { assembleImagePrompt, generateImage, promptFromMessage, saveGeneratedImage } from './lib/imageGen'
 import { ensureImageSettings } from './lib/imageSettings'
+import { ensureIllustratorSettings, resolveIllustratorSettings } from './lib/illustrator/defaults'
+import { nextMessagesSinceImage, shouldRunAutomaticIllustration } from './lib/illustrator/interval'
+import { runIllustratorWriter } from './lib/illustrator/pipeline'
 
 export type ModalId =
   | 'connectors'
@@ -76,6 +82,8 @@ export type ModalId =
   | 'card'
   | 'image'
   | 'chat-settings'
+  | 'gallery'
+  | 'illustrator-review'
 
 interface ImageDraft {
   source: 'composer' | 'message' | 'backdrop' | 'portrait' | 'test'
@@ -94,6 +102,7 @@ interface UiState {
   editingCard: null | { kind: 'character' | 'persona'; id: string }
   pendingNewChat: null | { characterIds: string[]; personaId?: string; title?: string }
   imageDraft: ImageDraft | null
+  illustratorReview: IllustratorReviewDraft | null
   selectedConnectorId: string
   imageWidth: number
   imageHeight: number
@@ -173,6 +182,12 @@ type Store = AppSnapshot &
     setChatPlayMode: (mode: ChatPlayMode) => void
     setChatPresetChoices: (choices: Record<string, string>) => void
     setChatWebSearch: (enabled: boolean) => void
+    setIllustrator: (settings: IllustratorSettings) => void
+    setChatIllustrator: (overrides: ChatIllustratorOverrides) => void
+    runIllustrator: (options?: { trigger?: 'auto' | 'manual'; messageId?: string }) => Promise<void>
+    setIllustratorReview: (draft: IllustratorReviewDraft | null) => void
+    confirmIllustratorReview: () => Promise<void>
+    cancelIllustratorReview: () => void
     swipeMessage: (messageId: string, direction: -1 | 1) => void
     createMessageSwipe: (messageId: string) => Promise<void>
     copySwipeImage: (messageId: string, toIndex: number) => void
@@ -200,13 +215,13 @@ function snapshotOf(state: Store): AppSnapshot {
   const {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode, illustrator,
     lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   } = state
   return {
     worlds, campaigns, activeWorldId, activeCampaignId, characters, personas, cards, messages, chats, activeChatId,
     homebrew, srdOverrides, compendiumArt, compendiumDockOpen, compendiumDockWidth, compendiumSearch, viewMode, theme, layout, presets, dials, powerUser, connectors, combat, activeSpeakerId,
-    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode,
+    autoDirector, personaName, activePersonaId, selectedSheetOwnerId, studioView, libraryTab, sceneTitle, sceneBackdrop, demoMode, illustrator,
     lorebooks, lorebookBindings, lorebookSets, editingLorebookId, chatPresets, activeChatPresetId, sheetDockOpen, sheetDockWidth, sheetFullView, sheetOwnerId, webSearch,
   }
 }
@@ -254,6 +269,7 @@ export const useAppStore = create<Store>((set, get) => ({
   editingCard: null,
   pendingNewChat: null,
   imageDraft: null,
+  illustratorReview: null,
   selectedConnectorId: 'image-primary',
   imageWidth: 832,
   imageHeight: 1216,
@@ -263,7 +279,7 @@ export const useAppStore = create<Store>((set, get) => ({
   hydrate: async () => {
     const saved = await loadSnapshot()
     const migrated = migrateSnapshot(saved)
-    set({ ...migrated, lorebooks: reimportEmptyLorebooks(migrated.lorebooks), hydrated: true })
+    set({ ...migrated, illustrator: ensureIllustratorSettings(migrated.illustrator), lorebooks: reimportEmptyLorebooks(migrated.lorebooks), hydrated: true })
     document.documentElement.dataset.theme = get().theme
     try {
       await seedLibraryFromCast()
@@ -431,6 +447,115 @@ export const useAppStore = create<Store>((set, get) => ({
     const chat = { ...currentChat(get()), webSearchEnabled, updatedAt: Date.now() }
     set(withChat(get(), chat))
     void get().persist()
+  },
+  setIllustrator: (illustrator) => {
+    set({ illustrator: ensureIllustratorSettings(illustrator) })
+    void get().persist()
+  },
+  setChatIllustrator: (overrides) => {
+    const chat = { ...currentChat(get()), illustrator: overrides, updatedAt: Date.now() }
+    set(withChat(get(), chat))
+    void get().persist()
+  },
+  setIllustratorReview: (illustratorReview) => set({ illustratorReview }),
+  cancelIllustratorReview: () => set({ illustratorReview: null, modal: null, imageBusy: false }),
+  runIllustrator: async (options) => {
+    const state = get()
+    if (state.imageBusy) return
+    const trigger = options?.trigger ?? 'manual'
+    const chat = currentChat(state)
+    const world = state.worlds.find((item) => item.id === state.activeWorldId) ?? state.worlds[0]
+    const persona = state.personas.find((item) => item.id === chat.personaId) ?? null
+    set({ imageBusy: true })
+    try {
+      const result = await runIllustratorWriter({
+        trigger,
+        demoMode: state.demoMode,
+        global: state.illustrator,
+        chat,
+        messages: state.messages,
+        characters: state.characters,
+        persona,
+        world,
+        connectors: state.connectors,
+        lorebooks: state.lorebooks,
+        lorebookBindings: state.lorebookBindings,
+        lorebookSets: state.lorebookSets,
+        messageId: options?.messageId,
+      })
+      if (result.kind === 'skip') {
+        const resolved = resolveIllustratorSettings(state.illustrator, chat.illustrator)
+        set({ imageBusy: false, toast: trigger === 'manual' || resolved.reasonToasts ? result.reason : state.toast })
+        return
+      }
+      if (result.settings.reviewPrompts) {
+        set({ imageBusy: false, illustratorReview: result.draft, modal: 'illustrator-review' })
+        return
+      }
+      set({ illustratorReview: result.draft })
+      await get().confirmIllustratorReview()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Illustrator failed.'
+      void import('./lib/errorReport').then(({ reportError }) => reportError({
+        source: 'illustrator',
+        message,
+        stack: error instanceof Error ? error.stack : undefined,
+      }))
+      set({ imageBusy: false, toast: message })
+    }
+  },
+  confirmIllustratorReview: async () => {
+    const state = get()
+    const draft = state.illustratorReview
+    if (!draft) return
+    const chat = currentChat(state)
+    const resolved = resolveIllustratorSettings(state.illustrator, chat.illustrator)
+    const image = state.connectors.find((item) => item.id === (resolved.imageConnectorId || 'image-primary'))
+      ?? state.connectors.find((item) => item.kind === 'image')
+    if (!image) {
+      set({ toast: 'Add an image connector first.', imageBusy: false })
+      return
+    }
+    const connector = { ...image, model: resolved.imageModel || image.model }
+    set({ imageBusy: true })
+    try {
+      const count = Math.max(1, resolved.imagesPerGeneration)
+      let lastUrl = ''
+      let lastId = ''
+      for (let i = 0; i < count; i += 1) {
+        const result = await generateImage({
+          prompt: draft.prompt,
+          negative: draft.negativePrompt,
+          connector,
+          characterCount: Math.max(1, draft.characters.length),
+          width: draft.width,
+          height: draft.height,
+        })
+        const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Illustration', draft.prompt)
+        lastUrl = result.dataUrl || saved.url
+        lastId = saved.id
+      }
+      const messages = migrateChatMessages(get().messages).map((message) => (
+        message.id === draft.messageId
+          ? attachImageToActiveSwipe(message, { imageUrl: lastUrl, imageId: lastId, imagePrompt: draft.prompt })
+          : message
+      ))
+      const runtime = { ...(chat.illustratorRuntime ?? { messagesSinceImage: 0 }), messagesSinceImage: 0 }
+      let nextChat = { ...currentChat(get()), messages, illustratorRuntime: runtime, updatedAt: Date.now() }
+      if (draft.generateBackground) {
+        nextChat = { ...nextChat, sceneBackdrop: lastUrl }
+      }
+      set({ ...withChat(get(), nextChat), imageBusy: false, modal: null, illustratorReview: null, toast: draft.reason || 'Illustration attached.' })
+      void get().persist()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Image generation failed.'
+      void import('./lib/errorReport').then(({ reportError }) => reportError({
+        source: 'illustrator-image',
+        message,
+        stack: error instanceof Error ? error.stack : undefined,
+      }))
+      set({ imageBusy: false, toast: message })
+    }
   },
   swipeMessage: (messageId, direction) => {
     const chat = currentChat(get())
@@ -693,6 +818,15 @@ export const useAppStore = create<Store>((set, get) => ({
     })
     window.clearTimeout(persistTimer)
     persistTimer = window.setTimeout(() => void get().persist(), 200)
+    const chatAfter = currentChat(get())
+    const resolved = resolveIllustratorSettings(get().illustrator, chatAfter.illustrator)
+    const added = silent ? 1 : 2
+    const runtime = chatAfter.illustratorRuntime ?? { messagesSinceImage: 0 }
+    const messagesSinceImage = nextMessagesSinceImage({ previous: runtime.messagesSinceImage, addedMessages: added, generated: false })
+    set(withChat(get(), { ...chatAfter, illustratorRuntime: { ...runtime, messagesSinceImage }, updatedAt: Date.now() }))
+    if (shouldRunAutomaticIllustration({ enabled: resolved.enabled, runInterval: resolved.runInterval, messagesSinceImage })) {
+      void get().runIllustrator({ trigger: 'auto', messageId: assistant.id })
+    }
   },
 
   continueStory: async () => {

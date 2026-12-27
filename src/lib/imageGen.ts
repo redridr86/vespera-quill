@@ -5,6 +5,7 @@ import { saveLibraryItem } from './libraryApi'
 import { buildNovelAiPayload, unzipFirstImage } from './novelai'
 import { proxyFetch, readErrorDetail } from './http'
 import { reportError } from './errorReport'
+import { prepareProviderPrompts } from './illustrator/negative'
 
 export interface ImageGenRequest {
   prompt: string
@@ -171,20 +172,31 @@ async function generateA1111(request: ImageGenRequest, settings: ImageGenSetting
 async function generateOpenAiCompat(request: ImageGenRequest, settings: ImageGenSettings, path: string): Promise<ImageGenResult> {
   const size = resolvedSize(settings, request)
   const extra = parseCustomParameters(settings.customParameters)
+  const prepared = prepareProviderPrompts({
+    provider: request.connector.provider,
+    prompt: request.prompt,
+    negative: request.negative,
+  })
+  const payload: Record<string, unknown> = {
+    model: request.connector.model,
+    prompt: prepared.prompt,
+    n: 1,
+    size: `${size.width}x${size.height}`,
+    response_format: 'b64_json',
+    ...extra,
+  }
+  if (request.connector.provider === 'xai-image') {
+    payload.aspect_ratio = size.width === size.height ? '1:1' : size.width > size.height ? '16:9' : '9:16'
+  } else if (!prepared.folded && request.negative.trim()) {
+    payload.negative_prompt = request.negative
+  }
   const res = await proxyFetch(`${request.connector.baseUrl.replace(/\/$/, '')}${path}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       ...(request.connector.apiKey ? { Authorization: `Bearer ${request.connector.apiKey}` } : {}),
     },
-    body: JSON.stringify({
-      model: request.connector.model,
-      prompt: request.prompt,
-      n: 1,
-      size: `${size.width}x${size.height}`,
-      response_format: 'b64_json',
-      ...extra,
-    }),
+    body: JSON.stringify(payload),
   })
   if (!res.ok) {
     const detail = await readErrorDetail(res)
