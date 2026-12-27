@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.0.3**
+**v0.0.4**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -18,6 +18,7 @@ cd vespera-quill
 1. Install [Node.js](https://nodejs.org) if needed.
 2. Double-click `install.bat` (or run it from Command Prompt). This installs dependencies, creates `library\characters`, `library\personas`, `library\images`, and `compendium-art`, tries to download the optional GitHub Release art pack, and builds the app.
 3. Double-click `start-windows.bat`. The local server opens `http://127.0.0.1:4173` and writes Library items into per-item folders under `library/`.
+4. Later, double-click `update.bat` to update an existing install in place. Git checkouts run `git pull`. Zip installs can overlay a new release folder with `update.bat C:\path\to\new-release`. User settings, Library characters/personas, chats, lorebooks, presets, and local Compendium art stay put.
 
 **macOS / Linux**
 
@@ -59,6 +60,18 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.0.4 features
+
+- In-place Windows updater (`update.bat`) for git and zip installs, preserving Library, chats, lorebooks, presets, and Compendium art.
+- Local Text AI providers and localhost URLs can leave Demo mode without an API key. Settings includes an explicit Demo Mode toggle, and live/local failures surface the real error instead of silently falling back.
+- Exact Marinara `marinara_character` / `marinara_persona` import and lossless re-export, including nested `data.data`, colors, aliases, lorebooks, and 5e sheet data.
+- Marinara-style Colors editor with avatar extraction, name gradients, dialogue highlighting, and message-box colors.
+- Character and persona portraits render across the studio, with a draggable avatar focal point and live Help fill via the active Text AI.
+- Dedicated Lorebooks tab with multi-book stacking and SillyTavern / Marinara / CCv2-CCv3 import-export.
+- Chat Presets manager with global defaults plus world/chat overrides, preserving toggles and dropdowns.
+- Native React 2024-style 5e sheet with creator, level-up, importer, parchment theme, custom sheet visual, roll-to-chat modes, and fillable PDF export.
+- Compendium prompt-pack cleanup for glossary titles, leftover stat-block cues, recycled templates, and holy/utility spell style tags.
 
 ## v0.0.3 features
 
@@ -136,6 +149,10 @@ The web preview persists campaign state and Library blobs to IndexedDB, with no 
 
 See [NOTICE-SRD.md](./NOTICE-SRD.md). This work includes material from the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.
 
+## Character sheet attribution
+
+The native React 5e character sheet is modeled after [Majsnic/OneDnD-Character-sheet](https://github.com/Majsnic/OneDnD-Character-sheet), used under the MIT License.
+
 ## License
 
-Application code is MIT licensed. SRD content remains CC BY 4.0.
+Application code is MIT licensed. SRD content remains CC BY 4.0. The OneDnD character sheet reference is MIT licensed; see LICENSE.

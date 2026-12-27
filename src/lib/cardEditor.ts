@@ -37,7 +37,7 @@ export function sectionStatus(id: CardSectionId, card: Partial<Character> & Part
   if (id === 'basics') return card.name?.trim() ? 'Done' : 'Empty'
   if (id === 'personality') return `${personalityFilled(card)} of 5`
   if (id === 'appearance') return card.appearance?.trim() ? 'Filled' : 'Empty'
-  if (id === 'colors') return card.colors?.primary ? 'Set' : 'Empty'
+  if (id === 'colors') return card.colors?.nameColor || card.colors?.dialogueColor || card.colors?.primary ? 'Set' : 'Empty'
   if (id === 'images') return `${(card.images?.length ?? 0) + (card.outfits?.length ?? 0) + (card.portrait ? 1 : 0)}`
   if (id === 'greetings') {
     const count = (card.greeting ? 1 : 0) + (card.alternateGreetings?.length ?? 0)

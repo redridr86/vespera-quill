@@ -63,6 +63,11 @@ export function cloneSheet(sheet: FiveESheet): FiveESheet {
     inventory: sheet.inventory.map((item) => ({ ...item })),
     conditions: [...sheet.conditions],
     trackerFields: copyTrackerFields(sheet.trackerFields),
+    senses: sheet.senses ? { ...sheet.senses } : undefined,
+    deathSaves: sheet.deathSaves ? { ...sheet.deathSaves } : undefined,
+    languages: sheet.languages ? [...sheet.languages] : undefined,
+    currency: sheet.currency ? { ...sheet.currency } : undefined,
+    attunement: sheet.attunement ? [...sheet.attunement] as FiveESheet['attunement'] : undefined,
   }
 }
 
@@ -104,6 +109,16 @@ export function createBlankSheet(options: {
     conditions: [],
     trackerFields: copyTrackerFields(options.trackerFields ?? []),
     notes: '',
+    senses: { darkvision: 0, blindsight: 0, tremorsense: 0, truesight: 0 },
+    deathSaves: { successes: 0, failures: 0 },
+    languages: [],
+    currency: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
+    attunement: ['', '', ''],
+    inspiration: false,
+    exhaustion: 0,
+    hitDice: '1d8',
+    parchment: false,
+    rollMode: 'auto-chat',
   }
 }
 

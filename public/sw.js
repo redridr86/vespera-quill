@@ -1,4 +1,4 @@
-const CACHE = 'vespera-quill-v0.0.3'
+const CACHE = 'vespera-quill-v0.0.4'
 const PRECACHE = [
   './',
   './index.html',

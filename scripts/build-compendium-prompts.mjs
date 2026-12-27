@@ -3615,7 +3615,7 @@ export function buildCompendiumPromptPack() {
     })
   }
   return {
-    version: '0.0.3',
+    version: '0.0.4',
     title: 'Vespera Quill SRD 5.2.1 visual prompt pack',
     notes: 'Edit styles or any entry prompt before running generate-compendium-art.bat. styleKey must be dark_fantasy_anime or fantasy_anime.',
     styles: STYLE_PRESETS,

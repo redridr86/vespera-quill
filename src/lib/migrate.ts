@@ -120,6 +120,15 @@ export function migrateSnapshot(saved: Partial<AppSnapshot> | null): AppSnapshot
     selectedSheetOwnerId: saved.selectedSheetOwnerId ?? active.personaId,
     sceneTitle: active.sceneTitle,
     sceneBackdrop: active.portraitUrl || active.sceneBackdrop,
+    lorebooks: saved.lorebooks ?? [],
+    lorebookBindings: saved.lorebookBindings ?? [],
+    chatPresets: saved.chatPresets ?? [],
+    activeChatPresetId: saved.activeChatPresetId ?? '',
+    demoMode: saved.demoMode ?? true,
+    sheetDockOpen: Boolean(saved.sheetDockOpen),
+    sheetDockWidth: saved.sheetDockWidth ?? 520,
+    sheetFullView: Boolean(saved.sheetFullView),
+    sheetOwnerId: saved.sheetOwnerId ?? saved.selectedSheetOwnerId ?? active.personaId,
   }
 }
 

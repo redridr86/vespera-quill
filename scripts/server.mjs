@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { createReadStream } from 'node:fs'
+import { createReadStream, readFileSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,7 @@ const appRoot = path.resolve(here, '..')
 const distRoot = path.join(appRoot, 'dist')
 const port = Number(process.env.PORT || 4173)
 const host = process.env.HOST || '127.0.0.1'
+const APP_VERSION = JSON.parse(readFileSync(path.join(appRoot, 'package.json'), 'utf8')).version
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -111,7 +112,7 @@ server.on('error', (error) => {
 })
 
 server.listen(port, host, () => {
-  console.log(`Vespera Quill v0.0.3 running at http://${host}:${port}`)
+  console.log(`Vespera Quill v${APP_VERSION} running at http://${host}:${port}`)
   console.log(`Library folders: ${path.join(appRoot, 'library')}`)
   console.log('Errors are printed in this window. Copy the Vespera Quill error blocks when reporting issues.')
 })
