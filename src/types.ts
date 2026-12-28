@@ -496,6 +496,10 @@ export interface ChatSession {
   messagesSinceSummary?: number
   agentRuntime?: Partial<Record<AgentId, { messagesSinceRun: number }>>
   pendingLoreDrafts?: LoreDraft[]
+  pendingMapPins?: MapPinDraft[]
+  pendingDiceCheck?: PendingDiceCheck | null
+  lastEmbeddingBackend?: string
+  lastEmbeddingModel?: string
   lastAgentNotice?: string
   createdAt: number
   updatedAt: number
@@ -894,7 +898,28 @@ export interface AgentRuntimeSettings {
   every: number
   contextMessages: number
   modelOverride: string
+  maxTokens: number
 }
+
+export interface MapPinDraft {
+  id: string
+  name: string
+  notes: string
+  x: number
+  y: number
+}
+
+export interface PendingDiceCheck {
+  id: string
+  expression: string
+  reason: string
+  check: string
+  dc?: number
+  modifier: number
+  skill?: string
+}
+
+export type AgentProgressStatus = 'queued' | 'running' | 'done' | 'failed' | 'skipped'
 
 export interface CyoaChoice {
   id: string
@@ -961,6 +986,7 @@ export interface AppSettings {
   embeddingBackend: EmbeddingBackend
   embeddingModel: string
   semanticThreshold: number
+  agentConcurrency: number
 }
 
 export interface Combatant {

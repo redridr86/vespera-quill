@@ -18,7 +18,7 @@ function redact(value: unknown): unknown {
   if (value && typeof value === 'object') {
     const next: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      next[key] = /authorization|api[_-]?key|token|cookie/i.test(key) ? '[REDACTED]' : redact(item)
+      next[key] = /^(authorization|api[_-]?key|access[_-]?token|refresh[_-]?token|cookie)$/i.test(key) || /apiKey|api_key/i.test(key) ? '[REDACTED]' : redact(item)
     }
     return next
   }

@@ -216,9 +216,12 @@ export function CompendiumDock({ docked = false }: { docked?: boolean }) {
         characterCount: 1,
         width: artWidth,
         height: artHeight,
+        demoMode: useAppStore.getState().demoMode,
       })
       const saved = await saveGeneratedImage(result, `${current.name} art`, prompt)
       useAppStore.getState().saveCompendiumArt(artKey, { id: saved.id, url: result.dataUrl || saved.url, prompt: usedPrompt, createdAt: Date.now() })
+    } catch (error) {
+      useAppStore.getState().setToast(error instanceof Error ? error.message : 'Compendium art generation failed.')
     } finally {
       setBusy(false)
     }

@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.1.1**
+**v0.1.2**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -61,12 +61,22 @@ npm run tauri:build
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
 
+## v0.1.2 features
+
+- Agent calls use larger per-agent token budgets, retry with a bigger budget when a model stops for length, and salvage truncated JSON. Lorebook Keeper drafts stay compact.
+- Independent post-reply agents run in parallel with a configurable concurrency limit. The dock shows per-agent progress, and the composer stays available while agents finish.
+- xAI image requests send `aspect_ratio` and the other supported Imagine parameters. Failed live image calls show an error and save nothing. Demo placeholders appear only in Demo Mode.
+- Embedding model names are never taken from the API URL path. Settings can pick or type a model. If a provider has no embedding models, the app falls back to local MiniLM and labels the lexical last resort in Active Context.
+- The dice referee offers a roll prompt prefilled from the sheet, then sends the honest result back to the DM. Referee instructions follow the world's DM strictness.
+- 3D dice use convex polyhedron physics. The face that lands up is the recorded result.
+- World Maps is an AI agent that proposes pins and notes for newly mentioned places. You approve each pin.
+
 ## v0.1.1 features
 
 - Quest Tracker, Relationship Tracker, State tracker, Summarizer, Lorebook Keeper, CYOA Choices, and the dice referee call the configured text model (xAI grok-4.7, OpenAI-compatible, KoboldCpp, NovelAI text) with per-agent prompts, JSON validation and retry, run timing, context size, and optional model override.
 - Lorebook Keeper drafts wait for approval before they are saved. CYOA keeps Edit, Reroll, Guided, and the send-or-insert setting.
-- Semantic lorebook search uses a local `all-MiniLM-L6-v2` model cached under `library/embeddings/`, or a provider `/embeddings` endpoint such as xAI `v1`. Keyword matching stays the default. Active Context shows semantic scores.
-- Dice use three.js and cannon-es so d4–d20 and d100 tumble across the table, land on the rolled face, then move into the draggable tray.
+- Semantic lorebook search uses a local `all-MiniLM-L6-v2` model cached under `library/embeddings/`, or a provider `/embeddings` endpoint. Keyword matching stays the default. Active Context shows semantic scores.
+- Dice use three.js and cannon-es so d4–d20 and d100 tumble across the table, then move into the draggable tray.
 - Headless live test: set `XAI_API_KEY` and start the server. The app reads `/api/env-connection` and the local proxy injects the key. Never commit keys.
 
 ```bash

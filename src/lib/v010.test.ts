@@ -11,7 +11,7 @@ import { exportChatJsonl, exportChatMarkdown, exportChatHtml, exportChatText } f
 import { zipStore } from './zipStore'
 import { demoCyoaChoices, parseCyoaChoices, clampChoiceCount } from './cyoa'
 import { localEmbed, semanticMatch, cosineSimilarity } from './semanticLore'
-import { inferSceneState, inferQuests, summarizeMessages, draftLoreEntry } from './agentsRuntime'
+import { parseQuestPayload, parseStatePayload, parseSummaryPayload, parseLoreDraftPayload } from './agentRunners'
 import { enterCombatant, tickConditionDurations, physicalRollFromEntry } from './playCombat'
 import { assembleDmBlock, dmStrictnessValue } from './dmPrompt'
 import { matchBackground, createBackground } from './backgrounds'
@@ -36,9 +36,9 @@ function message(partial: Partial<ChatMessage> = {}): ChatMessage {
   })
 }
 
-describe('v0.1.1 bugs, chat, agents, play, and immersion', () => {
+describe('v0.1.2 bugs, chat, agents, play, and immersion', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.1')
+    expect(APP_VERSION).toBe('0.1.2')
   })
 
   it('shows greeting images in the character gallery', () => {
@@ -102,10 +102,10 @@ describe('v0.1.1 bugs, chat, agents, play, and immersion', () => {
   })
 
   it('tracks state, quests, summaries, combat, maps, and backgrounds', () => {
-    expect(inferSceneState(undefined, 'We walk into the Ashen Gate at night in the rain.').location).toMatch(/Ashen Gate/)
-    expect(inferQuests([], 'Quest: Find the lantern').length).toBe(1)
-    expect(summarizeMessages([{ speakerName: 'Lyria', content: 'The gate opens.' }])).toContain('gate')
-    expect(draftLoreEntry('The Ashen Gate remembers every traveler who carried a lantern.')?.keys.length).toBeGreaterThan(0)
+    expect(parseStatePayload('{"location":"Ashen Gate","time":"Night","weather":"rain","inventory":"","notes":""}').location).toMatch(/Ashen Gate/)
+    expect(parseQuestPayload('{"quests":[{"title":"Find the lantern","status":"active","notes":""}]}', []).length).toBe(1)
+    expect(parseSummaryPayload('{"summary":"Lyria opened the gate at dusk."}')).toContain('gate')
+    expect(parseLoreDraftPayload('{"drafts":[{"keys":["Ashen Gate"],"content":"The Ashen Gate remembers every traveler who carried a lantern.","comment":"Ashen Gate"}]}', createLorebook('World').id)[0].keys.length).toBeGreaterThan(0)
     const combat = enterCombatant({ active: false, round: 1, turnIndex: 0, order: [], oocWhisper: false }, {
       id: 'm', name: 'Sentinel', initiative: 0, hp: 10, maxHp: 10, ac: 12, enemy: true, conditions: ['Poisoned'], conditionDurations: { Poisoned: 1 },
     })

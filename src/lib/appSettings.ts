@@ -15,6 +15,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   embeddingBackend: 'local',
   embeddingModel: '',
   semanticThreshold: 0.35,
+  agentConcurrency: 3,
 }
 
 export const DEFAULT_CHAT_AGENTS: ChatAgents = {
@@ -38,7 +39,7 @@ export const AGENT_CATALOG: Array<{ id: keyof ChatAgents; name: string; detail: 
   { id: 'relationships', name: 'Relationship Tracker', detail: 'Tracks how characters feel about each other.' },
   { id: 'cyoa', name: 'CYOA Choices', detail: 'Offers reply option buttons after each story beat.' },
   { id: 'lorekeeper', name: 'Lorebook Keeper', detail: 'Drafts new lorebook entries from the story.' },
-  { id: 'maps', name: 'World Maps', detail: 'Keeps a world map with pins for discovered places.' },
+  { id: 'maps', name: 'World Maps', detail: 'Proposes map pins and notes for newly mentioned places. You approve each pin.' },
 ]
 
 export function ensureAppSettings(saved?: Partial<AppSettings> | null): AppSettings {
@@ -55,6 +56,7 @@ export function ensureAppSettings(saved?: Partial<AppSettings> | null): AppSetti
   next.embeddingBackend = next.embeddingBackend === 'provider' ? 'provider' : 'local'
   next.embeddingModel = typeof next.embeddingModel === 'string' ? next.embeddingModel : ''
   next.semanticThreshold = Math.min(0.9, Math.max(0.1, Number(next.semanticThreshold) || 0.35))
+  next.agentConcurrency = Math.min(8, Math.max(1, Number(next.agentConcurrency) || 3))
   const agentSettings = { ...DEFAULT_AGENT_RUNTIME, ...(next.agentSettings ?? {}) }
   for (const id of Object.keys(DEFAULT_AGENT_RUNTIME) as AgentId[]) {
     agentSettings[id] = ensureAgentRuntime(id, agentSettings[id], next.summarizeEvery)

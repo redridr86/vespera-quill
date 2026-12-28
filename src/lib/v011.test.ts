@@ -43,9 +43,9 @@ afterEach(() => {
   setLocalEmbedder(null)
 })
 
-describe('v0.1.1 agents, embeddings, and dice mapping', () => {
+describe('v0.1.2 agents, embeddings, and dice mapping', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.1')
+    expect(APP_VERSION).toBe('0.1.2')
   })
 
   it('extracts JSON and retries invalid agent replies', async () => {
@@ -151,14 +151,14 @@ describe('v0.1.1 agents, embeddings, and dice mapping', () => {
     const related = await embedTexts({ texts: ['moonlit harbor lamp oil', 'The moonlit harbor smells of salt and lamp oil.'], backend: 'local', connectors: [] })
     const far = await embedTexts({ texts: ['moonlit harbor lamp oil', 'completely unrelated cooking recipe'], backend: 'local', connectors: [] })
     expect(cosineSimilarity(related.vectors[0], related.vectors[1])).toBeGreaterThan(cosineSimilarity(far.vectors[0], far.vectors[1]))
-    const scores = await scoreLoreEntries({
+    const scored = await scoreLoreEntries({
       query: 'moonlit harbor lamp oil',
       entries: [{ id: 'harbor', text: 'The moonlit harbor smells of salt and lamp oil.' }],
       backend: 'local',
       connectors: [],
       threshold: 0.3,
     })
-    expect(scores.harbor.matched).toBe(true)
+    expect(scored.scores.harbor.matched).toBe(true)
     const book = createLorebook('World')
     book.semanticSearch = true
     book.isGlobal = true

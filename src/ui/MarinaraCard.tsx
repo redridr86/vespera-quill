@@ -4,7 +4,7 @@ import type { Character, Persona } from '../types'
 import { CARD_NAV, cardSearchHaystack, personalityFilled, sectionStatus, tokenCount, type CardSectionId } from '../lib/cardEditor'
 import { emptyGameStats, ensureGameStats } from '../lib/gameStats'
 import { defaultPersona } from '../lib/migrate'
-import { generateImage, saveGeneratedImage, shouldUseMock } from '../lib/imageGen'
+import { generateImage, saveGeneratedImage } from '../lib/imageGen'
 import { ensureImageSettings } from '../lib/imageSettings'
 import { cardToCharacter, exportMarinaraCard, parseCardFile } from '../lib/cards'
 import { GameStatsPanel } from './GameStatsPanel'
@@ -101,18 +101,25 @@ export function MarinaraCard() {
     const connector = useAppStore.getState().connectors.find((item) => item.kind === 'image')
     if (!connector) return
     const settings = ensureImageSettings(connector)
-    const result = await generateImage({
-      prompt: `${settings.promptPrefix}, portrait of ${card.name}, ${card.appearance || card.description}`,
-      negative: settings.negativePrefix,
-      connector,
-      characterCount: 1,
-      width: avatarWidth,
-      height: avatarHeight,
-    })
-    const saved = await saveGeneratedImage(result, `${card.name} avatar`, card.name)
-    patch({ portrait: result.dataUrl || saved.url })
-    if (result.mocked || shouldUseMock(connector)) {
-      useAppStore.getState().setToast('No live Image AI key is configured, so Generate with AI used a demo placeholder.')
+    try {
+      const demoMode = useAppStore.getState().demoMode
+      const result = await generateImage({
+        prompt: `${settings.promptPrefix}, portrait of ${card.name}, ${card.appearance || card.description}`,
+        negative: settings.negativePrefix,
+        connector,
+        characterCount: 1,
+        width: avatarWidth,
+        height: avatarHeight,
+        demoMode,
+      })
+      const saved = await saveGeneratedImage(result, `${card.name} avatar`, card.name)
+      patch({ portrait: result.dataUrl || saved.url })
+      if (result.mocked) {
+        useAppStore.getState().setToast('Demo Mode is on, so Generate with AI used a demo placeholder.')
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Avatar generation failed.'
+      useAppStore.getState().setToast(message)
     }
   }
 
