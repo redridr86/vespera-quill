@@ -1,5 +1,6 @@
 import { useAppStore } from '../store'
 import { ZoomableImage } from './Lightbox'
+import { LorekeeperReview } from './LorekeeperReview'
 
 export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls' }) {
   const chats = useAppStore((s) => s.chats)
@@ -7,6 +8,7 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
   const chat = chats.find((item) => item.id === activeChatId)
   const updateActiveChat = useAppStore((s) => s.updateActiveChat)
   const summarizeNow = useAppStore((s) => s.summarizeNow)
+  const runAgentNow = useAppStore((s) => s.runAgentNow)
   const worldMaps = useAppStore((s) => s.worldMaps)
   const activeWorldId = useAppStore((s) => s.activeWorldId)
   const addWorldPin = useAppStore((s) => s.addWorldPin)
@@ -16,14 +18,16 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
     return (
       <div data-testid="quest-tracker">
         <div className="section-label">Quests</div>
+        <button className="chip" onClick={() => void runAgentNow('quests')}>Update quests</button>
         {(chat.quests ?? []).map((quest) => (
           <div key={quest.id} className="widget" style={{ marginBottom: 8 }}>
             <b>{quest.title}</b>
             <div className="small muted">{quest.status}</div>
+            {(quest.objectives ?? []).map((objective) => <div key={objective} className="small">• {objective}</div>)}
             <textarea rows={2} value={quest.notes} onChange={(e) => updateActiveChat({ quests: (chat.quests ?? []).map((item) => item.id === quest.id ? { ...item, notes: e.target.value } : item) })} />
           </div>
         ))}
-        <button className="chip" onClick={() => updateActiveChat({ quests: [{ id: crypto.randomUUID(), title: 'New quest', status: 'active', notes: '' }, ...(chat.quests ?? [])] })}>Add quest</button>
+        <button className="chip" onClick={() => updateActiveChat({ quests: [{ id: crypto.randomUUID(), title: 'New quest', status: 'active', notes: '', objectives: [] }, ...(chat.quests ?? [])] })}>Add quest</button>
       </div>
     )
   }
@@ -32,10 +36,13 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
     return (
       <div data-testid="relationship-tracker">
         <div className="section-label">Relationships</div>
+        <button className="chip" onClick={() => void runAgentNow('relationships')}>Update relationships</button>
         {(chat.relationships ?? []).map((row) => (
           <div key={row.id} className="widget" style={{ marginBottom: 8 }}>
             <b>{row.fromName} → {row.toName}</b>
             <div className="small muted">{row.label} · {row.score}</div>
+            {row.notes && <p className="small">{row.notes}</p>}
+            <label className="small"><input type="checkbox" checked={Boolean(row.locked)} onChange={(e) => updateActiveChat({ relationships: (chat.relationships ?? []).map((item) => item.id === row.id ? { ...item, locked: e.target.checked } : item) })} /> Lock</label>
           </div>
         ))}
         {!(chat.relationships ?? []).length && <p className="small muted">No tracked relationships yet.</p>}
@@ -44,13 +51,15 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
   }
 
   if (tab === 'state') {
-    const state = chat.sceneState ?? { location: '', time: '', weather: 'clear' as const, inventory: '', notes: '' }
+    const state = chat.sceneState ?? { location: '', time: '', weather: 'clear' as const, inventory: '', notes: '', present: [] }
     return (
       <div data-testid="state-tracker">
         <div className="section-label">State</div>
+        <button className="chip" onClick={() => void runAgentNow('state')}>Update state</button>
         <label className="field">Location<input value={state.location} onChange={(e) => updateActiveChat({ sceneState: { ...state, location: e.target.value } })} /></label>
         <label className="field">Time<input value={state.time} onChange={(e) => updateActiveChat({ sceneState: { ...state, time: e.target.value } })} /></label>
         <label className="field">Weather<input value={state.weather} onChange={(e) => updateActiveChat({ sceneState: { ...state, weather: e.target.value as typeof state.weather }, weather: e.target.value as typeof state.weather })} /></label>
+        <label className="field">Present<input value={(state.present ?? []).join(', ')} onChange={(e) => updateActiveChat({ sceneState: { ...state, present: e.target.value.split(',').map((item) => item.trim()).filter(Boolean) } })} /></label>
         <label className="field">Inventory<textarea rows={3} value={state.inventory} onChange={(e) => updateActiveChat({ sceneState: { ...state, inventory: e.target.value } })} /></label>
       </div>
     )
@@ -83,7 +92,7 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
       <div data-testid="chat-summary">
         <div className="section-label">Running summary</div>
         <textarea rows={10} value={chat.chatSummary ?? ''} onChange={(e) => updateActiveChat({ chatSummary: e.target.value })} />
-        <button className="gold-btn" onClick={() => summarizeNow()}>Summarize now</button>
+        <button className="gold-btn" onClick={() => void summarizeNow()}>Summarize now</button>
       </div>
     )
   }
@@ -92,10 +101,11 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
     return (
       <div data-testid="active-context">
         <div className="section-label">Active Context</div>
+        <LorekeeperReview />
         {(chat.lastActiveLore ?? []).map((hit) => (
           <div key={`${hit.bookId}-${hit.entryId}`} className="widget" style={{ marginBottom: 8 }}>
             <b>{hit.title}</b>
-            <div className="small muted">{hit.bookName} · {hit.source} · {hit.matchedKeys.join(', ')}</div>
+            <div className="small muted">{hit.bookName} · {hit.source} · {hit.matchedKeys.join(', ')}{hit.score != null ? ` · score ${hit.score.toFixed(2)}` : ''}</div>
           </div>
         ))}
         {!(chat.lastActiveLore ?? []).length && <p className="small muted">No lore fired on the last reply.</p>}

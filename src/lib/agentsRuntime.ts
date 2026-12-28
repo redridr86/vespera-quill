@@ -75,7 +75,7 @@ export function draftLoreEntry(text: string): { keys: string[]; content: string;
   return { keys, content: sentence.trim(), comment: `Draft from story: ${keys[0]}` }
 }
 
-export function activeLoreHits(items: Array<{ book: { id: string; name: string }; entry: { id: string; comment: string; keys: string[] }; source: ActiveLoreHit['source']; matchedKeys: string[] }>): ActiveLoreHit[] {
+export function activeLoreHits(items: Array<{ book: { id: string; name: string }; entry: { id: string; comment: string; keys: string[] }; source: ActiveLoreHit['source']; matchedKeys: string[]; score?: number }>): ActiveLoreHit[] {
   return items.map((item) => ({
     bookId: item.book.id,
     bookName: item.book.name,
@@ -83,5 +83,6 @@ export function activeLoreHits(items: Array<{ book: { id: string; name: string }
     title: item.entry.comment || item.entry.keys[0] || 'Lore entry',
     source: item.source,
     matchedKeys: item.matchedKeys,
+    score: item.score,
   }))
 }

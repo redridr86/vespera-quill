@@ -18,6 +18,7 @@ export interface ActivatedLore {
   entry: LorebookEntry
   matchedKeys: string[]
   source: 'constant' | 'keyword' | 'sticky' | 'recursive' | 'semantic'
+  score?: number
 }
 
 export interface LorebookScanResult {
@@ -177,6 +178,8 @@ export function activateLorebooks(options: {
   sets?: LorebookSet[]
   random?: () => number
   messageCount?: number
+  semanticScores?: Record<string, { matched: boolean; score: number }>
+  semanticThreshold?: number
 }): LorebookScanResult {
   const random = options.random ?? Math.random
   const characterIds = [
@@ -218,7 +221,10 @@ export function activateLorebooks(options: {
     const depth = entry.scanDepth == null ? book.scanDepth : entry.scanDepth
     const haystack = depth === 0 ? scanText(options.messages, options.userText, 0) : (text || scanText(options.messages, options.userText, depth || book.scanDepth))
     const hit = entryMatches(entry, haystack)
-    const semantic = !hit.matched && book.semanticSearch ? semanticMatch(haystack, `${entry.keys.join(' ')} ${entry.comment} ${entry.content}`) : { matched: false, score: 0 }
+    const supplied = options.semanticScores?.[`${book.id}:${entry.id}`]
+    const semantic = !hit.matched && book.semanticSearch
+      ? (supplied ?? semanticMatch(haystack, `${entry.keys.join(' ')} ${entry.comment} ${entry.content}`, options.semanticThreshold ?? 0.28))
+      : { matched: false, score: 0 }
     if (!hit.matched && !semantic.matched) return
     if (entry.useProbability && random() * 100 >= entry.probability) return
     activated.push({
@@ -226,6 +232,7 @@ export function activateLorebooks(options: {
       entry,
       matchedKeys: hit.matched ? hit.keys : [`semantic:${semantic.score.toFixed(2)}`],
       source: entry.constant ? 'constant' : recursionPass ? 'recursive' : hit.matched ? 'keyword' : 'semantic',
+      score: hit.matched ? undefined : semantic.score,
     })
     seen.add(key)
   }

@@ -36,15 +36,15 @@ export async function providerEmbed(options: {
   apiKey: string
   model?: string
 }): Promise<Float64Array | null> {
-  if (!options.baseUrl || !options.apiKey) return null
+  if (!options.baseUrl) return null
   try {
-    const res = await fetch(`${options.baseUrl.replace(/\/$/, '')}/embeddings`, {
+    const { proxyFetch } = await import('./http')
+    const headers: Record<string, string> = { 'content-type': 'application/json' }
+    if (options.apiKey) headers.Authorization = `Bearer ${options.apiKey}`
+    const res = await proxyFetch(`${options.baseUrl.replace(/\/$/, '')}/embeddings`, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        Authorization: `Bearer ${options.apiKey}`,
-      },
-      body: JSON.stringify({ model: options.model || 'embedding', input: options.text }),
+      headers,
+      body: JSON.stringify({ model: options.model || 'embedding', input: options.text, encoding_format: 'float' }),
     })
     if (!res.ok) return null
     const json = await res.json() as { data?: Array<{ embedding?: number[] }> }
@@ -63,6 +63,10 @@ function hashToken(token: string): number {
     hash = Math.imul(hash, 16777619)
   }
   return hash >>> 0
+}
+
+export function normalizeVector(vector: Float64Array): Float64Array {
+  return normalize(vector)
 }
 
 function normalize(vector: Float64Array): Float64Array {

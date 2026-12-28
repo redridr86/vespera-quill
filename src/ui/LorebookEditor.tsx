@@ -158,7 +158,7 @@ export function LorebookEditor({ bookId }: { bookId: string }) {
                 )
               })}
               <button className="chip" onClick={() => setLorebookSets([{ id: crypto.randomUUID(), name: `Set ${sets.length + 1}`, lorebookIds: [current.id] }, ...sets])}>+ New set</button>
-              <p className="small muted">Semantic search is out of scope for this release. Keyword matching, scan depth, and token budget still run.</p>
+              <p className="small muted">Keyword matching stays the default. Semantic search uses the local MiniLM model or a provider embeddings endpoint, and Active Context shows the score.</p>
             </>
           )}
           {section === 'entries' && (

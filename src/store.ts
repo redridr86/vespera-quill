@@ -81,8 +81,13 @@ import { ensureAppSettings, ensureChatAgents, persistLauncherSettings } from './
 import { hideOrDeleteSwipe } from './lib/swipeDelete'
 import { branchChatFromMessage } from './lib/chatBranch'
 import { createChatFolder, ensureCharacterFolders, folderForCharacter, moveChatToFolder } from './lib/chatFolders'
-import { demoCyoaChoices, parseCyoaChoices, cyoaPrompt } from './lib/cyoa'
-import { activeLoreHits, chatAgents, defaultSceneState, draftLoreEntry, inferQuests, inferRelationships, inferSceneState, summarizeMessages } from './lib/agentsRuntime'
+import { activeLoreHits, chatAgents, defaultSceneState } from './lib/agentsRuntime'
+import { runPostReplyAgents } from './lib/postReplyAgents'
+import { runCyoaChoices } from './lib/agentRunners'
+import { resolveAgentConnector } from './lib/agentComplete'
+import { agentSettingsOf } from './lib/agentConfig'
+import { scoreLoreEntries } from './lib/embeddings'
+import { emptyLorebookEntry } from './lib/lorebooks'
 import { activateLorebooks } from './lib/lorebookActivate'
 import { createBackground, matchBackground } from './lib/backgrounds'
 import { discoverPlace, emptyWorldMap } from './lib/worldMaps'
@@ -243,7 +248,10 @@ type Store = AppSnapshot &
     guidedCyoa: (guide: string) => Promise<void>
     setCyoaEditing: (editing: boolean) => void
     updateCyoaChoice: (choiceId: string, patch: Partial<CyoaChoice>) => void
-    summarizeNow: () => void
+    summarizeNow: () => Promise<void>
+    runAgentNow: (agentId: 'quests' | 'relationships' | 'state' | 'summarizer' | 'lorekeeper' | 'cyoa' | 'dice') => Promise<void>
+    approveLoreDraft: (draftId: string) => void
+    rejectLoreDraft: (draftId: string) => void
     addBackground: (asset: Omit<BackgroundAsset, 'id' | 'createdAt'> & { id?: string }) => void
     generateBackground: (place: string) => Promise<void>
     generateWorldMap: () => Promise<void>
@@ -337,6 +345,7 @@ export const useAppStore = create<Store>((set, get) => ({
     void persistLauncherSettings(ensureAppSettings(migrated.appSettings))
     document.documentElement.dataset.theme = get().theme
     try {
+      await applyEnvConnection()
       await seedLibraryFromCast()
       await mergeLibraryIntoStore()
       refreshStoredGreetingChats()
@@ -795,9 +804,25 @@ export const useAppStore = create<Store>((set, get) => ({
           ooc: get().combat.oocWhisper,
         })
         if (searchHits?.length) reply = `${reply}\n\nI checked ${searchHits.length} live source${searchHits.length === 1 ? '' : 's'} for “${searchQuery}”.`
+        const semanticScores = await collectSemanticScores(get(), content)
+        const lore = activateLorebooks({
+          lorebooks: get().lorebooks,
+          bindings: get().lorebookBindings,
+          worldId: world.id,
+          characters: get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)),
+          persona,
+          chat: currentChat(get()),
+          messages: get().messages,
+          userText: content,
+          sets: get().lorebookSets,
+          semanticScores,
+          semanticThreshold: ensureAppSettings(get().appSettings).semanticThreshold,
+        })
+        set(withChat(get(), { ...currentChat(get()), lorebookRuntime: lore.runtime, lastActiveLore: activeLoreHits(lore.activated) }))
       } else {
         const blocked = liveTextError(primary)
         if (blocked) throw new Error(blocked)
+        const semanticScores = await collectSemanticScores(get(), content)
         const prompt = assemblePrompt({
           world,
           speaker,
@@ -816,6 +841,8 @@ export const useAppStore = create<Store>((set, get) => ({
           lorebookSets: get().lorebookSets,
           preset,
           searchContext,
+          semanticScores,
+          semanticThreshold: ensureAppSettings(get().appSettings).semanticThreshold,
         })
         if (prompt.lorebookRuntime) {
           const lore = activateLorebooks({
@@ -828,6 +855,8 @@ export const useAppStore = create<Store>((set, get) => ({
             messages: get().messages,
             userText: content,
             sets: get().lorebookSets,
+            semanticScores,
+            semanticThreshold: ensureAppSettings(get().appSettings).semanticThreshold,
           })
           const chat = { ...currentChat(get()), lorebookRuntime: prompt.lorebookRuntime, lastActiveLore: activeLoreHits(lore.activated) }
           set(withChat(get(), chat))
@@ -893,73 +922,66 @@ export const useAppStore = create<Store>((set, get) => ({
       })
     }
 
-    const agents = chatAgents(currentChat(get()))
     const names = [get().personaName, ...get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)).map((character) => character.name)]
-    const sceneState = agents.state ? inferSceneState(currentChat(get()).sceneState ?? defaultSceneState(), `${content}\n${reply}`) : currentChat(get()).sceneState
-    const matchedBg = sceneState?.location ? matchBackground(get().backgrounds, sceneState.location) : undefined
-    const messagesSinceSummary = (currentChat(get()).messagesSinceSummary ?? 0) + (silent ? 1 : 2)
-    const shouldSummarize = agents.summarizer && messagesSinceSummary >= ensureAppSettings(get().appSettings).summarizeEvery
-    const chatSummary = shouldSummarize ? summarizeMessages([...get().messages, assistant], currentChat(get()).chatSummary) : currentChat(get()).chatSummary
-    let cyoaChoices = currentChat(get()).cyoaChoices ?? []
-    if (agents.cyoa) cyoaChoices = demoCyoaChoices(ensureAppSettings(get().appSettings).cyoaChoiceCount, reply)
-    const chat = {
+    const pendingChat = {
       ...currentChat(get()),
       messages: [...get().messages, assistant],
-      sceneState,
-      weather: sceneState?.weather ?? currentChat(get()).weather,
-      sceneBackdrop: matchedBg?.url || currentChat(get()).sceneBackdrop,
-      backgroundId: matchedBg?.id ?? currentChat(get()).backgroundId,
-      quests: agents.quests ? inferQuests(currentChat(get()).quests, `${content}\n${reply}`) : currentChat(get()).quests,
-      relationships: agents.relationships ? inferRelationships(currentChat(get()).relationships, names, `${content}\n${reply}`) : currentChat(get()).relationships,
-      chatSummary,
-      messagesSinceSummary: shouldSummarize ? 0 : messagesSinceSummary,
-      cyoaChoices,
       updatedAt: Date.now(),
     }
-    if (agents.maps && sceneState?.location) {
-      const maps = { ...get().worldMaps }
-      maps[get().activeWorldId] = discoverPlace(maps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId), sceneState.location)
-      set({ worldMaps: maps })
-    }
-    if (agents.lorekeeper) {
-      const draft = draftLoreEntry(reply)
-      const book = get().lorebooks[0]
-      if (draft && book) {
-        get().upsertLorebook({
-          ...book,
-          entries: [...book.entries, {
-            id: crypto.randomUUID(),
-            keys: draft.keys,
-            secondaryKeys: [],
-            content: draft.content,
-            comment: draft.comment,
-            enabled: false,
-            constant: false,
-            selective: false,
-            selectiveLogic: 0,
-            insertionOrder: book.entries.length,
-            position: 'after_char',
-            depth: 4,
-            role: 'system',
-            probability: 100,
-            useProbability: false,
-            excludeRecursion: false,
-            preventRecursion: false,
-            delayUntilRecursion: false,
-            scanDepth: null,
-            caseSensitive: null,
-            matchWholeWords: null,
-            group: '',
-          }],
-        })
-      }
-    }
     set({
-      ...withChat(get(), chat),
+      ...withChat(get(), pendingChat),
       cards: newCards.slice(0, 40),
       busy: false,
       activeSpeakerId: get().autoDirector ? speaker?.id ?? null : get().activeSpeakerId,
     })
+    try {
+      if (chatAgents(currentChat(get())).lorekeeper && !get().lorebooks.length) {
+        get().upsertLorebook(createLorebook('Story Lore'))
+      }
+      const agentResult = await runPostReplyAgents({
+        chat: currentChat(get()),
+        messages: [...get().messages],
+        names,
+        lorebooks: get().lorebooks,
+        connectors: get().connectors,
+        settings: ensureAppSettings(get().appSettings),
+        demoMode: get().demoMode,
+        addedMessages: silent ? 1 : 2,
+        combatActive: get().combat.active,
+      })
+      const sceneState = agentResult.chat.sceneState
+      const matchedBg = sceneState?.location ? matchBackground(get().backgrounds, sceneState.location) : undefined
+      const chat = {
+        ...agentResult.chat,
+        sceneBackdrop: matchedBg?.url || agentResult.chat.sceneBackdrop,
+        backgroundId: matchedBg?.id ?? agentResult.chat.backgroundId,
+        weather: sceneState?.weather ?? agentResult.chat.weather,
+        updatedAt: Date.now(),
+      }
+      if (chatAgents(chat).maps && sceneState?.location) {
+        const maps = { ...get().worldMaps }
+        maps[get().activeWorldId] = discoverPlace(maps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId), sceneState.location)
+        set({ worldMaps: maps })
+      }
+      set({
+        ...withChat(get(), chat),
+        toast: agentResult.notices[0] ?? get().toast,
+      })
+      if (agentResult.diceAdvice?.needsRoll) {
+        set({ toast: `Dice referee: ${agentResult.diceAdvice.reason || agentResult.diceAdvice.expression}` })
+      }
+      if (agentResult.diceAdvice?.enemyTurn && get().combat.active) {
+        get().nextTurn()
+      }
+    } catch (error) {
+      const { reportError } = await import('./lib/errorReport')
+      reportError({
+        source: 'agents',
+        message: error instanceof Error ? error.message : 'Agent pipeline failed',
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+      set({ toast: 'An agent could not update. Chat is still available.' })
+    }
     window.clearTimeout(persistTimer)
     persistTimer = window.setTimeout(() => void get().persist(), 200)
     const chatAfter = currentChat(get())
@@ -1547,35 +1569,66 @@ export const useAppStore = create<Store>((set, get) => ({
     await get().sendMessage(choice.text)
   },
   rerollCyoa: async () => {
-    get().updateActiveChat({ cyoaChoices: demoCyoaChoices(ensureAppSettings(get().appSettings).cyoaChoiceCount, String(Date.now())) })
+    await regenerateCyoa(get, '')
   },
   guidedCyoa: async (guide) => {
-    const count = ensureAppSettings(get().appSettings).cyoaChoiceCount
-    if (shouldUseDemoResponder({ demoMode: get().demoMode, connector: get().connectors.find((item) => item.id === 'text-primary') })) {
-      get().updateActiveChat({ cyoaChoices: demoCyoaChoices(count, guide) })
-      return
-    }
-    try {
-      const reply = await completeChat({
-        connector: get().connectors.find((item) => item.id === 'text-primary')!,
-        system: cyoaPrompt(count),
-        messages: [{ role: 'user', content: `${guide}\n\n${get().messages.slice(-4).map((message) => message.content).join('\n')}` }],
-        temperature: 0.8,
-        topP: 0.9,
-        maxTokens: 400,
-      })
-      get().updateActiveChat({ cyoaChoices: parseCyoaChoices(reply, count) })
-    } catch {
-      get().updateActiveChat({ cyoaChoices: demoCyoaChoices(count, guide) })
-    }
+    await regenerateCyoa(get, guide)
   },
   setCyoaEditing: (cyoaEditing) => get().updateActiveChat({ cyoaEditing }),
   updateCyoaChoice: (choiceId, patch) => {
     const choices = (currentChat(get()).cyoaChoices ?? []).map((choice) => choice.id === choiceId ? { ...choice, ...patch } : choice)
     get().updateActiveChat({ cyoaChoices: choices })
   },
-  summarizeNow: () => {
-    get().updateActiveChat({ chatSummary: summarizeMessages(get().messages, currentChat(get()).chatSummary), messagesSinceSummary: 0 })
+  summarizeNow: async () => {
+    await get().runAgentNow('summarizer')
+  },
+  runAgentNow: async (agentId) => {
+    try {
+      const names = [get().personaName, ...get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)).map((character) => character.name)]
+      const result = await runPostReplyAgents({
+        chat: currentChat(get()),
+        messages: get().messages,
+        names,
+        lorebooks: get().lorebooks,
+        connectors: get().connectors,
+        settings: ensureAppSettings(get().appSettings),
+        demoMode: get().demoMode,
+        addedMessages: 0,
+        combatActive: get().combat.active,
+        manual: true,
+        only: [agentId],
+      })
+      get().updateActiveChat(result.chat)
+      if (result.notices[0]) set({ toast: result.notices[0] })
+    } catch (error) {
+      const { reportError } = await import('./lib/errorReport')
+      reportError({ source: `agent.${agentId}`, message: error instanceof Error ? error.message : 'Manual agent run failed' })
+      set({ toast: 'That agent could not run.' })
+    }
+  },
+  approveLoreDraft: (draftId) => {
+    const chat = currentChat(get())
+    const draft = (chat.pendingLoreDrafts ?? []).find((item) => item.id === draftId)
+    if (!draft) return
+    const book = get().lorebooks.find((item) => item.id === draft.bookId) ?? get().lorebooks[0]
+    if (book) {
+      if (draft.action === 'update' && draft.entryId) {
+        get().upsertLorebook({
+          ...book,
+          entries: book.entries.map((entry) => entry.id === draft.entryId ? { ...entry, keys: draft.keys, content: draft.content, comment: draft.comment } : entry),
+        })
+      } else {
+        get().upsertLorebook({
+          ...book,
+          entries: [...book.entries, emptyLorebookEntry({ keys: draft.keys, content: draft.content, comment: draft.comment, enabled: true })],
+        })
+      }
+    }
+    get().updateActiveChat({ pendingLoreDrafts: (chat.pendingLoreDrafts ?? []).filter((item) => item.id !== draftId) })
+  },
+  rejectLoreDraft: (draftId) => {
+    const chat = currentChat(get())
+    get().updateActiveChat({ pendingLoreDrafts: (chat.pendingLoreDrafts ?? []).filter((item) => item.id !== draftId) })
   },
   addBackground: (asset) => {
     const next = createBackground(asset)
@@ -1761,4 +1814,94 @@ async function persistImportedCards(
     })
   }
   void cards
+}
+
+async function applyEnvConnection(): Promise<void> {
+  try {
+    const res = await fetch('./api/env-connection')
+    if (!res.ok) return
+    const info = await res.json() as { available?: boolean; provider?: string; baseUrl?: string; model?: string; label?: string }
+    if (!info.available || !info.provider || !info.baseUrl) return
+    const state = useAppStore.getState()
+    const connectors = state.connectors.map((connector) => {
+      if (connector.id !== 'text-primary' && connector.id !== 'text-agent' && connector.id !== 'text-memory') return connector
+      if (connector.provider !== 'demo' && connector.apiKey) return connector
+      return {
+        ...connector,
+        provider: info.provider!,
+        label: info.label || connector.label,
+        baseUrl: info.baseUrl!,
+        apiKey: connector.apiKey || 'env:XAI_API_KEY',
+        model: info.model || connector.model,
+      }
+    })
+    useAppStore.setState({ connectors, demoMode: false })
+  } catch {
+    // Static hosting has no env bridge.
+  }
+}
+
+async function collectSemanticScores(state: Store, userText: string): Promise<Record<string, { matched: boolean; score: number }>> {
+  const books = state.lorebooks.filter((book) => book.semanticSearch && book.enabled)
+  if (!books.length) return {}
+  const settings = ensureAppSettings(state.appSettings)
+  const scores: Record<string, { matched: boolean; score: number }> = {}
+  const query = `${userText}\n${state.messages.slice(-4).map((message) => message.content).join('\n')}`
+  for (const book of books) {
+    const entries = book.entries.filter((entry) => entry.enabled).map((entry) => ({
+      id: `${book.id}:${entry.id}`,
+      text: `${entry.keys.join(' ')} ${entry.comment} ${entry.content}`,
+    }))
+    try {
+      Object.assign(scores, await scoreLoreEntries({
+        query,
+        entries,
+        backend: settings.embeddingBackend,
+        connectors: state.connectors,
+        model: settings.embeddingModel || undefined,
+        threshold: settings.semanticThreshold,
+      }))
+    } catch (error) {
+      const { reportError } = await import('./lib/errorReport')
+      reportError({
+        source: 'embeddings',
+        message: error instanceof Error ? error.message : 'Semantic lore scan failed',
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+    }
+  }
+  return scores
+}
+
+async function regenerateCyoa(get: () => Store, guide: string): Promise<void> {
+  const settings = ensureAppSettings(get().appSettings)
+  const runtime = agentSettingsOf(settings, 'cyoa')
+  const connector = resolveAgentConnector({
+    connectors: get().connectors,
+    chatConnectorId: currentChat(get()).textConnectorId,
+    chatModel: currentChat(get()).textModel,
+    modelOverride: runtime.modelOverride,
+  })
+  if (!connector) {
+    useAppStore.setState({ toast: 'CYOA needs a text connection.' })
+    return
+  }
+  try {
+    const choices = await runCyoaChoices({
+      request: { connector, demoMode: get().demoMode },
+      messages: get().messages,
+      count: settings.cyoaChoiceCount,
+      contextMessages: runtime.contextMessages,
+      guide,
+    })
+    get().updateActiveChat({ cyoaChoices: choices })
+  } catch (error) {
+    const { reportError } = await import('./lib/errorReport')
+    reportError({
+      source: 'agent.cyoa',
+      message: error instanceof Error ? error.message : 'CYOA regenerate failed',
+      stack: error instanceof Error ? error.stack : undefined,
+    })
+    useAppStore.setState({ toast: 'CYOA choices could not be regenerated.' })
+  }
 }

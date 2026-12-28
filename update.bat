@@ -9,7 +9,7 @@ if /I "%~2"=="--no-pause" set "NO_PAUSE=1"
 echo ==================================================
 echo   Vespera Quill In-Place Updater
 echo ==================================================
-echo Preserves: library\, library\backgrounds\, library\maps\, library\settings.json, compendium-art\, public\compendium-art\, .env files, settings, chats, lorebooks, and presets.
+echo Preserves: library\, library\backgrounds\, library\maps\, library\embeddings\, library\settings.json, compendium-art\, public\compendium-art\, .env files, settings, chats, lorebooks, and presets.
 echo.
 
 where node >nul 2>nul
@@ -78,7 +78,7 @@ for /d %%D in ("%TMP_DIR%\extracted\*") do set "EXTRACTED=%%~fD"
 if "%EXTRACTED%"=="" goto :zip_extract_empty
 
 echo Overlaying updated files into "%TARGET%"...
-robocopy "%EXTRACTED%" "%TARGET%" /E /NFL /NDL /NJH /NJS /NP /XD library library\backgrounds library\maps compendium-art public\compendium-art node_modules dist .git /XF .env .env.local .env.production .env.development .vq-package-version
+robocopy "%EXTRACTED%" "%TARGET%" /E /NFL /NDL /NJH /NJS /NP /XD library library\backgrounds library\maps library\embeddings compendium-art public\compendium-art node_modules dist .git /XF .env .env.local .env.production .env.development .vq-package-version
 if errorlevel 8 goto :zip_copy_failed
 
 rmdir /s /q "%TMP_DIR%" >nul 2>nul
@@ -103,7 +103,7 @@ goto :fail
 :zip_local_update
 if not exist "%SOURCE%\package.json" goto :zip_local_missing
 echo [1/4] Overlaying files from "%SOURCE%" into "%TARGET%"...
-robocopy "%SOURCE%" "%TARGET%" /E /NFL /NDL /NJH /NJS /NP /XD library library\backgrounds library\maps compendium-art public\compendium-art node_modules dist .git /XF .env .env.local .env.production .env.development .vq-package-version
+robocopy "%SOURCE%" "%TARGET%" /E /NFL /NDL /NJH /NJS /NP /XD library library\backgrounds library\maps library\embeddings compendium-art public\compendium-art node_modules dist .git /XF .env .env.local .env.production .env.development .vq-package-version
 if errorlevel 8 goto :zip_local_copy_failed
 goto :after_source
 
@@ -121,6 +121,7 @@ if not exist "%TARGET%\library\personas" mkdir "%TARGET%\library\personas"
 if not exist "%TARGET%\library\images" mkdir "%TARGET%\library\images"
 if not exist "%TARGET%\library\backgrounds" mkdir "%TARGET%\library\backgrounds"
 if not exist "%TARGET%\library\maps" mkdir "%TARGET%\library\maps"
+if not exist "%TARGET%\library\embeddings" mkdir "%TARGET%\library\embeddings"
 if not exist "%TARGET%\compendium-art" mkdir "%TARGET%\compendium-art"
 if not exist "%TARGET%\public\compendium-art" mkdir "%TARGET%\public\compendium-art"
 

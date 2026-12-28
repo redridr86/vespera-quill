@@ -1,4 +1,5 @@
 import { printErrorBlock, redactSecrets } from './error-log.mjs'
+import { envApiKeyForUrl } from './env-connection.mjs'
 
 const BLOCKED_HOSTS = new Set(['metadata.google.internal'])
 
@@ -43,6 +44,11 @@ export async function handleProxyRequest(req, res) {
     }
     const method = String(payload.method || 'GET').toUpperCase()
     const headers = { ...(payload.headers || {}) }
+    const envKey = envApiKeyForUrl(target)
+    const auth = String(headers.Authorization || headers.authorization || '')
+    if (envKey && (!auth || /Bearer\s+(env:|XAI_API_KEY|OPENAI_API_KEY)?$/i.test(auth) || /env:/i.test(auth))) {
+      headers.Authorization = `Bearer ${envKey}`
+    }
     const init = { method, headers }
     if (payload.body != null && method !== 'GET' && method !== 'HEAD') {
       init.body = typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body)
