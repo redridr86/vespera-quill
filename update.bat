@@ -128,7 +128,7 @@ if not exist "%TARGET%\public\compendium-art" mkdir "%TARGET%\public\compendium-
 set "NEED_INSTALL=0"
 if not exist "%TARGET%\node_modules" set "NEED_INSTALL=1"
 if not exist "%TARGET%\package.json" goto :check_install
-node -e "const fs=require('fs'); const pkg=JSON.parse(fs.readFileSync('package.json','utf8')); const stamp='.vq-package-version'; const prev=fs.existsSync(stamp)?fs.readFileSync(stamp,'utf8').trim():''; if(prev!==pkg.version) process.exit(2); process.exit(0)"
+node scripts\check-deps.mjs
 if errorlevel 2 set "NEED_INSTALL=1"
 
 :check_install
@@ -149,6 +149,16 @@ goto :fail
 :run_build
 echo [3/4] Rebuilding Vespera Quill...
 call npm run build
+if errorlevel 1 goto :build_retry
+goto :verify_version
+
+:build_retry
+if "%BUILD_RETRIED%"=="1" goto :build_failed
+set "BUILD_RETRIED=1"
+echo Build failed. Reinstalling dependencies and trying once more...
+call npm install
+if errorlevel 1 goto :install_failed
+call npm run build
 if errorlevel 1 goto :build_failed
 goto :verify_version
 
@@ -160,7 +170,7 @@ goto :fail
 echo [4/4] Verifying installed version...
 set "VERSION=unknown"
 for /f "delims=" %%V in ('node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)"') do set "VERSION=%%V"
-node -e "const fs=require('fs'); fs.writeFileSync('.vq-package-version', JSON.parse(require('fs').readFileSync('package.json','utf8')).version)"
+node scripts\check-deps.mjs --write
 
 echo.
 echo ==================================================

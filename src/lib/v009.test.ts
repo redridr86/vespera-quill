@@ -154,6 +154,6 @@ describe('v0.0.9 greeting image rendering', () => {
   })
 
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.2')
+    expect(APP_VERSION).toBe('0.1.3')
   })
 })
