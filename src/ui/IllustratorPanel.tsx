@@ -3,6 +3,9 @@ import { useAppStore } from '../store'
 import type { ChatIllustratorOverrides, IllustratorPromptOption, IllustratorSettings } from '../types'
 import { duplicatePromptOption } from '../lib/illustrator/templates'
 import { resolveIllustratorSettings } from '../lib/illustrator/defaults'
+import { ensureImageSettings } from '../lib/imageSettings'
+import { illustratorBaseSize } from '../lib/illustrator/size'
+import { XaiSizeNote } from './XaiSizeNote'
 
 export function IllustratorGlobalSettings() {
   const illustrator = useAppStore((s) => s.illustrator)
@@ -10,6 +13,13 @@ export function IllustratorGlobalSettings() {
   const connectors = useAppStore((s) => s.connectors)
   const textConnectors = connectors.filter((item) => item.kind === 'text')
   const imageConnectors = connectors.filter((item) => item.kind === 'image')
+  const imageConnector = (illustrator.imageConnectorId ? connectors.find((item) => item.id === illustrator.imageConnectorId) : undefined)
+    ?? connectors.find((item) => item.id === 'image-primary')
+    ?? imageConnectors[0]
+  const imageProvider = imageConnector?.provider
+  const connectionImage = imageConnector ? ensureImageSettings(imageConnector) : null
+  const connectionSizeLabel = connectionImage ? `${connectionImage.width}×${connectionImage.height}` : ''
+  const baseSize = illustratorBaseSize(illustrator, connectionImage)
   const [editingId, setEditingId] = useState(illustrator.defaultTemplateId)
 
   function patch(next: Partial<IllustratorSettings>) {
@@ -78,14 +88,24 @@ export function IllustratorGlobalSettings() {
       <label className="field">Images per generation
         <input type="number" min={1} value={illustrator.imagesPerGeneration} onChange={(e) => patch({ imagesPerGeneration: Number(e.target.value) })} />
       </label>
+      <label className="small"><input type="checkbox" data-testid="illustrator-use-connection-size" checked={illustrator.useConnectionImageSize !== false} onChange={(e) => patch({ useConnectionImageSize: e.target.checked })} /> Use connection image size</label>
+      <p className="small muted">
+        {illustrator.useConnectionImageSize !== false
+          ? `Illustrations use the image size from the image connection in Settings${connectionSizeLabel ? ` (currently ${connectionSizeLabel})` : ''}. Portrait, landscape and square turn that size to match.`
+          : 'Illustrations use the override width and height below instead of the image connection size. Portrait, landscape and square turn that size to match.'}
+      </p>
+      {imageProvider === 'xai-image' && baseSize ? (
+        <XaiSizeNote width={baseSize.width} height={baseSize.height} />
+      ) : null}
       <div className="grid-2">
-        <label className="field">Illustration width
-          <input type="number" value={illustrator.illustrationWidth} onChange={(e) => patch({ illustrationWidth: Number(e.target.value) })} />
+        <label className="field">Override width
+          <input type="number" min={64} max={1440} step={64} data-testid="illustrator-override-width" disabled={illustrator.useConnectionImageSize !== false} value={illustrator.illustrationWidth} onChange={(e) => patch({ illustrationWidth: Number(e.target.value) })} />
         </label>
-        <label className="field">Illustration height
-          <input type="number" value={illustrator.illustrationHeight} onChange={(e) => patch({ illustrationHeight: Number(e.target.value) })} />
+        <label className="field">Override height
+          <input type="number" min={64} max={1440} step={64} data-testid="illustrator-override-height" disabled={illustrator.useConnectionImageSize !== false} value={illustrator.illustrationHeight} onChange={(e) => patch({ illustrationHeight: Number(e.target.value) })} />
         </label>
       </div>
+      {illustrator.useConnectionImageSize !== false ? <p className="small muted">Uncheck "Use connection image size" to use these override values.</p> : null}
       <div className="section-label">Context sources</div>
       <label className="small"><input type="checkbox" checked={illustrator.contextSources.chatHistory} onChange={(e) => patch({ contextSources: { ...illustrator.contextSources, chatHistory: e.target.checked } })} /> Chat history</label>
       <label className="field">Characters
