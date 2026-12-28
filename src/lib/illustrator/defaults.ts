@@ -36,6 +36,7 @@ export function defaultIllustratorSettings(): IllustratorSettings {
     imagesPerGeneration: 1,
     illustrationWidth: 896,
     illustrationHeight: 1280,
+    useConnectionImageSize: true,
     reviewPrompts: true,
     reasonToasts: false,
     defaultTemplateId: 'illustration',
@@ -61,6 +62,8 @@ export function ensureIllustratorSettings(saved?: Partial<IllustratorSettings> |
     imagesPerGeneration: Math.max(1, Number(saved.imagesPerGeneration) || 1),
     illustrationWidth: Number(saved.illustrationWidth) || defaults.illustrationWidth,
     illustrationHeight: Number(saved.illustrationHeight) || defaults.illustrationHeight,
+    // Saved settings from before v0.1.4 have no flag; migrate them to follow the connection size.
+    useConnectionImageSize: saved.useConnectionImageSize !== false,
   }
 }
 
