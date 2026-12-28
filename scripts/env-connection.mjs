@@ -13,7 +13,7 @@ export function envTextConnection() {
       label: 'xAI (Grok) from XAI_API_KEY',
       baseUrl: 'https://api.x.ai/v1',
       model: process.env.XAI_MODEL || 'grok-4.7',
-      embeddingModel: 'v1',
+      embeddingModel: '',
     }
   }
   const openai = String(process.env.OPENAI_API_KEY || '').trim()

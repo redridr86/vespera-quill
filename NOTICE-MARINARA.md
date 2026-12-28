@@ -8,6 +8,8 @@ Vespera Quill v0.1.0 models CYOA choice buttons, Quest and Relationship trackers
 
 Vespera Quill v0.1.1 replaces the v0.1.0 tracker stand-ins with AI agents whose public behavior follows Marinara Engine's Quest Tracker, Relationship Tracker, World State / State tracker, Summarizer, Lorebook Keeper, and CYOA Choices (including Edit, Reroll, Guided, and insert-versus-send). The prompts, JSON contracts, and runtime are original MIT code. Marinara Engine remains AGPLv3; no Marinara source or prompt-template text is copied.
 
+Vespera Quill v0.1.2 keeps those Marinara-inspired agent behaviors and adds original runtime work: larger per-agent token budgets, truncated-JSON salvage, parallel agent scheduling, a dice-referee roll prompt, convex 3D dice, and World Maps pin proposals. No Marinara source is copied.
+
 Marinara Engine source is licensed under the GNU Affero General Public License v3. Vespera Quill does not vendor or copy Marinara source files or prompt-template text. The matching behavior was reimplemented for this MIT-licensed project.
 
 SillyTavern World Info field names and numeric selective-logic values are interoperability conventions used by both engines.

@@ -43,6 +43,8 @@ import { ChatListPanel as FolderChatList } from './ui/ChatListPanel'
 import { ModelMenu } from './ui/ModelMenu'
 import { AgentRuntimeFields } from './ui/AgentRuntimeFields'
 import { LorekeeperReview } from './ui/LorekeeperReview'
+import { DiceCheckPrompt } from './ui/DiceCheckPrompt'
+import { AgentProgress } from './ui/AgentProgress'
 import { canDeleteSwipe } from './lib/swipeDelete'
 import { Trash2 } from 'lucide-react'
 
@@ -703,6 +705,7 @@ function NovelStage() {
       </div>
       <CyoaChoices />
       <LorekeeperReview />
+      <DiceCheckPrompt />
       <Composer placeholder="Continue the story…" />
     </>
   )
@@ -740,6 +743,7 @@ function VisualStage() {
         {last && <MessageActions messageId={last.id} />}
         <CyoaChoices />
       <LorekeeperReview />
+      <DiceCheckPrompt />
         <div className="vn-composer-pin">
           <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
         </div>
@@ -775,6 +779,7 @@ function MessengerStage() {
       </div>
       <CyoaChoices />
       <LorekeeperReview />
+      <DiceCheckPrompt />
       <Composer placeholder="Send a message…" />
     </>
   )
@@ -874,6 +879,7 @@ function RightDock({ hidden }: { hidden?: boolean }) {
   const setRightTab = useAppStore((s) => s.setRightTab)
   return (
     <aside className={`dock right ${hidden ? 'collapsed' : ''}`}>
+      <AgentProgress />
       <div className="pill-row">
         <button className={`chip ${layout.rightTab === 'sheet' ? 'active' : ''}`} onClick={() => setRightTab('sheet')}>5e Sheet</button>
         <button className={`chip ${layout.rightTab === 'combat' ? 'active' : ''}`} onClick={() => setRightTab('combat')}>Dice</button>
@@ -1448,6 +1454,54 @@ function StudioLaunchSettings() {
   )
 }
 
+function EmbeddingModelField() {
+  const settings = useAppStore((s) => s.appSettings)
+  const setAppSettings = useAppStore((s) => s.setAppSettings)
+  const connectors = useAppStore((s) => s.connectors)
+  const [models, setModels] = useState<string[]>([])
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    if (settings.embeddingBackend !== 'provider') {
+      setNotice('')
+      return
+    }
+    const connector = connectors.find((item) => item.kind === 'text' && item.provider !== 'demo' && item.apiKey)
+      ?? connectors.find((item) => item.kind === 'text' && item.baseUrl)
+    if (!connector) {
+      setNotice('Connect a text provider to list embedding models.')
+      return
+    }
+    let cancelled = false
+    void import('./lib/embeddings').then(async ({ probeEmbeddingModels }) => {
+      const probe = await probeEmbeddingModels(connector)
+      if (cancelled) return
+      setModels(probe.models)
+      setNotice(probe.notice)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [settings.embeddingBackend, connectors])
+
+  return (
+    <>
+      <label className="field">Embedding model
+        <input
+          list="embedding-model-options"
+          value={settings.embeddingModel}
+          placeholder="Pick or type a model. Leave blank to detect."
+          onChange={(e) => setAppSettings({ embeddingModel: e.target.value })}
+        />
+        <datalist id="embedding-model-options">
+          {models.map((model) => <option key={model} value={model} />)}
+        </datalist>
+      </label>
+      {notice && <p className="small muted" data-testid="embedding-provider-notice">{notice}</p>}
+    </>
+  )
+}
+
 function PlaySettings() {
   const settings = useAppStore((s) => s.appSettings)
   const setAppSettings = useAppStore((s) => s.setAppSettings)
@@ -1473,15 +1527,16 @@ function PlaySettings() {
         </select>
       </label>
       <label className="small"><input type="checkbox" checked={settings.diceSounds} onChange={(e) => setAppSettings({ diceSounds: e.target.checked })} /> Dice sounds</label>
+      <label className="field">Agent concurrency
+        <input type="number" min={1} max={8} value={settings.agentConcurrency} onChange={(e) => setAppSettings({ agentConcurrency: Number(e.target.value) })} />
+      </label>
       <label className="field">Lorebook embeddings
         <select value={settings.embeddingBackend} onChange={(e) => setAppSettings({ embeddingBackend: e.target.value as typeof settings.embeddingBackend })}>
           <option value="local">Local MiniLM (offline after first download)</option>
           <option value="provider">Provider /embeddings (xAI or compatible)</option>
         </select>
       </label>
-      <label className="field">Embedding model
-        <input value={settings.embeddingModel} placeholder="v1 for xAI, text-embedding-3-small for OpenAI" onChange={(e) => setAppSettings({ embeddingModel: e.target.value })} />
-      </label>
+      <EmbeddingModelField />
       <label className="field">Semantic match threshold {settings.semanticThreshold.toFixed(2)}
         <input className="slider" type="range" min={10} max={90} value={Math.round(settings.semanticThreshold * 100)} onChange={(e) => setAppSettings({ semanticThreshold: Number(e.target.value) / 100 })} />
       </label>

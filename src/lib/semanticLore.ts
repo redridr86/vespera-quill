@@ -41,10 +41,12 @@ export async function providerEmbed(options: {
     const { proxyFetch } = await import('./http')
     const headers: Record<string, string> = { 'content-type': 'application/json' }
     if (options.apiKey) headers.Authorization = `Bearer ${options.apiKey}`
+    const model = (options.model || '').trim()
+    if (!model) return null
     const res = await proxyFetch(`${options.baseUrl.replace(/\/$/, '')}/embeddings`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model: options.model || 'embedding', input: options.text, encoding_format: 'float' }),
+      body: JSON.stringify({ model, input: options.text, encoding_format: 'float' }),
     })
     if (!res.ok) return null
     const json = await res.json() as { data?: Array<{ embedding?: number[] }> }

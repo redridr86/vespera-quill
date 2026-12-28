@@ -74,11 +74,21 @@ export function demoAgentReply(agentId: string, user: string): string {
     })
   }
   if (agentId === 'dice') {
+    const latest = story.split('\n').at(-1) ?? story
     return JSON.stringify({
-      needsRoll: /roll|check|attack|save/i.test(story),
+      needsRoll: /roll|check|attack|save/i.test(latest) && !/table rolled|honest d20|Result:/i.test(latest),
       expression: '1d20',
       reason: 'Demo referee: resolve the uncertain action with an honest d20.',
+      check: 'Perception',
+      dc: 12,
+      skill: 'perception',
       enemyTurn: /combat|enemy|initiative/i.test(story),
+    })
+  }
+  if (agentId === 'maps') {
+    const place = lastMatch(story, /Ashen Gate|harbor|quay|camp|tower/gi) ?? 'Ashen Gate'
+    return JSON.stringify({
+      pins: [{ name: place, notes: 'Demo map pin proposed from the latest story beat.', x: 42, y: 36 }],
     })
   }
   return JSON.stringify({ ok: true, excerpt })

@@ -20,7 +20,7 @@ export function AgentRuntimeFields({ agents, onChange }: { agents: ChatAgents; o
               />
               <span><b>{agent.name}</b><div className="muted">{agent.detail}</div></span>
             </label>
-            {agent.id !== 'illustrator' && agent.id !== 'maps' && (
+            {agent.id !== 'illustrator' && (
               <div className="agent-runtime-grid">
                 <label className="field">Run timing
                   <select
@@ -49,6 +49,11 @@ export function AgentRuntimeFields({ agents, onChange }: { agents: ChatAgents; o
                     agentSettings: { ...settings.agentSettings, [agent.id]: { ...runtime, modelOverride: e.target.value } },
                   })} />
                 </label>
+                <label className="field">Max tokens
+                  <input type="number" min={512} max={8192} step={256} value={runtime.maxTokens} onChange={(e) => setAppSettings({
+                    agentSettings: { ...settings.agentSettings, [agent.id]: { ...runtime, maxTokens: Number(e.target.value) } },
+                  })} />
+                </label>
               </div>
             )}
           </div>
@@ -59,5 +64,5 @@ export function AgentRuntimeFields({ agents, onChange }: { agents: ChatAgents; o
 }
 
 export function agentManualIds(): AgentId[] {
-  return ['summarizer', 'state', 'quests', 'relationships', 'lorekeeper', 'cyoa', 'dice']
+  return ['summarizer', 'state', 'quests', 'relationships', 'lorekeeper', 'cyoa', 'dice', 'maps']
 }

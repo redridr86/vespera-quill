@@ -660,6 +660,12 @@ img { max-width: 100%; }
 .dice-3d-overlay { position: fixed; inset: 0; z-index: 68; pointer-events: none; background: #120e0b; }
 .dice-3d-overlay canvas { width: 100vw; height: 100vh; display: block; }
 .lorekeeper-review { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--gold); border-radius: 14px; background: var(--panel-2); }
+.dice-check-prompt { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--gold); border-radius: 14px; background: var(--panel-2); }
+.agent-progress { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.agent-progress-chip { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: var(--muted); }
+.agent-progress-chip.running, .agent-progress-chip.queued { color: var(--gold-2); border-color: var(--gold); }
+.agent-progress-chip.done { color: var(--ok); }
+.agent-progress-chip.failed { color: var(--danger); }
 .agent-runtime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .dice-tray { position: fixed; z-index: 70; width: 240px; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 10px; cursor: grab; user-select: none; }
 .flying-die { position: fixed; z-index: 69; width: 64px; height: 64px; display: grid; place-items: center; background: #1b1730; border: 1px solid var(--gold); border-radius: 12px; animation: die-tumble 1.2s ease-out; }

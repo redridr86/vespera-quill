@@ -6,6 +6,7 @@ import { buildNovelAiPayload, unzipFirstImage } from './novelai'
 import { proxyFetch, readErrorDetail } from './http'
 import { reportError } from './errorReport'
 import { prepareProviderPrompts } from './illustrator/negative'
+import { buildXaiImagePayload } from './imageAspect'
 
 export interface ImageGenRequest {
   prompt: string
@@ -13,6 +14,7 @@ export interface ImageGenRequest {
   connector: ConnectorConfig
   characterCount?: number
   forceMock?: boolean
+  demoMode?: boolean
   width?: number
   height?: number
 }
@@ -177,17 +179,23 @@ async function generateOpenAiCompat(request: ImageGenRequest, settings: ImageGen
     prompt: request.prompt,
     negative: request.negative,
   })
-  const payload: Record<string, unknown> = {
-    model: request.connector.model,
-    prompt: prepared.prompt,
-    n: 1,
-    size: `${size.width}x${size.height}`,
-    response_format: 'b64_json',
-    ...extra,
-  }
-  if (request.connector.provider === 'xai-image') {
-    payload.aspect_ratio = size.width === size.height ? '1:1' : size.width > size.height ? '16:9' : '9:16'
-  } else if (!prepared.folded && request.negative.trim()) {
+  const payload: Record<string, unknown> = request.connector.provider === 'xai-image'
+    ? buildXaiImagePayload({
+      model: request.connector.model,
+      prompt: prepared.prompt,
+      width: size.width,
+      height: size.height,
+      extra,
+    })
+    : {
+      model: request.connector.model,
+      prompt: prepared.prompt,
+      n: 1,
+      size: `${size.width}x${size.height}`,
+      response_format: 'b64_json',
+      ...extra,
+    }
+  if (request.connector.provider !== 'xai-image' && !prepared.folded && request.negative.trim()) {
     payload.negative_prompt = request.negative
   }
   const res = await proxyFetch(`${request.connector.baseUrl.replace(/\/$/, '')}${path}`, {
@@ -235,22 +243,36 @@ async function generateComfy(request: ImageGenRequest, settings: ImageGenSetting
     body: JSON.stringify(workflow),
   })
   if (!queued.ok) throw new Error(`ComfyUI HTTP ${queued.status}`)
-  throw new Error('ComfyUI accepted the prompt. Live polling is provider-specific; demo fallback will be used if the image is not returned immediately.')
+  throw new Error('ComfyUI accepted the prompt, but this connector does not poll for the finished image. No placeholder was saved.')
 }
 
-export function shouldUseMock(connector: ConnectorConfig, forceMock?: boolean): boolean {
+export function shouldUseMock(_connector: ConnectorConfig, forceMock?: boolean, demoMode?: boolean): boolean {
   if (forceMock) return true
-  if (!connector.enabled && !connector.apiKey && connector.provider !== 'comfyui' && connector.provider !== 'a1111' && connector.provider !== 'invokeai') return true
-  const local = /127\.0\.0\.1|localhost/.test(connector.baseUrl)
-  if (!connector.apiKey && !local) return true
+  if (demoMode) return true
   return false
+}
+
+export function liveImageError(connector: ConnectorConfig): string | null {
+  const local = /127\.0\.0\.1|localhost/.test(connector.baseUrl) || connector.provider === 'comfyui' || connector.provider === 'a1111' || connector.provider === 'invokeai'
+  if (!connector.apiKey && !local) return 'The image connector is missing an API key. Add a key, or turn Demo Mode on to use a placeholder.'
+  if (!connector.baseUrl && !local) return 'The image connector is missing a base URL.'
+  return null
 }
 
 export async function generateImage(request: ImageGenRequest): Promise<ImageGenResult> {
   const settings = ensureImageSettings(request.connector)
   const size = resolvedSize(settings, request)
-  if (shouldUseMock(request.connector, request.forceMock)) {
+  if (shouldUseMock(request.connector, request.forceMock, request.demoMode)) {
     return mockIllustration(request.prompt, size.width, size.height)
+  }
+  const blocked = liveImageError(request.connector)
+  if (blocked) {
+    reportError({
+      source: 'image',
+      message: blocked,
+      details: { provider: request.connector.provider, model: request.connector.model },
+    })
+    throw new Error(blocked)
   }
   try {
     if (request.connector.provider === 'novelai-image') return await generateNovelAi(request, settings)
@@ -269,9 +291,7 @@ export async function generateImage(request: ImageGenRequest): Promise<ImageGenR
       details: { provider: request.connector.provider, model: request.connector.model },
       stack: error instanceof Error ? error.stack : undefined,
     })
-    const fallback = mockIllustration(request.prompt, size.width, size.height)
-    fallback.detail = `${message} Using a demo illustration so the chat can continue.`
-    return fallback
+    throw error instanceof Error ? error : new Error(message)
   }
 }
 

@@ -1,4 +1,4 @@
-import type { MapPin, WorldMapRecord } from '../types'
+import type { MapPin, MapPinDraft, WorldMapRecord } from '../types'
 
 export function emptyWorldMap(worldId: string): WorldMapRecord {
   return { worldId, imageUrl: '', pins: [] }
@@ -20,4 +20,20 @@ export function discoverPlace(map: WorldMapRecord, name: string, notes = ''): Wo
     x: 18 + ((index * 17) % 64),
     y: 22 + ((index * 13) % 56),
   })
+}
+
+export function pinDraftFromProposal(pin: { name: string; notes?: string; x?: number; y?: number }, index: number): MapPinDraft {
+  return {
+    id: crypto.randomUUID(),
+    name: pin.name.trim().slice(0, 64),
+    notes: (pin.notes ?? '').trim().slice(0, 140),
+    x: clampPercent(pin.x, 18 + ((index * 17) % 64)),
+    y: clampPercent(pin.y, 22 + ((index * 13) % 56)),
+  }
+}
+
+function clampPercent(value: number | undefined, fallback: number): number {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(92, Math.max(8, n))
 }

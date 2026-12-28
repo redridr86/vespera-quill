@@ -32,6 +32,7 @@ import type {
   DmStrictnessMode,
   PartyControlMode,
   RightDockTab,
+  AgentProgressStatus,
 } from './types'
 import { createSampleSnapshot } from './data/sample'
 import { loadSnapshot, saveSnapshot } from './lib/storage'
@@ -90,9 +91,11 @@ import { scoreLoreEntries } from './lib/embeddings'
 import { emptyLorebookEntry } from './lib/lorebooks'
 import { activateLorebooks } from './lib/lorebookActivate'
 import { createBackground, matchBackground } from './lib/backgrounds'
-import { discoverPlace, emptyWorldMap } from './lib/worldMaps'
+import { addMapPin, discoverPlace, emptyWorldMap } from './lib/worldMaps'
 import { enterCombatant, physicalRollFromEntry, tickConditionDurations } from './lib/playCombat'
 import { mockIllustration } from './lib/imageGen'
+import { buildPendingDiceCheck, refereeRollMessage } from './lib/diceReferee'
+import type { PostReplyAgentId } from './lib/postReplyAgents'
 
 export type ModalId =
   | 'connectors'
@@ -132,6 +135,7 @@ interface UiState {
   imageWidth: number
   imageHeight: number
   compendiumFullView: boolean
+  agentProgress: Partial<Record<PostReplyAgentId, AgentProgressStatus>>
 }
 
 type Store = AppSnapshot &
@@ -249,9 +253,13 @@ type Store = AppSnapshot &
     setCyoaEditing: (editing: boolean) => void
     updateCyoaChoice: (choiceId: string, patch: Partial<CyoaChoice>) => void
     summarizeNow: () => Promise<void>
-    runAgentNow: (agentId: 'quests' | 'relationships' | 'state' | 'summarizer' | 'lorekeeper' | 'cyoa' | 'dice') => Promise<void>
+    runAgentNow: (agentId: PostReplyAgentId) => Promise<void>
     approveLoreDraft: (draftId: string) => void
     rejectLoreDraft: (draftId: string) => void
+    approveMapPin: (draftId: string) => void
+    rejectMapPin: (draftId: string) => void
+    rollPendingDiceCheck: () => Promise<void>
+    dismissPendingDiceCheck: () => void
     addBackground: (asset: Omit<BackgroundAsset, 'id' | 'createdAt'> & { id?: string }) => void
     generateBackground: (place: string) => Promise<void>
     generateWorldMap: () => Promise<void>
@@ -330,6 +338,7 @@ export const useAppStore = create<Store>((set, get) => ({
   compendiumFullView: false,
   compendiumFocus: null,
   trayRoll: null,
+  agentProgress: {},
 
   hydrate: async () => {
     const saved = await loadSnapshot()
@@ -596,6 +605,7 @@ export const useAppStore = create<Store>((set, get) => ({
           characterCount: Math.max(1, draft.characters.length),
           width: draft.width,
           height: draft.height,
+          demoMode: get().demoMode,
         })
         const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Illustration', draft.prompt, draft.negativePrompt)
         lastUrl = result.dataUrl || saved.url
@@ -934,65 +944,23 @@ export const useAppStore = create<Store>((set, get) => ({
       busy: false,
       activeSpeakerId: get().autoDirector ? speaker?.id ?? null : get().activeSpeakerId,
     })
-    try {
-      if (chatAgents(currentChat(get())).lorekeeper && !get().lorebooks.length) {
-        get().upsertLorebook(createLorebook('Story Lore'))
-      }
-      const agentResult = await runPostReplyAgents({
-        chat: currentChat(get()),
-        messages: [...get().messages],
-        names,
-        lorebooks: get().lorebooks,
-        connectors: get().connectors,
-        settings: ensureAppSettings(get().appSettings),
-        demoMode: get().demoMode,
-        addedMessages: silent ? 1 : 2,
-        combatActive: get().combat.active,
-      })
-      const sceneState = agentResult.chat.sceneState
-      const matchedBg = sceneState?.location ? matchBackground(get().backgrounds, sceneState.location) : undefined
-      const chat = {
-        ...agentResult.chat,
-        sceneBackdrop: matchedBg?.url || agentResult.chat.sceneBackdrop,
-        backgroundId: matchedBg?.id ?? agentResult.chat.backgroundId,
-        weather: sceneState?.weather ?? agentResult.chat.weather,
-        updatedAt: Date.now(),
-      }
-      if (chatAgents(chat).maps && sceneState?.location) {
-        const maps = { ...get().worldMaps }
-        maps[get().activeWorldId] = discoverPlace(maps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId), sceneState.location)
-        set({ worldMaps: maps })
-      }
-      set({
-        ...withChat(get(), chat),
-        toast: agentResult.notices[0] ?? get().toast,
-      })
-      if (agentResult.diceAdvice?.needsRoll) {
-        set({ toast: `Dice referee: ${agentResult.diceAdvice.reason || agentResult.diceAdvice.expression}` })
-      }
-      if (agentResult.diceAdvice?.enemyTurn && get().combat.active) {
-        get().nextTurn()
-      }
-    } catch (error) {
-      const { reportError } = await import('./lib/errorReport')
-      reportError({
-        source: 'agents',
-        message: error instanceof Error ? error.message : 'Agent pipeline failed',
-        stack: error instanceof Error ? error.stack : undefined,
-      })
-      set({ toast: 'An agent could not update. Chat is still available.' })
-    }
-    window.clearTimeout(persistTimer)
-    persistTimer = window.setTimeout(() => void get().persist(), 200)
-    const chatAfter = currentChat(get())
-    const resolved = resolveIllustratorSettings(get().illustrator, chatAfter.illustrator)
+    const chatAfterReply = currentChat(get())
+    const resolved = resolveIllustratorSettings(get().illustrator, chatAfterReply.illustrator)
     const added = silent ? 1 : 2
-    const runtime = chatAfter.illustratorRuntime ?? { messagesSinceImage: 0 }
+    const runtime = chatAfterReply.illustratorRuntime ?? { messagesSinceImage: 0 }
     const messagesSinceImage = nextMessagesSinceImage({ previous: runtime.messagesSinceImage, addedMessages: added, generated: false })
-    set(withChat(get(), { ...chatAfter, illustratorRuntime: { ...runtime, messagesSinceImage }, updatedAt: Date.now() }))
+    set(withChat(get(), { ...chatAfterReply, illustratorRuntime: { ...runtime, messagesSinceImage }, updatedAt: Date.now() }))
     if (shouldRunAutomaticIllustration({ enabled: resolved.enabled, runInterval: resolved.runInterval, messagesSinceImage })) {
       void get().runIllustrator({ trigger: 'auto', messageId: assistant.id })
     }
+    void runAgentsInBackground({
+      get,
+      set,
+      names,
+      addedMessages: added,
+    })
+    window.clearTimeout(persistTimer)
+    persistTimer = window.setTimeout(() => void get().persist(), 200)
   },
 
   continueStory: async () => {
@@ -1398,6 +1366,7 @@ export const useAppStore = create<Store>((set, get) => ({
         characterCount: chat.characterIds.length,
         width: state.imageWidth,
         height: state.imageHeight,
+        demoMode: state.demoMode,
       })
       const saved = await saveGeneratedImage(result, draft.prompt.slice(0, 40) || 'Generated image', draft.prompt, draft.negative)
       if (draft.source === 'backdrop') {
@@ -1585,21 +1554,14 @@ export const useAppStore = create<Store>((set, get) => ({
   runAgentNow: async (agentId) => {
     try {
       const names = [get().personaName, ...get().characters.filter((character) => currentChat(get()).characterIds.includes(character.id)).map((character) => character.name)]
-      const result = await runPostReplyAgents({
-        chat: currentChat(get()),
-        messages: get().messages,
+      await runAgentsInBackground({
+        get,
+        set,
         names,
-        lorebooks: get().lorebooks,
-        connectors: get().connectors,
-        settings: ensureAppSettings(get().appSettings),
-        demoMode: get().demoMode,
         addedMessages: 0,
-        combatActive: get().combat.active,
         manual: true,
         only: [agentId],
       })
-      get().updateActiveChat(result.chat)
-      if (result.notices[0]) set({ toast: result.notices[0] })
     } catch (error) {
       const { reportError } = await import('./lib/errorReport')
       reportError({ source: `agent.${agentId}`, message: error instanceof Error ? error.message : 'Manual agent run failed' })
@@ -1630,6 +1592,30 @@ export const useAppStore = create<Store>((set, get) => ({
     const chat = currentChat(get())
     get().updateActiveChat({ pendingLoreDrafts: (chat.pendingLoreDrafts ?? []).filter((item) => item.id !== draftId) })
   },
+  approveMapPin: (draftId) => {
+    const chat = currentChat(get())
+    const draft = (chat.pendingMapPins ?? []).find((item) => item.id === draftId)
+    if (!draft) return
+    const current = get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)
+    set({ worldMaps: { ...get().worldMaps, [get().activeWorldId]: addMapPin(current, draft) } })
+    get().updateActiveChat({ pendingMapPins: (chat.pendingMapPins ?? []).filter((item) => item.id !== draftId) })
+    void get().persist()
+  },
+  rejectMapPin: (draftId) => {
+    const chat = currentChat(get())
+    get().updateActiveChat({ pendingMapPins: (chat.pendingMapPins ?? []).filter((item) => item.id !== draftId) })
+  },
+  dismissPendingDiceCheck: () => get().updateActiveChat({ pendingDiceCheck: null }),
+  rollPendingDiceCheck: async () => {
+    const chat = currentChat(get())
+    const check = chat.pendingDiceCheck
+    if (!check) return
+    get().rollExpression(check.expression, check.reason)
+    const roll = get().trayRoll
+    get().updateActiveChat({ pendingDiceCheck: null })
+    if (!roll) return
+    await get().sendMessage(refereeRollMessage(check, roll.total, roll.detail), { silent: true })
+  },
   addBackground: (asset) => {
     const next = createBackground(asset)
     set({ backgrounds: [next, ...get().backgrounds] })
@@ -1642,24 +1628,37 @@ export const useAppStore = create<Store>((set, get) => ({
     const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
     try {
       const result = connector
-        ? await generateImage({ prompt, negative, connector, width: 1216, height: 832 })
-        : mockIllustration(prompt, 1216, 832)
+        ? await generateImage({ prompt, negative, connector, width: 1216, height: 832, demoMode: get().demoMode })
+        : get().demoMode
+          ? mockIllustration(prompt, 1216, 832)
+          : null
+      if (!result) throw new Error('Add an image connector first.')
       get().addBackground({ name: place, url: result.dataUrl, place, tags: [place], source: 'generated', prompt, negative })
-    } catch {
-      const mock = mockIllustration(prompt, 1216, 832)
-      get().addBackground({ name: place, url: mock.dataUrl, place, tags: [place], source: 'generated', prompt, negative })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Background generation failed.'
+      void import('./lib/errorReport').then(({ reportError }) => reportError({ source: 'image', message }))
+      set({ toast: message })
     }
   },
   generateWorldMap: async () => {
     const world = get().worlds.find((item) => item.id === get().activeWorldId)
     const prompt = `${world?.name ?? 'world'} fantasy map`
     const connector = get().connectors.find((item) => item.id === 'image-primary') ?? get().connectors.find((item) => item.kind === 'image')
-    const result = connector
-      ? await generateImage({ prompt, negative: 'text, watermark', connector, width: 1216, height: 832 }).catch(() => mockIllustration(prompt, 1216, 832))
-      : mockIllustration(prompt, 1216, 832)
-    set({ worldMaps: { ...get().worldMaps, [get().activeWorldId]: { ...(get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)), imageUrl: result.dataUrl, prompt } } })
-    void persistMapFile(get().activeWorldId, result.dataUrl)
-    void get().persist()
+    try {
+      const result = connector
+        ? await generateImage({ prompt, negative: 'text, watermark', connector, width: 1216, height: 832, demoMode: get().demoMode })
+        : get().demoMode
+          ? mockIllustration(prompt, 1216, 832)
+          : null
+      if (!result) throw new Error('Add an image connector first.')
+      set({ worldMaps: { ...get().worldMaps, [get().activeWorldId]: { ...(get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)), imageUrl: result.dataUrl, prompt } } })
+      void persistMapFile(get().activeWorldId, result.dataUrl)
+      void get().persist()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'World map generation failed.'
+      void import('./lib/errorReport').then(({ reportError }) => reportError({ source: 'image', message }))
+      set({ toast: message })
+    }
   },
   addWorldPin: (name, notes = '') => {
     const current = get().worldMaps[get().activeWorldId] ?? emptyWorldMap(get().activeWorldId)
@@ -1824,6 +1823,16 @@ async function applyEnvConnection(): Promise<void> {
     if (!info.available || !info.provider || !info.baseUrl) return
     const state = useAppStore.getState()
     const connectors = state.connectors.map((connector) => {
+      if (connector.id === 'image-primary' && info.provider === 'xai' && (connector.provider === 'novelai-image' || !connector.apiKey)) {
+        return {
+          ...connector,
+          provider: 'xai-image',
+          label: 'xAI Image from XAI_API_KEY',
+          baseUrl: info.baseUrl!,
+          apiKey: connector.apiKey || 'env:XAI_API_KEY',
+          model: 'grok-imagine-image',
+        }
+      }
       if (connector.id !== 'text-primary' && connector.id !== 'text-agent' && connector.id !== 'text-memory') return connector
       if (connector.provider !== 'demo' && connector.apiKey) return connector
       return {
@@ -1853,13 +1862,20 @@ async function collectSemanticScores(state: Store, userText: string): Promise<Re
       text: `${entry.keys.join(' ')} ${entry.comment} ${entry.content}`,
     }))
     try {
-      Object.assign(scores, await scoreLoreEntries({
+      const result = await scoreLoreEntries({
         query,
         entries,
         backend: settings.embeddingBackend,
         connectors: state.connectors,
         model: settings.embeddingModel || undefined,
         threshold: settings.semanticThreshold,
+      })
+      Object.assign(scores, result.scores)
+      const chat = currentChat(useAppStore.getState())
+      useAppStore.setState(withChat(useAppStore.getState(), {
+        ...chat,
+        lastEmbeddingBackend: result.backend,
+        lastEmbeddingModel: result.model,
       }))
     } catch (error) {
       const { reportError } = await import('./lib/errorReport')
@@ -1871,6 +1887,113 @@ async function collectSemanticScores(state: Store, userText: string): Promise<Re
     }
   }
   return scores
+}
+
+function dedupeLoreDrafts(drafts: ChatSession['pendingLoreDrafts']): ChatSession['pendingLoreDrafts'] {
+  const seen = new Set<string>()
+  return (drafts ?? []).filter((draft) => {
+    const key = `${draft.keys.join('|').toLowerCase()}::${draft.content.toLowerCase()}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function dedupeMapPins(pins: ChatSession['pendingMapPins']): ChatSession['pendingMapPins'] {
+  const seen = new Set<string>()
+  return (pins ?? []).filter((pin) => {
+    const key = pin.name.toLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+let agentRunSeq = 0
+
+async function runAgentsInBackground(options: {
+  get: () => Store
+  set: (partial: Partial<Store>) => void
+  names: string[]
+  addedMessages: number
+  manual?: boolean
+  only?: PostReplyAgentId[]
+}): Promise<void> {
+  const { get, set } = options
+  const runId = ++agentRunSeq
+  const chatId = currentChat(get()).id
+  try {
+    if (chatAgents(currentChat(get())).lorekeeper && !get().lorebooks.length) {
+      get().upsertLorebook(createLorebook('Story Lore'))
+    }
+    const world = get().worlds.find((item) => item.id === get().activeWorldId)
+    const sheet = currentChat(get()).sheets[get().selectedSheetOwnerId] ?? currentChat(get()).sheets[get().activePersonaId]
+    const pins = [
+      ...(get().worldMaps[get().activeWorldId]?.pins.map((pin) => pin.name) ?? []),
+      ...(currentChat(get()).pendingMapPins ?? []).map((pin) => pin.name),
+    ]
+    const agentResult = await runPostReplyAgents({
+      chat: currentChat(get()),
+      messages: [...get().messages],
+      names: options.names,
+      lorebooks: get().lorebooks,
+      connectors: get().connectors,
+      settings: ensureAppSettings(get().appSettings),
+      demoMode: get().demoMode,
+      addedMessages: options.addedMessages,
+      combatActive: get().combat.active,
+      world,
+      sheet,
+      existingPinNames: pins,
+      manual: options.manual,
+      only: options.only,
+      onProgress: (id, status) => {
+        if (runId !== agentRunSeq) return
+        set({ agentProgress: { ...get().agentProgress, [id]: status } })
+      },
+    })
+    if (runId !== agentRunSeq) return
+    const latest = get().chats.find((item) => item.id === chatId) ?? currentChat(get())
+    const sceneState = agentResult.chat.sceneState
+    const matchedBg = sceneState?.location ? matchBackground(get().backgrounds, sceneState.location) : undefined
+    const merged = {
+      ...latest,
+      quests: agentResult.chat.quests ?? latest.quests,
+      relationships: agentResult.chat.relationships ?? latest.relationships,
+      sceneState: agentResult.chat.sceneState ?? latest.sceneState,
+      chatSummary: agentResult.chat.chatSummary ?? latest.chatSummary,
+      pendingLoreDrafts: dedupeLoreDrafts(agentResult.chat.pendingLoreDrafts ?? latest.pendingLoreDrafts),
+      pendingMapPins: dedupeMapPins(agentResult.chat.pendingMapPins ?? latest.pendingMapPins),
+      cyoaChoices: agentResult.chat.cyoaChoices ?? latest.cyoaChoices,
+      agentRuntime: agentResult.chat.agentRuntime ?? latest.agentRuntime,
+      lastAgentNotice: agentResult.chat.lastAgentNotice ?? latest.lastAgentNotice,
+      sceneBackdrop: matchedBg?.url || latest.sceneBackdrop,
+      backgroundId: matchedBg?.id ?? latest.backgroundId,
+      weather: sceneState?.weather ?? latest.weather,
+      pendingDiceCheck: agentResult.diceAdvice?.needsRoll
+        ? buildPendingDiceCheck(agentResult.diceAdvice, sheet)
+        : latest.pendingDiceCheck,
+      updatedAt: Date.now(),
+    }
+    set({
+      ...withChat(get(), merged),
+      toast: agentResult.diceAdvice?.needsRoll
+        ? `Dice referee: ${agentResult.diceAdvice.reason || agentResult.diceAdvice.expression}`
+        : agentResult.notices[0] ?? get().toast,
+    })
+    if (agentResult.diceAdvice?.enemyTurn && get().combat.active) {
+      get().nextTurn()
+    }
+    void get().persist()
+  } catch (error) {
+    const { reportError } = await import('./lib/errorReport')
+    reportError({
+      source: 'agents',
+      message: error instanceof Error ? error.message : 'Agent pipeline failed',
+      stack: error instanceof Error ? error.stack : undefined,
+    })
+    set({ toast: 'An agent could not update. Chat is still available.' })
+  }
 }
 
 async function regenerateCyoa(get: () => Store, guide: string): Promise<void> {

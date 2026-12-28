@@ -128,6 +128,23 @@ export async function testConnector(connector: ConnectorConfig): Promise<{ ok: b
   }
 }
 
+export interface ChatCompletionResult {
+  text: string
+  finishReason?: string
+}
+
+function messageText(content: unknown): string {
+  if (typeof content === 'string') return content
+  if (Array.isArray(content)) {
+    return content.map((part) => {
+      if (typeof part === 'string') return part
+      if (part && typeof part === 'object' && 'text' in part) return String((part as { text?: string }).text ?? '')
+      return ''
+    }).join('')
+  }
+  return ''
+}
+
 export async function completeChat(options: {
   connector: ConnectorConfig
   system: string
@@ -136,6 +153,18 @@ export async function completeChat(options: {
   topP: number
   maxTokens: number
 }): Promise<string> {
+  const result = await completeChatDetailed(options)
+  return result.text
+}
+
+export async function completeChatDetailed(options: {
+  connector: ConnectorConfig
+  system: string
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[]
+  temperature: number
+  topP: number
+  maxTokens: number
+}): Promise<ChatCompletionResult> {
   const { connector } = options
   if (connector.provider === 'demo') {
     throw new Error('Demo responder does not call a live provider.')
@@ -158,8 +187,11 @@ export async function completeChat(options: {
       }),
     })
     if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}: ${await readErrorDetail(res)}`)
-    const json = (await res.json()) as { content?: { text?: string }[] }
-    return json.content?.map((c) => c.text ?? '').join('\n') || ''
+    const json = (await res.json()) as { content?: { text?: string }[]; stop_reason?: string }
+    return {
+      text: json.content?.map((c) => c.text ?? '').join('\n') || '',
+      finishReason: json.stop_reason,
+    }
   }
 
   if (connector.provider === 'gemini') {
@@ -172,11 +204,15 @@ export async function completeChat(options: {
         contents: options.messages
           .filter((m) => m.role !== 'system')
           .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: options.maxTokens, temperature: options.temperature, topP: options.topP },
       }),
     })
     if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${await readErrorDetail(res)}`)
-    const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
-    return json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') || ''
+    const json = (await res.json()) as { candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] }
+    return {
+      text: json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') || '',
+      finishReason: json.candidates?.[0]?.finishReason,
+    }
   }
 
   const res = await proxyFetch(`${connector.baseUrl.replace(/\/$/, '')}/chat/completions`, {
@@ -194,8 +230,11 @@ export async function completeChat(options: {
     }),
   })
   if (!res.ok) throw new Error(`Provider HTTP ${res.status}: ${await readErrorDetail(res)}`)
-  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] }
-  return json.choices?.[0]?.message?.content ?? ''
+  const json = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: unknown } }[] }
+  return {
+    text: messageText(json.choices?.[0]?.message?.content),
+    finishReason: json.choices?.[0]?.finish_reason,
+  }
 }
 
 export async function searchWeb(query: string, keys: { brave?: string; tavily?: string }): Promise<{ title: string; url: string; snippet: string }[]> {

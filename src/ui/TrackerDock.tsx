@@ -1,6 +1,7 @@
 import { useAppStore } from '../store'
 import { ZoomableImage } from './Lightbox'
 import { LorekeeperReview } from './LorekeeperReview'
+import { MapPinReview } from './MapPinReview'
 
 export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls' }) {
   const chats = useAppStore((s) => s.chats)
@@ -70,6 +71,8 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
     return (
       <div data-testid="world-map">
         <div className="section-label">World Map</div>
+        <MapPinReview />
+        <button className="chip" onClick={() => void runAgentNow('maps')}>Propose pins</button>
         {map?.imageUrl ? <ZoomableImage className="world-map-image" src={map.imageUrl} alt="World map" title="World map" prompt={map.prompt} /> : <p className="small muted">Generate or upload a map in Chat Settings.</p>}
         <div className="world-map-pins">
           {(map?.pins ?? []).map((pin) => (
@@ -102,6 +105,13 @@ export function TrackerDock({ tab }: { tab: 'quests' | 'relationships' | 'state'
       <div data-testid="active-context">
         <div className="section-label">Active Context</div>
         <LorekeeperReview />
+        {chat.lastEmbeddingBackend && (
+          <p className="small muted" data-testid="embedding-backend-label">
+            Embeddings: {chat.lastEmbeddingBackend === 'lexical-fallback'
+              ? 'Lexical last-resort matcher (token overlap, not neural embeddings)'
+              : `${chat.lastEmbeddingBackend}${chat.lastEmbeddingModel ? ` · ${chat.lastEmbeddingModel}` : ''}`}
+          </p>
+        )}
         {(chat.lastActiveLore ?? []).map((hit) => (
           <div key={`${hit.bookId}-${hit.entryId}`} className="widget" style={{ marginBottom: 8 }}>
             <b>{hit.title}</b>
