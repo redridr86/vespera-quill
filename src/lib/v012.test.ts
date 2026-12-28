@@ -36,9 +36,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('v0.1.2 live-test fixes', () => {
+describe('v0.1.3 live-test fixes', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.2')
+    expect(APP_VERSION).toBe('0.1.3')
   })
 
   it('repairs truncated JSON arrays and retries after a length finish', async () => {
