@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe('v0.1.3 live-test fixes', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.3')
+    expect(APP_VERSION).toBe('0.1.4')
   })
 
   it('repairs truncated JSON arrays and retries after a length finish', async () => {

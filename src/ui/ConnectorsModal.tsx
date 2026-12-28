@@ -17,6 +17,7 @@ import {
 } from '../lib/imageSettings'
 import { testImageConnector } from '../lib/imageGen'
 import { ImageSizeSelector } from './ImageSizeSelector'
+import { XaiSizeNote } from './XaiSizeNote'
 import { ZoomableImage } from './Lightbox'
 
 export function ConnectorsModal() {
@@ -225,6 +226,13 @@ function ImageConnectorEditor({
             </label>
           </div>
           <ImageSizeSelector width={settings.width} height={settings.height} onChange={({ width, height }) => patchImage({ width, height })} />
+          {connector.provider === 'xai-image' ? (
+            <XaiSizeNote
+              width={settings.width}
+              height={settings.height}
+              onPick={({ width, height }) => patchImage({ width, height })}
+            />
+          ) : null}
           <label className="check-row"><input type="checkbox" checked={settings.chooseResolutionFromCharacterCount} onChange={(e) => patchImage({ chooseResolutionFromCharacterCount: e.target.checked })} /> Choose resolution from character count
             <div className="small muted">Uses portrait for one subject, square for two, and landscape for three or more. Free-form prompts without a detectable count keep the requested size.</div>
           </label>
