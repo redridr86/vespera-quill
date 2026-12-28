@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe('v0.1.3 agents, embeddings, and dice mapping', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.3')
+    expect(APP_VERSION).toBe('0.1.4')
   })
 
   it('extracts JSON and retries invalid agent replies', async () => {

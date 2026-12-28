@@ -38,7 +38,7 @@ function message(partial: Partial<ChatMessage> = {}): ChatMessage {
 
 describe('v0.1.3 bugs, chat, agents, play, and immersion', () => {
   it('bumps the app version', () => {
-    expect(APP_VERSION).toBe('0.1.3')
+    expect(APP_VERSION).toBe('0.1.4')
   })
 
   it('shows greeting images in the character gallery', () => {
