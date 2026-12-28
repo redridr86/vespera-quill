@@ -15,6 +15,8 @@ import { handleCompendiumArtRequest } from './scripts/compendium-art-fs.mjs'
 import { seedDemoLibrary } from './scripts/seed-library.mjs'
 import { handleSettingsRequest } from './scripts/settings-fs.mjs'
 import { handleUserDataRequest } from './scripts/userdata-fs.mjs'
+import { handleEmbedRequest } from './scripts/embed-server.mjs'
+import { handleEnvConnectionRequest } from './scripts/env-connection.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const appVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
@@ -58,6 +60,14 @@ function libraryBridgePlugin(): Plugin {
       }
       if (url.startsWith('/api/userdata')) {
         void handleUserDataRequest(req, res, root)
+        return
+      }
+      if (url.startsWith('/api/env-connection')) {
+        void handleEnvConnectionRequest(req, res)
+        return
+      }
+      if (url.startsWith('/api/embed')) {
+        void handleEmbedRequest(req, res, root)
         return
       }
       if (!url.startsWith('/api/library')) {

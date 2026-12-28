@@ -13,6 +13,7 @@ if not exist "library\personas" mkdir "library\personas"
 if not exist "library\images" mkdir "library\images"
 if not exist "library\backgrounds" mkdir "library\backgrounds"
 if not exist "library\maps" mkdir "library\maps"
+if not exist "library\embeddings" mkdir "library\embeddings"
 if not exist "compendium-art" mkdir "compendium-art"
 
 if not exist "dist\index.html" (

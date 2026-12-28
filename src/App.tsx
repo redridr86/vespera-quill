@@ -41,6 +41,8 @@ import { WeatherOverlay } from './ui/WeatherOverlay'
 import { BackgroundsLibrary } from './ui/BackgroundsLibrary'
 import { ChatListPanel as FolderChatList } from './ui/ChatListPanel'
 import { ModelMenu } from './ui/ModelMenu'
+import { AgentRuntimeFields } from './ui/AgentRuntimeFields'
+import { LorekeeperReview } from './ui/LorekeeperReview'
 import { canDeleteSwipe } from './lib/swipeDelete'
 import { Trash2 } from 'lucide-react'
 
@@ -700,6 +702,7 @@ function NovelStage() {
         ))}
       </div>
       <CyoaChoices />
+      <LorekeeperReview />
       <Composer placeholder="Continue the story…" />
     </>
   )
@@ -736,6 +739,7 @@ function VisualStage() {
         {last && <SearchSources messageId={last.id} />}
         {last && <MessageActions messageId={last.id} />}
         <CyoaChoices />
+      <LorekeeperReview />
         <div className="vn-composer-pin">
           <Composer placeholder={`Reply to ${speaker?.name ?? 'the scene'}…`} compact />
         </div>
@@ -770,6 +774,7 @@ function MessengerStage() {
         ))}
       </div>
       <CyoaChoices />
+      <LorekeeperReview />
       <Composer placeholder="Send a message…" />
     </>
   )
@@ -1468,6 +1473,18 @@ function PlaySettings() {
         </select>
       </label>
       <label className="small"><input type="checkbox" checked={settings.diceSounds} onChange={(e) => setAppSettings({ diceSounds: e.target.checked })} /> Dice sounds</label>
+      <label className="field">Lorebook embeddings
+        <select value={settings.embeddingBackend} onChange={(e) => setAppSettings({ embeddingBackend: e.target.value as typeof settings.embeddingBackend })}>
+          <option value="local">Local MiniLM (offline after first download)</option>
+          <option value="provider">Provider /embeddings (xAI or compatible)</option>
+        </select>
+      </label>
+      <label className="field">Embedding model
+        <input value={settings.embeddingModel} placeholder="v1 for xAI, text-embedding-3-small for OpenAI" onChange={(e) => setAppSettings({ embeddingModel: e.target.value })} />
+      </label>
+      <label className="field">Semantic match threshold {settings.semanticThreshold.toFixed(2)}
+        <input className="slider" type="range" min={10} max={90} value={Math.round(settings.semanticThreshold * 100)} onChange={(e) => setAppSettings({ semanticThreshold: Number(e.target.value) / 100 })} />
+      </label>
       <label className="small"><input type="checkbox" checked={settings.weatherEnabled} onChange={(e) => setAppSettings({ weatherEnabled: e.target.checked })} /> Weather effects</label>
       <label className="field">Weather intensity
         <input className="slider" type="range" min={0} max={100} value={settings.weatherIntensity} onChange={(e) => setAppSettings({ weatherIntensity: Number(e.target.value) })} />
@@ -1489,12 +1506,7 @@ function ChatPlaySettings() {
   return (
     <>
       <div className="section-label">Agents</div>
-      {Object.entries(agents).map(([key, value]) => (
-        <label key={key} className="small" style={{ display: 'flex', gap: 8 }}>
-          <input type="checkbox" checked={Boolean(value)} onChange={(e) => setChatAgents({ ...agents, [key]: e.target.checked })} />
-          {key}
-        </label>
-      ))}
+      <AgentRuntimeFields agents={agents} onChange={setChatAgents} />
       <label className="field">Party control
         <select value={chat.partyControl ?? 'all'} onChange={(e) => setPartyControl(e.target.value as NonNullable<typeof chat.partyControl>)}>
           <option value="all">Control every party member</option>

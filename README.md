@@ -2,7 +2,7 @@
 
 # Vespera Quill — The Open, Modular AI Roleplay Studio
 
-**v0.1.0**
+**v0.1.1**
 
 Vespera Quill is a local-first roleplay studio for novel, visual novel, and messenger play. It keeps a living Story Bible, honest dice, D&D SRD 5.2.1 tools, an unlimited Library, and a connector hub for local and online models. The app runs immediately with sample data and a demo AI responder. No API key is required to start.
 
@@ -18,7 +18,7 @@ cd vespera-quill
 1. Install [Node.js](https://nodejs.org) if needed.
 2. Double-click `install.bat` (or run it from Command Prompt). This installs dependencies, creates `library\characters`, `library\personas`, `library\images`, and `compendium-art`, tries to download the optional GitHub Release art pack, and builds the app.
 3. Double-click `start-windows.bat`. The local server opens `http://127.0.0.1:4173` and writes Library items into per-item folders under `library/`.
-4. Later, double-click `update.bat` to update an existing install in place. Git checkouts run `git pull`. Zip installs can overlay a new release folder with `update.bat C:\path\to\new-release`. User settings, Library characters/personas, chats, lorebooks, presets, and local Compendium art stay put.
+4. Later, double-click `update.bat` to update an existing install in place. Git checkouts run `git pull`. Zip installs can overlay a new release folder with `update.bat C:\path\to\new-release`. User settings, Library characters/personas, chats, lorebooks, presets, local Compendium art, Backgrounds, maps, and the embedding model cache stay put.
 
 **macOS / Linux**
 
@@ -60,6 +60,22 @@ npm run tauri:build
 ```
 
 Native installers are produced by `.github/workflows/release.yml` on version tags (`v*`) or manual `workflow_dispatch`.
+
+## v0.1.1 features
+
+- Quest Tracker, Relationship Tracker, State tracker, Summarizer, Lorebook Keeper, CYOA Choices, and the dice referee call the configured text model (xAI grok-4.7, OpenAI-compatible, KoboldCpp, NovelAI text) with per-agent prompts, JSON validation and retry, run timing, context size, and optional model override.
+- Lorebook Keeper drafts wait for approval before they are saved. CYOA keeps Edit, Reroll, Guided, and the send-or-insert setting.
+- Semantic lorebook search uses a local `all-MiniLM-L6-v2` model cached under `library/embeddings/`, or a provider `/embeddings` endpoint such as xAI `v1`. Keyword matching stays the default. Active Context shows semantic scores.
+- Dice use three.js and cannon-es so d4–d20 and d100 tumble across the table, land on the rolled face, then move into the draggable tray.
+- Headless live test: set `XAI_API_KEY` and start the server. The app reads `/api/env-connection` and the local proxy injects the key. Never commit keys.
+
+```bash
+export XAI_API_KEY=your-key
+npm run build
+npm run serve
+```
+
+Then open `http://127.0.0.1:4173`, turn Demo Mode off if needed, enable the agents, and send a story beat.
 
 ## v0.1.0 features
 

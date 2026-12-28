@@ -17,6 +17,7 @@ if not exist library\personas mkdir library\personas
 if not exist library\images mkdir library\images
 if not exist library\backgrounds mkdir library\backgrounds
 if not exist library\maps mkdir library\maps
+if not exist library\embeddings mkdir library\embeddings
 if not exist compendium-art mkdir compendium-art
 
 echo Checking for a prebuilt compendium art pack...
@@ -25,7 +26,7 @@ if errorlevel 1 (
   echo Optional art pack download failed. Continuing without preinstalled illustrations.
 )
 
-echo Building Vespera Quill v0.1.0...
+echo Building Vespera Quill v0.1.1...
 call npm run build
 if errorlevel 1 exit /b 1
 

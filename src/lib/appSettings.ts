@@ -1,4 +1,5 @@
-import type { AppSettings, ChatAgents } from '../types'
+import type { AgentId, AppSettings, ChatAgents } from '../types'
+import { DEFAULT_AGENT_RUNTIME, ensureAgentRuntime } from './agentConfig'
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   openBrowserOnStart: true,
@@ -10,6 +11,10 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   weatherEnabled: true,
   weatherIntensity: 55,
   starredModels: ['grok-4.7', 'grok-imagine-image'],
+  agentSettings: { ...DEFAULT_AGENT_RUNTIME },
+  embeddingBackend: 'local',
+  embeddingModel: '',
+  semanticThreshold: 0.35,
 }
 
 export const DEFAULT_CHAT_AGENTS: ChatAgents = {
@@ -47,6 +52,15 @@ export function ensureAppSettings(saved?: Partial<AppSettings> | null): AppSetti
   next.weatherEnabled = next.weatherEnabled !== false
   next.cyoaUseMode = next.cyoaUseMode === 'send' ? 'send' : 'insert'
   next.dicePlayMode = next.dicePlayMode === 'physical' ? 'physical' : 'auto'
+  next.embeddingBackend = next.embeddingBackend === 'provider' ? 'provider' : 'local'
+  next.embeddingModel = typeof next.embeddingModel === 'string' ? next.embeddingModel : ''
+  next.semanticThreshold = Math.min(0.9, Math.max(0.1, Number(next.semanticThreshold) || 0.35))
+  const agentSettings = { ...DEFAULT_AGENT_RUNTIME, ...(next.agentSettings ?? {}) }
+  for (const id of Object.keys(DEFAULT_AGENT_RUNTIME) as AgentId[]) {
+    agentSettings[id] = ensureAgentRuntime(id, agentSettings[id], next.summarizeEvery)
+  }
+  next.agentSettings = agentSettings
+  if (agentSettings.summarizer) next.summarizeEvery = agentSettings.summarizer.every
   return next
 }
 

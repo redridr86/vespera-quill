@@ -7,6 +7,8 @@ export type LibraryTab = 'characters' | 'personas' | 'images' | 'backgrounds'
 export type LeftDockTab = 'cast' | 'bible' | 'packs' | 'chats' | 'lorebooks' | 'presets'
 export type RightDockTab = 'sheet' | 'combat' | 'director' | 'dials' | 'quests' | 'relationships' | 'state' | 'map' | 'summary' | 'context' | 'rolls'
 export type AgentId = 'illustrator' | 'summarizer' | 'state' | 'dice' | 'quests' | 'relationships' | 'cyoa' | 'lorekeeper' | 'maps'
+export type AgentRunTiming = 'every-n' | 'after-reply' | 'manual'
+export type EmbeddingBackend = 'local' | 'provider'
 export type CyoaUseMode = 'send' | 'insert'
 export type DicePlayMode = 'auto' | 'physical'
 export type PartyControlMode = 'all' | 'own' | 'per-character'
@@ -492,6 +494,9 @@ export interface ChatSession {
   weather?: WeatherKind
   lastActiveLore?: ActiveLoreHit[]
   messagesSinceSummary?: number
+  agentRuntime?: Partial<Record<AgentId, { messagesSinceRun: number }>>
+  pendingLoreDrafts?: LoreDraft[]
+  lastAgentNotice?: string
   createdAt: number
   updatedAt: number
 }
@@ -852,6 +857,7 @@ export interface QuestEntry {
   title: string
   status: 'active' | 'complete' | 'failed'
   notes: string
+  objectives?: string[]
 }
 
 export interface RelationshipEntry {
@@ -860,6 +866,8 @@ export interface RelationshipEntry {
   toName: string
   label: string
   score: number
+  notes?: string
+  locked?: boolean
 }
 
 export interface SceneState {
@@ -868,6 +876,24 @@ export interface SceneState {
   weather: WeatherKind
   inventory: string
   notes: string
+  present?: string[]
+}
+
+export interface LoreDraft {
+  id: string
+  action: 'create' | 'update'
+  bookId: string
+  entryId?: string
+  keys: string[]
+  content: string
+  comment: string
+}
+
+export interface AgentRuntimeSettings {
+  timing: AgentRunTiming
+  every: number
+  contextMessages: number
+  modelOverride: string
 }
 
 export interface CyoaChoice {
@@ -883,6 +909,7 @@ export interface ActiveLoreHit {
   title: string
   source: 'constant' | 'keyword' | 'sticky' | 'recursive' | 'semantic'
   matchedKeys: string[]
+  score?: number
 }
 
 export interface ChatFolder {
@@ -930,6 +957,10 @@ export interface AppSettings {
   weatherEnabled: boolean
   weatherIntensity: number
   starredModels: string[]
+  agentSettings: Partial<Record<AgentId, AgentRuntimeSettings>>
+  embeddingBackend: EmbeddingBackend
+  embeddingModel: string
+  semanticThreshold: number
 }
 
 export interface Combatant {

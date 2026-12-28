@@ -33,6 +33,8 @@ export function assemblePrompt(options: {
   lorebookSets?: LorebookSet[]
   preset?: ChatPreset | null
   searchContext?: string
+  semanticScores?: Record<string, { matched: boolean; score: number }>
+  semanticThreshold?: number
 }): { system: string; messages: { role: 'system' | 'user' | 'assistant'; content: string }[]; lorebookRuntime?: ChatSession['lorebookRuntime'] } {
   const { world, speaker, cast, cards, messages, dials, powerUser, combat, personaName, persona, chat, userText } = options
   const presetBlock = options.preset
@@ -56,6 +58,8 @@ export function assemblePrompt(options: {
     messages,
     userText,
     sets: options.lorebookSets,
+    semanticScores: options.semanticScores,
+    semanticThreshold: options.semanticThreshold,
   })
   const beforeChar = formatLoreEntries(lore.beforeChar)
   const afterChar = formatLoreEntries(lore.afterChar)
@@ -84,7 +88,9 @@ export function assemblePrompt(options: {
     memory,
     options.searchContext ?? '',
     chat?.chatSummary ? `Running summary:\n${chat.chatSummary}` : '',
-    chat?.sceneState ? `Scene state: ${chat.sceneState.location}; ${chat.sceneState.time}; weather ${chat.sceneState.weather}. Inventory: ${chat.sceneState.inventory || 'unchanged'}.` : '',
+    chat?.sceneState ? `Scene state: ${chat.sceneState.location}; ${chat.sceneState.time}; weather ${chat.sceneState.weather}. Present: ${(chat.sceneState.present ?? []).join(', ') || 'unknown'}. Inventory: ${chat.sceneState.inventory || 'unchanged'}.` : '',
+    chat?.quests?.length ? `Quest tracker:\n${chat.quests.map((quest) => `- [${quest.status}] ${quest.title}${quest.objectives?.length ? ` (${quest.objectives.join('; ')})` : ''}${quest.notes ? ` — ${quest.notes}` : ''}`).join('\n')}` : '',
+    chat?.relationships?.length ? `Relationships:\n${chat.relationships.map((row) => `- ${row.fromName} → ${row.toName}: ${row.label} (${row.score})${row.notes ? ` — ${row.notes}` : ''}`).join('\n')}` : '',
     assembleDmBlock(chat, world),
     chatAgents(chat).cyoa ? 'After the story beat, the studio will offer CYOA choices. Keep the reply playable.' : '',
     'If a roll is required, ask the table or wait for the honest dice roller. Do not fabricate totals.',

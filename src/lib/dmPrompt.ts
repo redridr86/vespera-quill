@@ -19,5 +19,14 @@ export function assembleDmBlock(chat: ChatSession | null | undefined, world: Wor
     : chat.partyControl === 'per-character'
       ? 'Control can switch per character. Narrate only the characters the player is not currently controlling.'
       : 'The player may control every party member.'
-  return [`AI Dungeon Master mode is on.`, tone, party, 'When a roll is needed, name the check, DC or AC if known, and wait for the honest dice tray or a typed physical result.'].join(' ')
+  const combat = chat.playMode === 'game' || chat.ruleset === 'dnd-5.2.1'
+    ? 'If combat is active, track initiative, run enemy turns after the player acts, apply damage only from honest roll results, and announce conditions, concentration, and death saves from SRD 5.2.1.'
+    : ''
+  return [
+    'AI Dungeon Master mode is on. You are running a table using SRD 5.2.1: ability checks, saving throws, attack rolls, damage, advantage and disadvantage, cover, conditions, rests, and spellcasting.',
+    tone,
+    party,
+    'When a roll is needed, name the check, DC or AC if known, and the dice expression, then wait for the honest dice tray or a typed physical result. Read the rolled total back before narrating success or failure. Never invent dice totals.',
+    combat,
+  ].filter(Boolean).join(' ')
 }

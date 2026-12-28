@@ -19,8 +19,8 @@ export function CyoaChoices() {
         <b>Choices</b>
         <button className="chip" onClick={() => setCyoaEditing(!chat.cyoaEditing)}>{chat.cyoaEditing ? 'Done' : 'Edit'}</button>
         <button className="chip" onClick={() => void rerollCyoa()}>Reroll</button>
-        <button className="chip" onClick={() => void guidedCyoa(guide)}>Guided</button>
-        <input className="search" placeholder="Guide the next choices…" value={guide} onChange={(e) => setGuide(e.target.value)} />
+        <button className="chip" data-testid="cyoa-guided" onClick={() => void guidedCyoa(guide)}>Guided</button>
+        <input className="search" data-testid="cyoa-guide-input" placeholder="Guide the next choices…" value={guide} onChange={(e) => setGuide(e.target.value)} />
       </div>
       <div className="cyoa-grid">
         {choices.map((choice) => (
