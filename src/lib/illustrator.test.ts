@@ -222,9 +222,10 @@ describe('v0.0.8 interval, size, negative folding, and review dialog', () => {
   it('maps aspect ratios to illustration and NovelAI sizes', () => {
     expect(illustrationSizeFor({ aspectRatio: 'portrait' })).toEqual({ width: 896, height: 1280 })
     expect(illustrationSizeFor({ aspectRatio: 'landscape' })).toEqual({ width: 1280, height: 896 })
-    expect(illustrationSizeFor({ aspectRatio: 'portrait', provider: 'novelai-image' })).toEqual({ width: 832, height: 1216 })
-    expect(illustrationSizeFor({ aspectRatio: 'landscape', provider: 'novelai-image' })).toEqual({ width: 1216, height: 832 })
-    expect(illustrationSizeFor({ aspectRatio: 'square', provider: 'novelai-image' })).toEqual({ width: 1024, height: 1024 })
+    // v0.1.4: NovelAI no longer uses a hardcoded table; it orients the given base size.
+    expect(illustrationSizeFor({ aspectRatio: 'portrait', provider: 'novelai-image', defaultWidth: 832, defaultHeight: 1216 })).toEqual({ width: 832, height: 1216 })
+    expect(illustrationSizeFor({ aspectRatio: 'landscape', provider: 'novelai-image', defaultWidth: 832, defaultHeight: 1216 })).toEqual({ width: 1216, height: 832 })
+    expect(illustrationSizeFor({ aspectRatio: 'square', provider: 'novelai-image', defaultWidth: 832, defaultHeight: 1216 })).toEqual({ width: 1216, height: 1216 })
   })
 
   it('folds negative prompts for providers without a native negative field', () => {
@@ -279,7 +280,7 @@ describe('v0.0.8 interval, size, negative folding, and review dialog', () => {
     expect(applyReviewEdits(draft, 'edited', 'blurry').prompt).toBe('edited')
   })
 
-  it('keeps version 0.1.3', () => {
-    expect(APP_VERSION).toBe('0.1.3')
+  it('keeps version 0.1.4', () => {
+    expect(APP_VERSION).toBe('0.1.4')
   })
 })

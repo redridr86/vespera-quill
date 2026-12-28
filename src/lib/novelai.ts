@@ -66,6 +66,9 @@ export function buildNovelAiPayload(options: {
     dynamic_thresholding: false,
     ...(options.extra ?? {}),
   }
+  // Custom parameters are merged last; never let them replace the chosen size.
+  parameters.width = width
+  parameters.height = height
 
   if (family === 'v3') {
     parameters.sm = false

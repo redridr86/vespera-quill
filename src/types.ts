@@ -543,6 +543,11 @@ export interface IllustratorSettings {
   imagesPerGeneration: number
   illustrationWidth: number
   illustrationHeight: number
+  /**
+   * When true (default), illustrations use the image connection's Settings size.
+   * When false, illustrationWidth/illustrationHeight are used as an override.
+   */
+  useConnectionImageSize: boolean
   reviewPrompts: boolean
   reasonToasts: boolean
   defaultTemplateId: string

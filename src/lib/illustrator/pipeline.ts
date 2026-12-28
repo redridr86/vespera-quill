@@ -19,7 +19,7 @@ import { demoWriterPlan } from './demoWriter'
 import { parseWriterPlan, type IllustratorWriterPlan } from './parse'
 import { resolveImageConnector, resolveWriterConnector } from './resolve'
 import { attachAppearanceLines, sanitizeIllustrationPrompts } from './sanitize'
-import { illustrationSizeFor } from './size'
+import { resolveIllustrationSize } from './size'
 import { displayMessage } from '../swipeImages'
 import type { IllustratorSettings } from '../../types'
 
@@ -126,11 +126,11 @@ export async function runIllustratorWriter(input: IllustratorPipelineInput): Pro
       persona: input.persona,
     }))
   }
-  const size = illustrationSizeFor({
+  // Follow the image connection's Settings size unless the Illustrator override is on.
+  const size = resolveIllustrationSize({
     aspectRatio: plan.aspectRatio,
-    provider: image.provider,
-    defaultWidth: settings.illustrationWidth,
-    defaultHeight: settings.illustrationHeight,
+    settings,
+    connectionSize: { width: imageSettings.width, height: imageSettings.height },
   })
 
   return {
